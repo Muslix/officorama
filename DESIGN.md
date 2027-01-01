@@ -116,6 +116,7 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
 - Die offene Karte steht rechts neben den Spalten, durch eine Linie getrennt, und nimmt etwa ein Drittel. Sechs Spalten brauchen je 156 Punkte; ist es enger, rollen sie zusammen seitwärts, und ist es sehr eng, nimmt die Karte die ganze
   Tafel ein. Darin trennen kleine graue Überschriften die Abschnitte, keine Kästen; nur was der Nutzer gerade bearbeitet, hat einen Rahmen.
 - Unter dem Titel einer Karte steht höchstens eine Zeile dazu, wo sie steht: worauf sie wartet und warum noch („Wartet auf 8: geprüft, aber noch nicht im Hauptbranch“), zu wem sie unterwegs ist („Zugestellt an Spiel“) oder dass sie frei wurde („Frei: 12 ist fertig“). Keine davon hat eine eigene Farbe. In der offenen Karte steht der abgegebene Stand als Satz unter den Personen, ebenso ohne eigene Farbe.
+- Der Nachweis beginnt mit dem, was fehlte, und dem Grund, halbfett in Bernstein: Danach fragt zuerst, wer prüft. Dann kommt in normaler Schrift, wie geprüft wurde, mit den Kacheln darunter, und leise, was sich nicht nachsehen ließ.
 - „Nächste Aufgabe von selbst“ ist ein Häkchen unter „An alle im Büro“, darunter nebeneinander die beiden Grenzen und ein leiser Satz, was gerade gilt. Dass etwas anhält, ist normal und keine Warnung. In der Karte einer Person ist „Nächste Karte geben“
   ein Knopf mit Rand, kein gefüllter.
 - Im Raum hängen am Board sechs schmale Spalten, die Überschriften etwas kleiner.
@@ -327,6 +328,7 @@ Englische Texte sind für Menschen geschrieben, nicht Wort für Wort übersetzt.
 | Zusammenführen, Hauptordner | merge, main folder | | Kann weg | Can go |
 | Aufholen (eines Branches) | catch up | | Sprache im Projekt | language in the project |
 | Ausgabe des Boards | export | | Auftrag (des Nutzers) | request |
+| Nachweis, abgeben | evidence, hand in | | Stand (abgegebener) | state handed in |
 
 ## Bewegung
 

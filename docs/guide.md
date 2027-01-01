@@ -72,6 +72,7 @@ Press `A` or click the board on the wall. Cards move from **Ideas** through **Up
 
 - **You** write cards, answer questions and decide on ideas. One sentence is enough; the lead fills in the rest and assigns it.
 - **Sessions** work on the board through tools the office gives them: take a card, report, hand it in with evidence, ask you, write a handover.
+- **Handing in** is checked by the office itself: there is a commit, it is pushed, nothing is left uncommitted, no command is still running, and the session says how it tested. If something is missing, the card stays in progress. If it really works without, as with research, the session gives a reason, and you see it on the card.
 - **Handovers** stay on the card. A fresh session with the same role reads them and carries on.
 - **"Next task by itself"** gives a free person the next card for their role. It is off until you switch it on, never starts a session, and has limits for how many work at once and for your weekly limit.
 

@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 2026-12-30
+- Ergänzt durch: [ADR 0090](0090-abgeben-mit-nachweis.md) (Abgeben mit Nachweis)
 
 ## Kontext
 
@@ -14,7 +15,7 @@ Eine Karte wurde frei, sobald die andere unter „Fertig“ lag. Zusammengeführ
 - **Beim Abgeben merkt sich die Karte den Stand:** den letzten Commit und den Branch der Sitzung, die sie gebaut hat (`Card.handed_in`). Es zählt immer der neueste. Eine Einstellung oder eine zweite Art Voraussetzung gibt es nicht.
 - **Das Werkzeug `abgeben` fragt Git selbst,** im Ordner der Sitzung und bevor es das Board öffnet. Kein Aufruf von Git läuft in einer Transaktion. Zog die Sitzung in einen anderen Worktree um, weiß das nur das Büro: Es legt den Ordner jeder Person neben ihren Zugang (`<person>.ordner.txt`). Hat sie dort nichts gemacht, zählt noch der Ordner, in dem ihre Sitzung begann, aber nur, wenn er ein eigener Worktree ist. Im Hauptordner führt auch die Leitung zusammen und committen andere, und das Reflog sagt nicht, wer.
 - **Als gebaut zählt nur ein eigener Commit, seit sie die Karte nahm.** Das steht im Reflog des Worktrees, denn das Datum eines Commits sagt nicht, wer ihn wo machte. Den Hauptbranch hereinzuholen, ist noch keine Arbeit an der Karte, auch nicht mit gelöstem Konflikt. Kam sie nach einem Konflikt zurück, zählt auch das. Schrieb ein Rebase den eigenen Commit danach neu, gilt der neue. Wechselte die Sitzung den Branch, gilt der, auf dem ihr Commit liegt, notfalls der bei `origin`.
-- **Ohne eigenen Commit genügt „Fertig“ wie bisher:** Recherche, ein Projekt ohne Git, Karten von vor diesem Update und solche, die jemand von Hand unter „Prüfen“ legte. Hatte die Karte schon einen Stand, behält sie ihn.
+- **Ohne eigenen Commit genügt „Fertig“ wie bisher**, seit [ADR 0090](0090-abgeben-mit-nachweis.md) mit einem Grund an der Karte: Recherche, ein Projekt ohne Git, Karten von vor diesem Update und solche, die jemand von Hand unter „Prüfen“ legte. Hatte die Karte schon einen Stand, behält sie ihn.
 - **Ob er im Hauptbranch ist, trägt das Büro an der Karte ein** (`Arriving`, in derselben Runde, die die Karten verteilt): `offen`, `konflikt`, `im_hauptbranch`, `kommt_nicht` oder `unbekannt`. Es gilt die Regel aus der Git-Ansicht ([0041](0041-git-ansicht.md)), auch nach einem Squash, und es zählt der Hauptbranch hier ebenso wie `origin/main`. Wer zusammenführte, ist egal. Kam auf dem Branch danach etwas dazu, zählt für Squash und Konflikt der ganze Branch: So käme er auch an.
 - **Wer wartet, steht an einer Stelle** (`waits_for`), und die rechnet nur mit dem, was am Board steht. Darum geben Nehmen von Hand, die Werkzeuge, das Zustellen, „Frisch weitermachen“ und der Einstieg dieselbe Antwort, auch wenn das Büro zu ist.
 - **Was nicht mehr kommt, hält niemanden auf:** Der Branch ist weg und sein Commit liegt auf keinem anderen, er hat mit dem Hauptbranch nichts gemeinsam, oder es gibt keinen Hauptbranch.
@@ -31,7 +32,7 @@ Verworfen: den Commit erst beim „gut“ zu vermerken. Der Prüfer sitzt woande
 | Vertauschte Reihenfolge | Zusammengeführt vor dem „gut“: Mit dem „gut“ ist sofort frei, wer wartet. Kommt eine Auskunft zu einem älteren Stand, verfällt sie. |
 | Zwei zugleich | Eintragen und Freigeben sind eine Transaktion. Kommen zwei Voraussetzungen zugleich an, wird die Karte einmal frei. |
 | Abbruch in der Mitte | Stand und Auskunft stehen am Board. Nach dem Neustart sieht das Büro nach, was noch offen ist. |
-| Git antwortet beim Abgeben nicht | Die Karte ist trotzdem abgegeben. Ein Stand fehlt dann, das steht an ihr, und „Fertig“ genügt. |
+| Git antwortet beim Abgeben nicht | Die Karte ist trotzdem abgegeben. Ein Stand fehlt dann, das steht an ihr, auch im Nachweis, und „Fertig“ genügt. |
 | Wieder geöffnet nach dem Zusammenführen | Wer noch nicht begonnen hat, wartet wieder, bis sie fertig und ein neuer Stand im Hauptbranch ist. |
 | Die neue Spalte in `board.db` | Sie kommt in einem Schritt dazu, der ganz oder gar nicht geschieht, auch wenn zwei Programme zugleich beginnen. Vorher sichert das Büro die Datei ([0034](0034-sicherung.md)). |
 | Eine Sicherung kommt zurück | Der Stand von damals gilt wieder. Was Git seitdem über genau diesen Commit sagte, bleibt. |
