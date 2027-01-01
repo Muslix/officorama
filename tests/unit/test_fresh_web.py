@@ -20,7 +20,7 @@ from tests.unit.test_app import HEADERS, running
 
 DONE, ART = "mondhafen-industrie", "mondhafen-grafik"
 READY = 110.0
-"""Leveldesign hat Karte 14 abgegeben und ist frei. Karte 18 liegt bereit, wenn sie nichts braucht."""
+"""Jonas hat Karte 14 abgegeben und ist frei. Karte 18 liegt bereit, wenn sie nichts braucht."""
 
 
 class Pc:
