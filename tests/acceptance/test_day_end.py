@@ -76,7 +76,7 @@ def test_from_the_meeting_to_the_next_morning(page: Page, clock: Clock, errors: 
     clock.runs_until(view.get_by_role("heading", name="Alle sind fertig und gehen nach Hause"))
     # Im Hauptordner liegen Änderungen, die von anderen sein können: Da wartet sie auf den Klick.
     # Ohne ihn ginge sie erst in der letzten Sekunde des Tages.
-    lead = view.locator("li").filter(has_text="Leitung")
+    lead = view.locator("li").filter(has_text="Sophie")
     lead.get_by_role("button", name="Nach Hause schicken").click()
     over = re.compile("Der Feierabend ist vorbei|Alle sind zu Hause")
     clock.runs_until(view.get_by_role("heading", name=over))
