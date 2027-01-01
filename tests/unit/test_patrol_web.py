@@ -234,11 +234,14 @@ def test_in_the_demo_a_nudge_stays_known_until_it_ends() -> None:
         until(client, warned)
         switch = "bueros/mondhafen/einstellungen/stupst_an"
         assert Office(client, FakeMailboxes()).says(switch, wert=True)[0] == 200
-        until(client, lambda state: not warned(state))
-        assert building.patrolling
-        known = building.patrolling.shown()
-        assert known
-        assert [each.person for each in known.nudges.values()] == ["mondhafen-industrie"]
+
+        def nudged() -> list[str]:
+            known = building.patrolling and building.patrolling.shown()
+            return [each.person for each in known.nudges.values()] if known else []
+
+        # Fällig ist sie, sobald der Schalter an ist. Hinaus geht sie mit der nächsten Runde.
+        until(client, lambda state: nudged() and not warned(state))
+        assert nudged() == ["mondhafen-industrie"]
     with running(Building(*demo(standing_at=170), QUICK)) as (client, _, _):
         state = until(client, lambda state: any(each["fund"] for each in state["fuer_dich"]))
         [found] = [each["fund"] for each in state["fuer_dich"] if each["fund"]]
