@@ -1,6 +1,7 @@
 """Was eine Sitzung beim Abgeben aus der Hand gibt, gefragt an echten kleinen Repos (ADR 0075)."""
 
 import sys
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import CalledProcessError
@@ -97,10 +98,14 @@ def test_her_commit_stays_hers_after_a_rebase(harbour: Harbour, crane: Repo) -> 
     assert tip(crane, 4) == Tip(commit_of(harbour, "kran"), "kran")
 
 
-def test_a_pull_with_rebase_and_then_another_branch(harbour: Harbour, crane: Repo) -> None:
+@pytest.mark.parametrize("address", [str, Path.as_uri])
+def test_a_pull_with_rebase_and_then_another_branch(
+    harbour: Harbour, crane: Repo, address: Callable[[Path], str]
+) -> None:
+    """Im Reflog steht der Befehl, und darin die Adresse. Die hat manchmal einen Doppelpunkt."""
     crane.commit("kran.gd", "1", 5)
     harbour.commit("kai.gd", "Neu\n", 6)
-    crane.git("pull", "--quiet", "--rebase", str(harbour.folder), "main", minute=7)
+    crane.git("pull", "--quiet", "--rebase", address(harbour.folder), "main", minute=7)
     built = crane.head()
     crane.git("switch", "--quiet", "--detach", "main", minute=8)
     assert tip(crane, 4) == Tip(built, "kran")

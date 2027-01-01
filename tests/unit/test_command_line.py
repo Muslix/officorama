@@ -184,8 +184,9 @@ def test_on_windows_the_office_shows_who_really_runs(
     assert member.load
     assert (member.load.cpu, member.load.ram_mb) == (50.0, 200)
     assert "Grafik" not in [row.name for row in state.other_loads]
-    # Ohne Team gibt es keine Plätze zu merken.
-    assert {path.name for path in own.iterdir()} == {
+    # Ohne Team gibt es keine Plätze zu merken. In `board` steht nach ein paar Sekunden, in welchem
+    # Ordner jemand baut: Auf einem langsamen Rechner ist das hier schon so weit.
+    assert {path.name for path in own.iterdir()} - {"board"} == {
         "einstellungen.json", "personen.json", "post", "verbrauch.db",
     }  # fmt: skip
     assert [box.hold is None for box in command_line.mailboxes().all()] == [False]
@@ -202,7 +203,8 @@ def test_the_team_files_belong_to_the_project(
     tasks.parent.mkdir(parents=True)
     table = "| Nr. | Aufgabe | Wer |\n| --- | --- | --- |\n"
     task = "| 3 | Leuchtturm malen | Grafik |\n"
-    tasks.write_text(f"## In Arbeit\n{table}{task}\n## Fertig\n{table}", encoding="utf-8")
+    text = f"## In Arbeit\n{table}{task}\n## Fertig\n{table}"
+    tasks.write_text(text, encoding="utf-8", newline="\n")
     entry = {"pid": 7, "sessionId": "s-1", "name": "Grafik", "procStart": "3", "cwd": str(project)}
     (tmp_path / ".claude" / "sessions" / "7.json").write_text(json.dumps(entry), encoding="utf-8")
     sources = command_line.connected()
