@@ -150,7 +150,7 @@ def test_a_taken_role_asks_first(page: Page, app: App, dialog: Locator, desks: L
     question = dialog.get_by_role("group", name="Trotzdem starten?")
     begin = dialog.get_by_role("button", name="Neu beginnen")
     begin.click()
-    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Sitzung.")
+    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Session.")
     question.get_by_role("button", name="Lieber nicht").click()
     expect(question).to_be_hidden()
     # Mit einer anderen Rolle ist die Frage vom Tisch.
@@ -171,7 +171,7 @@ def test_a_late_question_belongs_to_nobody_else(
 ) -> None:
     """Der Server liest beim ersten Mal viele Protokolle. Inzwischen klickt der Nutzer weiter."""
     waiting: list[Route] = []
-    taken = {"detail": "Mit dieser Rolle läuft hier schon eine Sitzung."}
+    taken = {"detail": "Mit dieser Rolle läuft hier schon eine Session."}
 
     def asks_late(press: Callable[[], None], move_on: Callable[[], None]) -> None:
         with page.expect_request(lambda request: request.method == "POST"):
@@ -374,7 +374,7 @@ def test_nothing_protrudes_however_long_the_titles_are(
         for n in range(5)
     ]
     page.route("**/frueher*", lambda route: route.fulfill(json={"sitzungen": rows}))
-    question = {"detail": "Mit dieser Rolle läuft hier schon eine Sitzung."}
+    question = {"detail": "Mit dieser Rolle läuft hier schon eine Session."}
     page.route("**/sitzungen", lambda route: route.fulfill(status=428, json=question))
     desks.first.click()
     expect(talks(dialog)).to_have_count(5)

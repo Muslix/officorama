@@ -84,4 +84,4 @@ def test_an_unreadable_transcript_is_a_sentence() -> None:
     talks.broken = True
     [answer] = asked(talks, "p1/gespraech")
     assert answer.status_code == 503
-    assert answer.json() == {"detail": "Das Protokoll dieser Sitzung ist gerade nicht zu lesen."}
+    assert answer.json() == {"detail": "Das Protokoll dieser Session ist gerade nicht zu lesen."}

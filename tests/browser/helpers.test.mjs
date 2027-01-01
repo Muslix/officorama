@@ -49,7 +49,7 @@ test("was sich nicht einzeln messen lässt, steht da, statt einer Null", () => {
   const two = helperCard(state([helper("h"), helper("i")]), "h");
   assert.match(two.load.note, /Alle Aufträge zusammen, die Ruckler finden/);
   const agent = helperCard(state([helper("h", { art: "unteragent", name: "Explore" })]), "h");
-  assert.deepEqual([agent.load.amounts, agent.load.note.includes("Sitzung von Ruckler finden")], ["", true]);
+  assert.deepEqual([agent.load.amounts, agent.load.note.includes("Session von Ruckler finden")], ["", true]);
   const guest = helperCard(state([], [helper("g", { tokens: null })]), "g");
   assert.deepEqual([guest.person, guest.load.amounts, guest.tokens], [null, "", ""]);
   assert.doesNotMatch(guest.why, /Schreib /);

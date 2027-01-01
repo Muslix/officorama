@@ -16,7 +16,7 @@ test("ein Satz sagt, ob Claude Code noch passt", () => {
   assert.deepEqual(claude("2.1.358"), { trouble: false, text: "Version 2.1.358 läuft. Mit 2.1.358 ist alles geprüft.", findings: [] });
   assert.match(claude("2.2.0", true).text, /versteht auch die neue/);
   assert.equal(claude("2.2.0", true, [], false).text, "Version 2.2.0 läuft, aber in keinem deiner Büros. Nachgesehen hat das Büro darum nicht. Geprüft ist 2.1.358.");
-  assert.match(claude(null).text, /keine Sitzung, die ihre Version nennt/);
+  assert.match(claude(null).text, /keine Session, die ihre Version nennt/);
   const unfit = claude("2.2.0", true, [{ teil: "tokens", text: "Es fehlt: input_tokens" }]);
   assert.deepEqual([unfit.trouble, unfit.findings], [true, ["Es fehlt: input_tokens"]]);
   assert.match(claude(null, true, [{ teil: "tokens", text: "…" }]).text, /^Version – läuft/);

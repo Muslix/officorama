@@ -73,9 +73,9 @@ def test_who_starts_names_the_rule_and_the_lead_hears_the_number(
     choice.get_by_role("checkbox", name=SWITCH).check()
     page.keyboard.press("Escape")
     sign(page, LEAD.id)
-    told = page.locator("#card").get_by_text("Zugleich arbeiten höchstens 2 Sitzungen")
+    told = page.locator("#card").get_by_text("Zugleich arbeiten höchstens 2 Sessions")
     clock.runs_until(told)
-    assert "Zugleich arbeiten höchstens 2 Sitzungen" in entry_of(board, LEAD)
+    assert "Zugleich arbeiten höchstens 2 Sessions" in entry_of(board, LEAD)
     assert errors == []
 
 

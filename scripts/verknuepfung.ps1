@@ -22,7 +22,7 @@ foreach ($ziel in $ordner) {
     $verknuepfung.TargetPath = Join-Path $repo 'start_officorama.bat'
     $verknuepfung.WorkingDirectory = $repo
     $verknuepfung.IconLocation = (Join-Path $PSScriptRoot 'officorama.ico') + ',0'
-    $verknuepfung.Description = 'Das Büro der Claude-Sitzungen'
+    $verknuepfung.Description = 'Das Büro der Claude-Sessions'
     $verknuepfung.WindowStyle = 7  # Das Konsolenfenster der .bat bleibt klein in der Taskleiste.
     $verknuepfung.Save()
     Write-Output "Angelegt: $datei"

@@ -224,7 +224,7 @@ test("ob das Büro eine Rolle erkennt, hängt nicht daran, wer sie vorschlug", (
   assert.match(nextSteps(picked(start, website, "texte")).unknown, /^„Recherche“ und „Texte“ erkennt/);
 });
 
-test("was ans Board und an die Sitzung geht, folgt dem Büro, nicht der Oberfläche", (t) => {
+test("was ans Board und an die Session geht, folgt dem Büro, nicht der Oberfläche", (t) => {
   const mine = described(start, "Prüfer", "misst");
   speak("en");
   t.after(() => speak("de"));

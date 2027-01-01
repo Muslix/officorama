@@ -46,7 +46,7 @@ RULES = f"""{TABLE}
 ## Arbeiten
 
 - Nie direkt auf `main` pushen.
-- Höchstens vier Sitzungen arbeiten zugleich.
+- Höchstens vier Sessions arbeiten zugleich.
 
 ### Nur für Spiel
 

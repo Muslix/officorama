@@ -206,8 +206,8 @@ def test_what_does_not_fit_is_named_and_stops_nothing_else() -> None:
         "Hafen: Modell": option,
         "Hafen: Modell „Ton“": option,
         "Hafen: Auf dem Tisch „Regatten“": option,
-        "Hafen: Schlanke Sitzungen": unfit,
-        "Hafen: Schlanke Sitzungen „Ton“": unfit,
+        "Hafen: Schlanke Sessions": unfit,
+        "Hafen: Schlanke Sessions „Ton“": unfit,
         "Hafen: Nach jeder Karte": option,
         "Hafen: Ohne Neustart weitermachen unter": "Es geht jede ganze Zahl von 0 bis 1.000.000.",
         "Hafen: Mediathek": unfit,
@@ -443,8 +443,8 @@ def test_what_stays_on_is_kept_unless_the_file_can_be_understood(raw: object) ->
     assert now == HERE
     unfit = "Dieser Wert passt hier nicht."
     assert left == {
-        "Hafen: Schlanke Sitzungen": unfit,
-        "Hafen: Schlanke Sitzungen „Spiel“": unfit,
+        "Hafen: Schlanke Sessions": unfit,
+        "Hafen: Schlanke Sessions „Spiel“": unfit,
     }
 
 

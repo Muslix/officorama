@@ -311,7 +311,7 @@ def test_an_approval_leads_to_the_window_and_is_never_given_here(
         expect(need).to_be_in_viewport()
         card.get_by_role("button", name=size).click()
     need.click()
-    expect(card.locator(".foot .said")).to_contain_text("Mit /exit beendest du die Sitzung.")
+    expect(card.locator(".foot .said")).to_contain_text("Mit /exit beendest du die Session.")
     assert [url.url.removeprefix(app.url) for url in asked] == [f"/api/personen/{APPROVAL}/fenster"]
     assert errors == []
 
@@ -359,7 +359,7 @@ def test_a_transcript_that_cannot_be_read_says_so_and_comes_back(
 ) -> None:
     """Ohne `errors`: Der Browser beklagt jede Antwort ab 400 in der Konsole."""
     page.goto(app.demo_at(62))
-    refusal = {"detail": "Das Protokoll dieser Sitzung ist gerade nicht zu lesen."}
+    refusal = {"detail": "Das Protokoll dieser Session ist gerade nicht zu lesen."}
 
     def refuse(route: Route) -> None:
         route.fulfill(status=503, json=refusal)

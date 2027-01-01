@@ -12,7 +12,7 @@ ENDED = " (beendet)"
 
 
 def unknown(session: str) -> str:
-    return f"Unbekannte Sitzung {session[:8]}"  # kein Text: So nennt sie die Messung.
+    return f"Unbekannte Session {session[:8]}"  # kein Text: So nennt sie die Messung.
 
 
 @dataclass(frozen=True, slots=True)

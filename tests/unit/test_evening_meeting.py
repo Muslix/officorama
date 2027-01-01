@@ -587,9 +587,9 @@ def test_if_the_lead_knows_already_nobody_stops_her(scene: Meet) -> None:
     ("refusal", "why"),
     [
         (NoClaudeError(), "Claude Code ist auf diesem PC nicht zu finden."),
-        (NoStartsError(), "Sitzungen starten kann das Büro nur unter Windows."),
-        (OSError(), "Die Sitzung ließ sich nicht starten."),
-        (RuntimeError(), "Die Sitzung ließ sich nicht starten."),
+        (NoStartsError(), "Sessions starten kann das Büro nur unter Windows."),
+        (OSError(), "Die Session ließ sich nicht starten."),
+        (RuntimeError(), "Die Session ließ sich nicht starten."),
     ],
 )
 def test_if_the_examiner_does_not_start_everyone_still_goes_home(

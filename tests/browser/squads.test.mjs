@@ -150,7 +150,7 @@ test("im leeren Büro steht der Knopf groß in der Mitte, sonst in der Leiste", 
 test("nach einem Feierabend macht der große Knopf dort weiter, und das feste Team startet man in der Leiste", () => {
   const evening = { tagesabschluss: { tag: "2026-12-28", fertig: true, weiter: ["Leitung", "Spiel"], modelle: [] }, feierabend: { vorbei: NOW } };
   assert.deepEqual(callers(office(evening)), {
-    bar: "Team starten", middle: "Weitermachen", note: "Mit frischen Sitzungen und ihrem nächsten Schritt: Leitung und Spiel", resumes: true,
+    bar: "Team starten", middle: "Weitermachen", note: "Mit frischen Sessions und ihrem nächsten Schritt: Leitung und Spiel", resumes: true,
   });
   assert.equal(callers(office({ ...evening, personen: [person("Spiel")] })).resumes, false);
 });

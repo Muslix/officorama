@@ -227,7 +227,7 @@ def test_a_session_from_the_terminal_gets_a_command_for_the_board(
     expect(copy).to_be_focused()
     command = card.locator(".joining code")
     expect(command).to_have_text(re.compile(r'^claude --resume \S+ --mcp-config "C:.+\.json"$'))
-    expect(card.get_by_text("Beende die Sitzung im Terminal und füg dort")).to_be_visible()
+    expect(card.get_by_text("Beende die Session im Terminal und füg dort")).to_be_visible()
     copy.click()
     expect(card.get_by_text("Füg ihn im Terminal mit Strg+V ein.")).to_be_visible()
     assert page.evaluate("navigator.clipboard.readText()") == command.text_content()

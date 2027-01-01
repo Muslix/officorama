@@ -169,7 +169,7 @@ def test_who_left_keeps_commits_and_name_after_a_restart(tmp_path: Path) -> None
     later = state(people=(person("p2"),), boards=boards)
     answer: Any = absence_as_json(absence(later, found, None, NOON - 5 * MINUTE))
     [done] = answer["fertig"]
-    assert answer["namen"][done["person"]] == "Sitzung p1"
+    assert answer["namen"][done["person"]] == "Session p1"
 
 
 def test_cards_and_questions_of_the_board_count_once() -> None:
