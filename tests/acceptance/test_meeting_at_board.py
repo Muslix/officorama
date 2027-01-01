@@ -19,7 +19,7 @@ from officorama.buero.adapters.demo import demo
 from officorama.buero.adapters.office_boards import OfficeBoards
 from officorama.buero.application.building import Building, Pace
 from officorama.shared.language import Language, speaking
-from tests.acceptance.conftest import App
+from tests.acceptance.conftest import App, caught_up
 from tests.acceptance.test_offices import SIZES, accessible, ready
 from tests.acceptance.test_page import wait_until
 from tests.acceptance.test_panels import PROTRUDING
@@ -44,6 +44,7 @@ class Clock:
             assert self.now < latest, self.page.locator("#for-you-items").inner_text()
             self.now += 1
             self.rounds.settle(evening=False)
+            caught_up(self.page, self.now - Clock.now)  # Die Vorführung begann bei 40.
             self.page.wait_for_timeout(50)
 
 

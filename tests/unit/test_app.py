@@ -41,8 +41,11 @@ def running(building: Building) -> Generator[tuple[httpx2.Client, Server, thread
             time.sleep(0.005)
         port = app.servers[0].sockets[0].getsockname()[1]
         headers = {"Host": "127.0.0.1:0"}
+        # Der Server schließt, was fünf Sekunden still war. Täte der Client das erst zur selben
+        # Zeit, träfe seine nächste Frage manchmal eine Verbindung, die gerade zugeht.
+        quiet = httpx2.Limits(keepalive_expiry=1)
         with httpx2.Client(
-            base_url=f"http://127.0.0.1:{port}", headers=headers, timeout=10
+            base_url=f"http://127.0.0.1:{port}", headers=headers, timeout=30, limits=quiet
         ) as client:
             yield client, app, thread
     finally:

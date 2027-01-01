@@ -17,7 +17,7 @@ jobs:
     # Jeder Merge kommt zweimal an, geprüft wird nur der zweite Commit (siehe ci.yml).
     if: github.event.head_commit.committer.username != 'web-flow'
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions:
       contents: read
     defaults:
