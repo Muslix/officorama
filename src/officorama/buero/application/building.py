@@ -343,31 +343,7 @@ class Building:
             if sources.git and self.trailing
             else None
         )
-        self.dispatching = (
-            Dispatching(
-                sources.delivering,
-                self.commands,
-                sources.attachments,
-                self._readings,
-                now,
-                self._before,
-                self.starting.is_waiting,
-            )
-            if sources.delivering and sources.attachments
-            else None
-        )
-        self.enlisting = (
-            Enlisting(
-                self.starting,
-                sources.delivering,
-                sources.grounds,
-                lambda: self._people.value,
-                lambda: self._teams.value,
-                self._board_changed,
-            )
-            if sources.delivering and sources.grounds
-            else None
-        )
+        self.dispatching, self.enlisting = self._handing_out(sources, now)
         self.rehoming = (
             Rehoming(sources.board, self.commands, self._readings) if sources.board else None
         )
@@ -677,6 +653,37 @@ class Building:
             before=self._before,
         )
         return freshening, evenings
+
+    def _handing_out(
+        self, sources: Sources, now: Callable[[], datetime]
+    ) -> tuple[Dispatching | None, Enlisting | None]:
+        """Karten gehen an eine Person, die schon da ist, oder an eine, die dafür kommt."""
+        dispatching = (
+            Dispatching(
+                sources.delivering,
+                self.commands,
+                sources.attachments,
+                self._readings,
+                now,
+                self._before,
+                self.starting.is_waiting,
+            )
+            if sources.delivering and sources.attachments
+            else None
+        )
+        enlisting = (
+            Enlisting(
+                self.starting,
+                sources.delivering,
+                sources.grounds,
+                lambda: self._people.value,
+                lambda: self._teams.value,
+                self._board_changed,
+            )
+            if sources.delivering and sources.grounds
+            else None
+        )
+        return dispatching, enlisting
 
     def _before(self, person: str, number: int) -> Sentence | None:
         return self.trailing.before(person, number) if self.trailing else None
