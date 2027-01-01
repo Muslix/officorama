@@ -70,16 +70,76 @@ export function sheetStore(fetch) {
   };
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+/**
+ * Wie aus Helligkeit Deckkraft wird, als Matrix für R, G, B und A. Bei `team` ist das Grau die Stärke; `glow` behält seine Farbe und deckt schnell,
+ * sonst verlöre schwaches Licht (`GLOW_COVERS` in `adapters/pillow_previews.py`).
+ */
+const FROM_LIGHT = {
+  team: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.299 0.587 0.114 0 0",
+  glow: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2 2 2 0 0",
+};
+const filterOf = (layer) => `from-light-${layer}`;
+
+/** Die Filter dazu. Eine Zeichenfläche findet sie nur, wenn sie in der Seite stehen. */
+function addFilters() {
+  if (document.getElementById(filterOf("team"))) return;
+  const svg = document.createElementNS(SVG, "svg");
+  for (const [name, value] of Object.entries({ width: 0, height: 0, "aria-hidden": true })) svg.setAttribute(name, value);
+  svg.style.position = "absolute";
+  for (const [layer, values] of Object.entries(FROM_LIGHT)) {
+    const filter = svg.appendChild(document.createElementNS(SVG, "filter"));
+    Object.assign(filter, { id: filterOf(layer) });
+    filter.setAttribute("color-interpolation-filters", "sRGB");
+    filter.appendChild(document.createElementNS(SVG, "feColorMatrix")).setAttribute("values", values);
+  }
+  document.body.append(svg);
+}
+
+/** Zum Nachsehen reicht ein kleines Bild: Wo Transparenz die Form vorgibt, ist viel davon da. */
+const PROBE = 32;
+/** Brave verändert gelesene Pixel ein wenig. */
+const NEARLY_SOLID = 250;
+
 /** Malt Bögen übereinander, den Fußpunkt immer an derselben Stelle. */
 export function painter() {
   const scratch = document.createElement("canvas");
   const tinting = scratch.getContext("2d");
+  /** Je Bogen, ob ihm Transparenz fehlt. In `team` und `glow` heißt Schwarz dann „hier ist nichts“. */
+  const known = new WeakMap();
 
-  /** Die Ebene ist hell, wo Teamfarbe hingehört, und dunkler, wo sie im Schatten liegt. */
-  function tinted(bitmap, [x, y, width, height], colour) {
+  function solid(bitmap) {
+    if (!known.has(bitmap)) {
+      const probe = Object.assign(document.createElement("canvas"), { width: PROBE, height: PROBE }).getContext("2d");
+      probe.drawImage(bitmap, 0, 0, PROBE, PROBE);
+      const { data } = probe.getImageData(0, 0, PROBE, PROBE);
+      known.set(bitmap, data.every((value, index) => index % 4 !== 3 || value >= NEARLY_SOLID));
+    }
+    return known.get(bitmap);
+  }
+
+  /** Der Ausschnitt auf der Zwischenfläche; fehlt dem Bogen die Transparenz, kommt sie aus seiner Helligkeit. */
+  function cut(bitmap, layer, [x, y, width, height]) {
     if (scratch.width < width || scratch.height < height) Object.assign(scratch, { width: Math.max(scratch.width, width), height: Math.max(scratch.height, height) });
+    if (solid(bitmap)) {
+      addFilters();
+      tinting.filter = `url(#${filterOf(layer)})`;
+    }
     tinting.globalCompositeOperation = "copy";
     tinting.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
+    tinting.filter = "none";
+  }
+
+  /** In der Teamfarbe. Was transparent ist, bleibt es. */
+  function tinted(bitmap, [x, y, width, height], colour) {
+    cut(bitmap, "team", [x, y, width, height]);
+    if (solid(bitmap)) {
+      tinting.globalCompositeOperation = "source-in";
+      tinting.fillStyle = colour;
+      tinting.fillRect(0, 0, width, height);
+      return scratch;
+    }
+    // Diese Ebene ist hell, wo Teamfarbe hingehört, und dunkler, wo sie im Schatten liegt.
     tinting.globalCompositeOperation = "multiply";
     tinting.fillStyle = colour;
     tinting.fillRect(0, 0, width, height);
@@ -101,7 +161,19 @@ export function painter() {
     const spots = ({ sheet, frame }) => views.flatMap(({ values, at }) => cellsOf(sheet, values, frame)
       .map((cell) => ({ cell, left: at[0] + foot[0] - sheet.fuss[0] + cell[4], top: at[1] + foot[1] - sheet.fuss[1] + cell[5] })));
     const plain = (picture, { cell: [x, y, width, height], left, top }) => context.drawImage(picture, x, y, width, height, left, top, width, height);
-    const inTeamColour = (picture, { cell, left, top }) => plain(tinted(picture, cell, team), { cell: [0, 0, cell[2], cell[3]], left, top });
+    const fromScratch = ({ cell, left, top }) => plain(scratch, { cell: [0, 0, cell[2], cell[3]], left, top });
+    const inTeamColour = (picture, spot) => {
+      tinted(picture, spot.cell, team);
+      // Ohne eigene Schatten: Die stehen schon im Bild darunter und sollen zu sehen bleiben.
+      context.globalCompositeOperation = solid(picture) ? "multiply" : "source-over";
+      fromScratch(spot);
+      context.globalCompositeOperation = "source-over";
+    };
+    const shining = (picture, spot) => {
+      if (!solid(picture)) return plain(picture, spot);
+      cut(picture, "glow", spot.cell);
+      fromScratch(spot);
+    };
     const draw = (one, layer, how = plain) => {
       const picture = bitmap(one.sheet, layer);
       if (picture) for (const spot of spots(one)) how(picture, spot);
@@ -122,7 +194,7 @@ export function painter() {
       context.restore();
     }
     context.globalCompositeOperation = "lighter";
-    for (const one of shown) if (glows(one.sheet, night)) draw(one, "glow");
+    for (const one of shown) if (glows(one.sheet, night)) draw(one, "glow", shining);
     context.globalCompositeOperation = "source-over";
   };
 }
