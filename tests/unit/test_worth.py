@@ -23,10 +23,10 @@ from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.rule import Decision
 from officorama.board.domain.stints import Stint
 from officorama.board.domain.worth import Worth
-from officorama.buero.adapters.card_meter import Ledger
+from officorama.buero.adapters.card_meter import SETTLES, Ledger
 from officorama.buero.adapters.demo import demo
 from officorama.buero.adapters.office_boards import OfficeBoards
-from officorama.buero.adapters.round_meter import SETTLES, RoundMeter
+from officorama.buero.adapters.round_meter import RoundMeter
 from officorama.buero.application.building import Building, Pace
 from officorama.buero.domain.readings import Office
 from officorama.buero.domain.rhythm import Rhythm, rarer
@@ -216,6 +216,7 @@ class Watch:
         self.owners = {"s-1": EXAMINER.id, "s-2": ART.id}
         self.doubts: dict[str, Doubt] = {}
         self.spent = 700
+        self.missing = False
         self.asked: list[Stint] = []
         self.meter = RoundMeter(shop.meetings, lambda: self.doubts, lambda: shop.now)
 
@@ -225,7 +226,13 @@ class Watch:
             return Consumption(answers=1, weighted=self.spent)
 
         ledger = Ledger(
-            self.shop.now, self.reach, spent, lambda: (), lambda _: None, self.owners, self.unread
+            self.reach,
+            spent,
+            lambda _: self.missing,
+            lambda: (),
+            lambda _: None,
+            self.owners,
+            self.unread,
         )
         self.meter.measure(HARBOUR, Counting(self.shop.store).tallies(), ledger)
 
@@ -276,12 +283,18 @@ def test_what_cannot_be_known_is_not_measurable(shop: Rounds, watch: Watch) -> N
     watch.measure()
     assert watch.result == (True, None), "in ihrem Protokoll fehlten Tokens"
 
+    watch.doubts, watch.missing = {}, True
+    shop.meet()
+    shop.now += SETTLES
+    watch.measure()
+    assert watch.result == (True, None), "es antwortete jemand, den niemand kennt"
+
 
 def test_doubts_about_somebody_else_or_long_ago_do_not_matter(shop: Rounds, watch: Watch) -> None:
     watch.doubts = {"s-1": Doubt(OFFICE, shop.now)}
     shop.meet()
     watch.doubts["s-2"] = Doubt(OFFICE, shop.now)
-    watch.doubts["s-3"] = Doubt(OFFICE, shop.now)
+    watch.doubts["s-3"] = Doubt("werft", shop.now)
     shop.now += SETTLES
     watch.measure()
     assert watch.result == (True, 700)
@@ -327,7 +340,7 @@ def test_it_waits_for_the_log_of_who_led_it_and_for_no_other(shop: Rounds, watch
     watch.unread = {"s-1", "s-2"}
     watch.measure()
     assert watch.result == (False, None), "die Summe wäre zu klein, und sie gälte für immer"
-    watch.unread = {"s-2", "s-3"}
+    watch.unread = {"s-2"}
     watch.measure()
     assert watch.result == (True, 700)
 
