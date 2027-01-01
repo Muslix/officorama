@@ -20,7 +20,7 @@ from tests.acceptance.test_panels import PROTRUDING
 
 PROCEDURE = """# Ablauf
 
-Diese Datei liest jede Sitzung zuerst.
+Diese Datei liest jede Session zuerst.
 
 | Rolle | Aufgabe |
 | --- | --- |
@@ -30,7 +30,7 @@ Diese Datei liest jede Sitzung zuerst.
 ## Arbeiten
 
 - Vor jedem Commit einmal den Hafen starten.
-- Höchstens drei Sitzungen arbeiten zugleich.
+- Höchstens drei Sessions arbeiten zugleich.
 
 ## Nur für Netze
 
@@ -46,10 +46,9 @@ def view(page: Page) -> Locator:
     return page.locator("#bringing")
 
 
-def opened(page: Page, name: str = "Team", rules: str = "Arbeitsregeln") -> Locator:
-    page.get_by_role("button", name=name, exact=True).click()
-    page.locator("#crew").get_by_role("button", name=rules, exact=True).click()
-    return page.locator("#crew .guidelines")
+def opened(page: Page) -> Locator:
+    page.get_by_role("button", name="Regeln", exact=True).click()
+    return page.locator("#rules")
 
 
 def row(view: Locator, words: str) -> Locator:
@@ -84,7 +83,7 @@ def test_a_project_leaves_its_file_behind(
     expect(view).to_be_focused()
     expect(view.locator(".total")).to_have_text("2 von 6 Absätzen werden Arbeitsregeln.")
     # Was das Büro regelt, ist nicht angehakt, sagt warum und steht rechts noch einmal.
-    at_once = row(view, "Höchstens drei Sitzungen")
+    at_once = row(view, "Höchstens drei Sessions")
     expect(at_once.get_by_role("checkbox")).not_to_be_checked()
     expect(at_once).to_contain_text("Das regelt das Büro")
     staying = view.get_by_role("list", name="Bleibt in der Datei").get_by_role("listitem")

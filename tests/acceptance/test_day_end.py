@@ -15,7 +15,7 @@ from playwright.sync_api import Locator, Page, expect
 from officorama.__main__ import server, with_demo_media
 from officorama.buero.adapters.demo import demo
 from officorama.buero.application.building import Building, Pace
-from tests.acceptance.conftest import App, pretend
+from tests.acceptance.conftest import App, caught_up, pretend
 from tests.rounds import Rounds
 
 PROTRUDING = Path(__file__).with_name("protruding.js").read_text(encoding="utf-8")
@@ -31,11 +31,13 @@ class Clock:
         self.page, self.url, self.rounds = page, url, rounds
 
     def runs_until(self, seen: Locator, latest: float = MIDNIGHT - 1) -> None:
-        while not seen.is_visible():
-            assert self.now < latest, self.page.locator("#evening").inner_text()
+        while not seen.is_visible() and self.now < latest:
             self.now += 1
             self.rounds.settle(evening=self.now < MIDNIGHT)
+            caught_up(self.page, self.now)
             self.page.wait_for_timeout(50)
+        # Der letzte geht in der letzten Minute des Tages. Dass er weg ist, kommt etwas später an.
+        expect(seen).to_be_visible()
 
 
 @pytest.fixture
@@ -129,7 +131,7 @@ STEP: dict[str, Any] = {
 }
 LACKS = STEP | {
     "person": "mondhafen-spiel",
-    "name": "Kräne steuern",
+    "name": "Kevin",
     "rolle": "Spiel",
     "schritt": None,
     "uebergabe": None,
@@ -184,7 +186,7 @@ def test_the_page_fits_and_says_what_is_missing(
     pretend(page, app, yesterday)
     page.locator("#open-dayend").click()
     view = page.locator("#dayend")
-    lacks = view.locator(".steps > li").filter(has_text="Kräne steuern")
+    lacks = view.locator(".steps > li").filter(has_text="Kevin")
     expect(lacks).to_contain_text("Kein nächster Schritt bekannt")
     expect(lacks).to_contain_text("Die Übergabe von diesem Abend fehlt.")
     expect(lacks).not_to_contain_text("Macht mit")

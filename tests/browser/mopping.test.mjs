@@ -225,7 +225,7 @@ test("angehalten sitzt sie im Meeting wie alle anderen, die angehalten sind", ()
   assert.equal(her.act, "haelt");
 });
 
-test("ist ihre Sitzung zu Ende, holt sie ihr Gerät und nimmt es mit hinaus", () => {
+test("ist ihre Session zu Ende, holt sie ihr Gerät und nimmt es mit hinaus", () => {
   const { crew, show, until, her } = opened({ zustand: "frei", seit: LONG_AGO });
   assert.equal(her.gear, "industrie");
   show(null);

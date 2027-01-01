@@ -121,13 +121,13 @@ def test_measuring_prints_one_line_per_row_and_the_machine(
     assert command_line.main(["messen"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[1].split() == ["Grafik", "50.0", "200", "0.0", "0", "Claude"]
-    assert lines[2].startswith("Unbekannte Sitzung 0a1b2c3d")
+    assert lines[2].startswith("Unbekannte Session 0a1b2c3d")
     assert lines[3].split() == ["WSL", "0.0", "300", "0.0", "0", "vmmemWSL"]
     assert lines[4].split()[:5] == ["Übriges", "50.0", "400", "0.0", "100"]
     assert lines[5].split()[:5] == ["Rechner", "100.0", "900", "0.0", "100"]
     assert lines[5].endswith("von 32000 MB RAM und 12000 MB VRAM")
     assert lines[6] == (
-        "Godot-Plätze: 1 Unbekannte Sitzung 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
+        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
     )
     assert "Fremd" not in "\n".join(lines)
 
@@ -380,42 +380,12 @@ def test_elsewhere_the_own_folder_is_in_the_home(
     assert command_line.own_folder() == tmp_path / ".local" / "share" / "Officorama"
 
 
-@pytest.mark.parametrize(
-    ("there", "used"),
-    [
-        ((), "Officorama"),
-        (("Officorama",), "Officorama"),
-        (("Teambuero",), "Teambuero"),
-        (("Officorama", "Teambuero"), "Teambuero"),
-    ],
-)
-def test_the_folder_of_before_stays_in_use(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, there: tuple[str, ...], used: str
-) -> None:
-    """Nichts zieht um, und gefragt zu haben legt nichts an (ADR 0085)."""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    for name in there:
-        (tmp_path / name).mkdir()
-    assert command_line.own_folder() == tmp_path / used
-    assert {path.name for path in tmp_path.iterdir()} == set(there)
-
-
-def test_a_file_with_the_name_of_before_is_no_folder(
+def test_asking_for_the_own_folder_creates_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    (tmp_path / "Teambuero").touch()
     assert command_line.own_folder() == tmp_path / "Officorama"
-
-
-def test_a_running_office_never_changes_its_folder(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Auch nicht, wenn jemand daneben eine Fassung von vor der Umbenennung startet."""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    before = command_line.own_folder()
-    (tmp_path / "Teambuero").mkdir()
-    assert command_line.own_folder() == before
+    assert not list(tmp_path.iterdir())
 
 
 ADDS_A_CARD = """
@@ -432,10 +402,7 @@ Board(BoardFile(own_folder()), now).create("hafen", Draft(Texts(sys.argv[1]), Co
 """
 
 
-@pytest.mark.parametrize("there", [None, "Teambuero"])
-def test_two_starts_at_once_share_one_folder(tmp_path: Path, there: str | None) -> None:
-    if there:
-        (tmp_path / there).mkdir()
+def test_two_starts_at_once_share_one_folder(tmp_path: Path) -> None:
     starts = [
         subprocess.Popen(
             [sys.executable, "-c", ADDS_A_CARD, title],
@@ -457,7 +424,7 @@ def test_two_starts_at_once_share_one_folder(tmp_path: Path, there: str | None) 
         start.communicate(timeout=30)
         assert start.returncode == 0
     [folder] = tmp_path.iterdir()
-    assert folder.name == (there or "Officorama")
+    assert folder.name == "Officorama"
     text = Board(BoardFile(folder), command_line.now).as_markdown("hafen", "Hafen", german)
     assert "Kran" in text
     assert "Kai" in text
@@ -474,7 +441,7 @@ def test_elsewhere_the_office_says_why_there_is_no_load(monkeypatch: pytest.Monk
 def test_a_godot_without_a_session_still_takes_its_place() -> None:
     godot = process(8, name="Godot_v4.6-stable_win64.exe")
     meter = Meter(FakeComputer(snapshot(0, godot)), FakeRegistry(), FakeLock(), no_wait)
-    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Sitzung, 2 frei")
+    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Session, 2 frei")
 
 
 @pytest.fixture

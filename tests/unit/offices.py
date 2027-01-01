@@ -39,7 +39,7 @@ NOON = datetime(2026, 12, 28, 12, tzinfo=UTC)
 
 def person(identifier: str = "p1", office: str = "hafen", **values: object) -> Person:
     base: dict[str, object] = {
-        "name": f"Sitzung {identifier}",
+        "name": f"Session {identifier}",
         "role": None,
         "desk": Desk.FREE_1,
         "condition": Condition.WORKING,

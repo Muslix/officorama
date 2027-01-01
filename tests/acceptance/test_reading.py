@@ -1,7 +1,7 @@
 """Der Nutzer liest in der Karte jeden Text ganz: Nachrichten, eigene Zettel und Titel von Commits.
 
-Die Zeit steht bei Sekunde 62: Der „Tester“ hat „Kräne steuern“ eben ausführlich geschrieben, und
-„Leitung“ ist frei und nimmt alles sofort an.
+Die Zeit steht bei Sekunde 62: „Walter“ hat „Kevin“ eben ausführlich geschrieben, und
+„Sophie“ ist frei und nimmt alles sofort an.
 """
 
 import json
@@ -38,7 +38,7 @@ NEARLY_GONE = """(node) => {
 
 
 def told() -> str:
-    """Was der Tester in der Vorführung schreibt, wie es in der Datei steht."""
+    """Was Walter in der Vorführung schreibt, wie es in der Datei steht."""
     script = json.loads(SCRIPT.read_text(encoding="utf-8"))
     [step] = [
         step
@@ -157,7 +157,7 @@ def test_the_keyboard_opens_and_closes_a_message(
         expect(body.get_by_role("button", expanded=True)).to_be_focused()
         page.keyboard.press(key)
         expect(whole).to_be_hidden()
-        head = body.get_by_role("button", name="von Tester")
+        head = body.get_by_role("button", name="von Walter")
         expect(head).to_have_attribute("aria-expanded", "false")
         expect(head).to_be_focused()
     assert errors == []

@@ -31,7 +31,7 @@ def test_tree_wins_over_an_outdated_variable() -> None:
 def test_a_variable_nobody_knows_still_names_a_session() -> None:
     godot = process(3, session_hint="0a1b2c3d-4e5f")
     owner = owner_of(godot, table(godot), {}, {})
-    assert owner == Owner("0a1b2c3d-4e5f", "Unbekannte Sitzung 0a1b2c3d", "")
+    assert owner == Owner("0a1b2c3d-4e5f", "Unbekannte Session 0a1b2c3d", "")
     empty = process(4, session_hint="")
     assert owner_of(empty, table(empty), {}, {}) is None
 

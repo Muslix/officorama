@@ -192,7 +192,7 @@ test("wer zuhört, wendet sich nicht ab, auch wenn er selbst eine Nachricht hat 
   assert.deepEqual([said(office).at(-1), office.member("spiel").place], ["spiel an tester", "test_2"]);
 });
 
-test("endet die Sitzung des Absenders unterwegs, geht er sofort zur Tür; seine Nachrichten sagt niemand mehr", () => {
+test("endet die Session des Absenders unterwegs, geht er sofort zur Tür; seine Nachrichten sagt niemand mehr", () => {
   for (const moment of [0.1, 1.2, 5]) {
     const office = opened([person("leitung"), person("tester")]);
     office.send("leitung", "tester");
@@ -396,7 +396,7 @@ test("ohne Bewegung oder nach einer Lücke steht der Nutzer nicht mehr im Raum",
   assert.ok(office.home("spiel"));
 });
 
-test("die Sprechblase bleibt, solange die Maus darauf steht, aber nicht länger als die Sitzung", () => {
+test("die Sprechblase bleibt, solange die Maus darauf steht, aber nicht länger als die Session", () => {
   const office = opened([person("spiel"), person("grafik")]);
   office.send("spiel", "grafik");
   office.until(() => office.log.length === 1, 5);
@@ -490,7 +490,7 @@ test("ist niemand da, der ihn aufhängen kann, hängt der Zettel gleich", () => 
   assert.ok(office.home("spiel"));
 });
 
-test("endet die Sitzung auf dem Weg zum Brett oder kommen zu viele Gänge dazwischen, hängt der Zettel trotzdem", () => {
+test("endet die Session auf dem Weg zum Brett oder kommen zu viele Gänge dazwischen, hängt der Zettel trotzdem", () => {
   const office = withBoard(person("spiel"), person("grafik"));
   office.pin("spiel");
   office.run(2);

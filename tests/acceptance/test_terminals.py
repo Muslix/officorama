@@ -1,6 +1,6 @@
 """Terminals im Hintergrund: Niemand läuft unbemerkt, und jedes ist einen Klick entfernt (Spec 8).
 
-Bei Sekunde 62 braucht „Fabriken am Kai“ eine Freigabe, bei 145 meldet sich „Termine eintragen“
+Bei Sekunde 62 braucht „Jonas“ eine Freigabe, bei 145 meldet sich „Termine eintragen“
 nicht, und ab 157 ist im Terminal von „Startseite umbauen“ etwas markiert.
 """
 
@@ -43,7 +43,7 @@ def test_a_terminal_is_shown_and_hidden_again(
     expect(hide).to_be_hidden()
     card.get_by_role("button", name="Terminal zeigen").click()
     hide.click()
-    expect(card).to_contain_text("Das Terminal ist versteckt, die Sitzung läuft weiter.")
+    expect(card).to_contain_text("Das Terminal ist versteckt, die Session läuft weiter.")
     expect(hide).to_be_hidden()
     expect(card.get_by_role("button", name="Terminal zeigen")).to_be_focused()
     assert errors == []
@@ -56,7 +56,7 @@ def test_whoever_needs_an_approval_has_the_button_right_there(
     page.get_by_role("button", name="Für dich").click()
     entry = page.locator("#for-you-items > li").filter(has_text="Freigabe")
     entry.get_by_role("button", name="Terminal zeigen").click()
-    expect(entry).to_contain_text("Mit /exit beendest du die Sitzung.")
+    expect(entry).to_contain_text("Mit /exit beendest du die Session.")
     expect(entry.get_by_role("button", name="Fenster nach vorn")).to_be_visible()
     assert errors == []
 
@@ -115,7 +115,7 @@ def test_all_terminals_at_once_and_none_is_forgotten_when_closing(
     close = page.get_by_role("button", name="Büro schließen")
     question = page.locator("#hidden-list")
     close.click()
-    expect(question).to_contain_text(f"{HIDDEN} Sitzungen laufen im Hintergrund weiter")
+    expect(question).to_contain_text(f"{HIDDEN} Sessions laufen im Hintergrund weiter")
     check(page)
     question.get_by_role("button", name="Nicht schließen").click()
     page.get_by_role("button", name="An alle im Büro").click()

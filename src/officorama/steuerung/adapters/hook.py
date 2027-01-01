@@ -376,20 +376,13 @@ def in_force(script: str, mailbox: str) -> tuple[str, bytes]:
     try:
         with open(os.path.join(mailbox, os.pardir, os.pardir, "fassung.txt"), "rb") as file:
             folder = file.read().decode().splitlines()[1]
-        # Eine Fassung von vor der Umbenennung hat nur das alte Paket (ADR 0088).
-        path = _hook_in(folder, "officorama")
-        if not os.path.isfile(path):
-            path = _hook_in(folder, "teambuero")
+        path = os.path.join(folder, "src", "officorama", "steuerung", "adapters", "hook.py")
         if os.path.samefile(path, script):
             return "", b""
         with open(path, "rb") as file:
             return path, file.read()
     except OSError, ValueError, IndexError:
         return "", b""
-
-
-def _hook_in(folder: str, package: str) -> str:
-    return os.path.join(folder, "src", package, "steuerung", "adapters", "hook.py")
 
 
 if __name__ == "__main__":

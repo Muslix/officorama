@@ -1,6 +1,6 @@
 # Ablauf
 
-So arbeitet das Team am Mondhafen. Jede Sitzung liest zuerst diese Datei.
+So arbeitet das Team am Mondhafen. Jede Session liest zuerst diese Datei.
 
 ## Rollen
 
@@ -14,7 +14,7 @@ So arbeitet das Team am Mondhafen. Jede Sitzung liest zuerst diese Datei.
 
 - Jede Karte bekommt einen eigenen Branch, auch eine kleine.
 - Nie direkt auf `main` pushen.
-- Höchstens fünf Sitzungen arbeiten zugleich.
+- Höchstens fünf Sessions arbeiten zugleich.
 
 Vor jedem Commit:
 

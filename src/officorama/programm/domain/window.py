@@ -4,8 +4,6 @@ from dataclasses import dataclass
 
 TITLE = "Officorama"
 """So heißt die Seite, also auch ihr Fenster."""
-_NAMES = (TITLE, "Teambüro")  # kein Text: So hieß es früher.
-"""Nach einem Update kann noch ein Fenster offen sein, das sich nicht neu geladen hat (ADR 0085)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,4 +30,4 @@ def is_ours(title: str) -> bool:
 
     In einem gewöhnlichen Browserfenster steht dahinter noch der Name des Browsers.
     """
-    return any(title == name or title.endswith(f" {name}") for name in _NAMES)
+    return title == TITLE or title.endswith(f" {TITLE}")

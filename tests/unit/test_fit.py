@@ -138,7 +138,7 @@ def test_an_unknown_state_is_shown_as_unknown(pc: Pc) -> None:
     assert pc.check() == (Part.STATES,)
     assert pc.line == "Zustände unbekannt, Version 2.2.0 ist neuer als geprüft"
     [finding] = pc.fit.findings
-    assert said(finding.what) == "Die Sitzungsliste nennt einen unbekannten Zustand: reviewing"
+    assert said(finding.what) == "Die Session-Liste nennt einen unbekannten Zustand: reviewing"
     game, art = pc.shown()["Spiel"], pc.shown()["Grafik"]
     assert (game.condition, said(game.sentence)) == (Condition.UNKNOWN, "Zustand gerade unbekannt")
     assert art.condition is Condition.WORKING
@@ -163,13 +163,13 @@ def test_a_state_that_is_a_text_is_never_quoted(pc: Pc, written: object) -> None
 def test_a_missing_field_is_found(pc: Pc, field: str) -> None:
     begin(pc).register("busy", version=NEW, **{field: None})
     assert pc.check() == (Part.STATES,)
-    assert said(pc.fit.findings[0].what) == f"In der Sitzungsliste fehlt das Feld {field}"
+    assert said(pc.fit.findings[0].what) == f"In der Session-Liste fehlt das Feld {field}"
 
 
 def test_without_a_folder_she_is_in_no_office_but_it_is_said(pc: Pc) -> None:
     begin(pc, cwd=None)
     assert (pc.check(), pc.people) == ((Part.STATES,), ())
-    assert said(pc.fit.findings[0].what) == "In der Sitzungsliste fehlt das Feld cwd"
+    assert said(pc.fit.findings[0].what) == "In der Session-Liste fehlt das Feld cwd"
 
 
 def test_without_any_time_nobody_knows_whose_process_it_is(pc: Pc) -> None:
@@ -187,7 +187,7 @@ def test_a_state_missing_everywhere_is_gone(pc: Pc) -> None:
     pc.claude.registry.joinpath("102.json").unlink()
     del pc.claude.processes[102]
     assert pc.check() == (Part.STATES,)
-    assert said(pc.fit.findings[0].what) == "In der Sitzungsliste fehlt das Feld status"
+    assert said(pc.fit.findings[0].what) == "In der Session-Liste fehlt das Feld status"
 
 
 def test_a_state_missing_before_the_first_answer_is_normal(pc: Pc) -> None:

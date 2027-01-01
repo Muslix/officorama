@@ -1,4 +1,4 @@
-"""`start --fenster` von Anfang bis Ende, so wie es „Officorama starten.bat“ aufruft."""
+"""`start --fenster` von Anfang bis Ende, so wie es `start_officorama.bat` aufruft."""
 
 import http.client
 import logging

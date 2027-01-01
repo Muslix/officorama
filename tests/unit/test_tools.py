@@ -50,7 +50,7 @@ def test_a_shell_does_what_its_command_does(tool: str) -> None:
         ("Grep", {"pattern": "func _ready"}, "Sucht „func _ready“"),
         ("WebFetch", {"url": "https://docs.example.org/a?b=c"}, "Liest docs.example.org"),
         ("SendMessage", {"to": "Grafik"}, "Schreibt an Grafik"),
-        ("SendMessage", {"to": "uds:\\\\.\\pipe\\x"}, "Schreibt an eine andere Sitzung"),
+        ("SendMessage", {"to": "uds:\\\\.\\pipe\\x"}, "Schreibt an eine andere Session"),
         ("AskUserQuestion", {"questions": [{"question": "Tor oder Tür?"}]}, "Tor oder Tür?"),
         ("AskUserQuestion", {"questions": ["?"]}, "Hat eine Frage"),
         ("AskUserQuestion", {"questions": []}, "Hat eine Frage"),

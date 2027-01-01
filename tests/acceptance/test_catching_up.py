@@ -14,7 +14,7 @@ from officorama.__main__ import server, with_demo_media
 from officorama.buero.adapters.demo import demo
 from officorama.buero.application.building import Building, Pace
 from officorama.buero.ports.sources import Sources
-from tests.acceptance.conftest import App
+from tests.acceptance.conftest import App, caught_up
 from tests.acceptance.test_kanban import PROTRUDING, card, meanwhile
 from tests.acceptance.test_merging import ARRIVES
 from tests.acceptance.test_offices import accessible
@@ -34,6 +34,7 @@ class Show:
         while not seen():
             assert self.now < end, self.page.locator("#git").inner_text()
             self.now += 0.5
+            caught_up(self.page, self.now)
             self.page.wait_for_timeout(100)
 
     def letters(self, beginning: str) -> list[tuple[str | None, str]]:

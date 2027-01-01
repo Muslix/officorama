@@ -1,7 +1,7 @@
 """Der Nutzer redet mit einer Sitzung, ohne ins Terminal zu sehen.
 
-Bei Sekunde 62 ist „Leitung“ frei und hat gestern schon viel geredet, „Industrie“ braucht eine
-Freigabe, und den „Tester“ hat das Büro nicht gestartet.
+Bei Sekunde 62 ist „Sophie“ frei und hat gestern schon viel geredet, „Jonas“ braucht eine
+Freigabe, und „Walter“ hat das Büro nicht gestartet.
 """
 
 import json
@@ -311,7 +311,7 @@ def test_an_approval_leads_to_the_window_and_is_never_given_here(
         expect(need).to_be_in_viewport()
         card.get_by_role("button", name=size).click()
     need.click()
-    expect(card.locator(".foot .said")).to_contain_text("Mit /exit beendest du die Sitzung.")
+    expect(card.locator(".foot .said")).to_contain_text("Mit /exit beendest du die Session.")
     assert [url.url.removeprefix(app.url) for url in asked] == [f"/api/personen/{APPROVAL}/fenster"]
     assert errors == []
 
@@ -336,7 +336,7 @@ def test_a_new_answer_is_marked_until_it_was_seen(
     page.add_init_script(f"localStorage.gelesen ??= {json.dumps(begin)}")
     page.goto(app.demo_at(62))
     leader = sign(page, LEADER)
-    below = page.locator("#loads").get_by_role("button", name="Leitung")
+    below = page.locator("#loads").get_by_role("button", name="Sophie")
     for place in (leader, below):
         expect(place.get_by_role("img", name="Neue Antwort")).to_be_visible()
     # Darauf wartet niemand, also zählt es oben nicht mit.
@@ -359,7 +359,7 @@ def test_a_transcript_that_cannot_be_read_says_so_and_comes_back(
 ) -> None:
     """Ohne `errors`: Der Browser beklagt jede Antwort ab 400 in der Konsole."""
     page.goto(app.demo_at(62))
-    refusal = {"detail": "Das Protokoll dieser Sitzung ist gerade nicht zu lesen."}
+    refusal = {"detail": "Das Protokoll dieser Session ist gerade nicht zu lesen."}
 
     def refuse(route: Route) -> None:
         route.fulfill(status=503, json=refusal)

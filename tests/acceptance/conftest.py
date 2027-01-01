@@ -19,6 +19,10 @@ from playwright.sync_api import Page, Route, expect
 
 from tests.acceptance.app_process import launch
 
+# Ein Rechner der CI hat vier Kerne für vier Browser und vier Büros. Was dort fünf Sekunden braucht,
+# ist nicht kaputt. Grüne Tests macht die Frist nicht langsamer, sie warten nie länger als nötig.
+expect.set_options(timeout=15_000)
+
 CALM = Path(__file__).with_name("calm_frames.js").read_text(encoding="utf-8")
 
 
@@ -45,7 +49,7 @@ class App:
         self._process = launch(
             ["start", "--port", str(self._port), *arguments], own, self._log, watchful=self.watchful
         )
-        for _ in range(500):
+        for _ in range(1500):
             try:
                 with urllib.request.urlopen(f"{self.url}/health"):  # noqa: S310
                     return self.url
@@ -77,7 +81,7 @@ class App:
     def ended(self) -> int:
         """Wartet, bis sie sich selbst beendet hat, und sagt, womit."""
         assert self._process
-        self._process.join(5)
+        self._process.join(20)
         code = self._process.exitcode
         assert code is not None, "Die App läuft noch."
         self._process = None
@@ -140,6 +144,16 @@ def drawn(page: Page) -> None:
     """
     expect(page.locator("#office")).to_have_attribute("style", re.compile("--scale"))
     page.evaluate("document.fonts.ready.then(() => new Promise(requestAnimationFrame))")
+
+
+def caught_up(page: Page, second: float) -> None:
+    """Wartet, bis die Seite diese Sekunde der Vorführung zeigt. Stellt ein Test die Uhr selbst,
+    hinge die Seite auf einem überlasteten Rechner sonst immer weiter zurück."""
+    minutes = int(
+        second % 180
+    )  # Eine Sekunde ist dort eine Minute, ein Tag geht von 14 bis 17 Uhr.
+    shown = re.compile(rf"\b{14 + minutes // 60}:{minutes % 60:02}\b")
+    expect(page.locator("#clock")).to_have_text(shown)
 
 
 @pytest.fixture

@@ -82,11 +82,7 @@ _WORDING = {
     ),
 }
 REFERENCE = _WORDING[Language.GERMAN].reference
-_BEFORE = """\
-Aufgaben und Fragen dieses Projekts stehen am Board im Teambüro, nicht hier.
-The tasks and questions of this project are on the board in Teambüro, not here.
-"""  # kein Text: So steht der Satz von vor der Umbenennung schon in Projekten (ADR 0085).
-_REFERENCES = {*(each.reference for each in _WORDING.values()), *_BEFORE.splitlines()}
+_REFERENCES = {each.reference for each in _WORDING.values()}
 _TITLES = {each.title for each in _WORDING.values()}
 _ANSWERS = {each.answers for each in _WORDING.values()}
 _STAMP = re.compile(rf"<!-- (?:{'|'.join(each.stamp for each in _WORDING.values())}) (\d+) -->")

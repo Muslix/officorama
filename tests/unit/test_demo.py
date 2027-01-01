@@ -209,7 +209,7 @@ def test_two_change_the_same_files_and_both_cards_say_so() -> None:
     [alert] = _overlaps(90)
     assert (alert.office, alert.since) == (HARBOUR, DAY.time(86))
     text = said(alert.text)
-    assert "Grafik (leuchtturm)" in text
+    assert "Greta (leuchtturm)" in text
     assert "und 3 weitere" in text
     assert "STATUS.md" not in text
     [office, _] = state(90).offices
@@ -245,7 +245,7 @@ def test_files_that_grew_too_large_are_a_warning_and_who_read_them_is_shown() ->
     assert harbour
     assert club
     first = harbour.starts[0]
-    assert (first.owner.name, first.start.files[0].name) == ("Leitung", "docs/STATUS.md")
+    assert (first.owner.name, first.start.files[0].name) == ("Sophie", "docs/STATUS.md")
     assert not all(each.start.done for each in harbour.starts)
     assert len(club.starts) == 1
 
@@ -634,7 +634,7 @@ def test_a_hold_lets_the_step_finish_and_frees_the_programs() -> None:
     )  # fmt: skip
     assert spiel not in day.usage(62 + STEP).godot[HARBOUR].seats
     assert look(100).since == stopped.since
-    assert "Kräne steuern steht auf Hold." in {
+    assert "Kevin steht auf Hold." in {
         german(row.reason) for row in state(100, day).closing.obstacles if row.person == spiel
     }
     day.release(spiel, 101)

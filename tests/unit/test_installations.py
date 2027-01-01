@@ -315,16 +315,6 @@ def test_the_order_to_switch_says_everything(shop: Shop) -> None:
     assert job["zurueck"] is False
 
 
-def test_a_version_from_before_is_started_by_its_old_name(shop: Shop) -> None:
-    (shop.home / "src" / "teambuero").mkdir(parents=True)
-    (shop.home / "src" / "teambuero" / "main.py").touch()
-    here = shop.here
-    here.switch(RELEASE, here.save())
-    [job] = shop.jobs
-    assert job["von"]["befehl"][1:4] == ["-m", "teambuero", "start"]
-    assert job["nach"]["befehl"][1:4] == ["-m", "officorama", "start"]
-
-
 def test_on_windows_the_window_comes_back(shop: Shop) -> None:
     here = Installations(
         shop.own,

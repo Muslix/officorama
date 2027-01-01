@@ -5,7 +5,7 @@
   const visible = (node) => node.checkVisibility() && node.getClientRects().length > 0;
   const sideways = (node) => node.id === "loads" || node.id === "tabs" || node.matches(".lanes");
   const hiddenLabel = (node) => getComputedStyle(node).clipPath !== "none";
-  for (const area of document.querySelectorAll("header, #absence, #day, #load, #tasks, #ideas, #board, #crew, #recurring, #minutes, #media, #founding, #squads, #settings, #diagnosis, #meeting-bar, #card, #helper, footer, #building, #empty, :popover-open")) {
+  for (const area of document.querySelectorAll("header, #absence, #day, #load, #tasks, #ideas, #board, #crew, #rules, #recurring, #minutes, #media, #founding, #squads, #settings, #diagnosis, #meeting-bar, #card, #helper, footer, #building, #empty, :popover-open")) {
     if (!visible(area)) continue;
     const edge = area.getBoundingClientRect();
     if (edge.left < 0 || edge.top < 0 || edge.right > innerWidth + 0.5 || edge.bottom > innerHeight + 0.5) found.push(`${name(area)} ragt aus dem Fenster`);

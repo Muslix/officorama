@@ -384,7 +384,7 @@ def test_an_api_error_without_a_name_counts_too(desk: Desk) -> None:
 @BOTH
 def test_a_helper_gets_nothing_and_says_nothing_about_the_session(desk: Desk) -> None:
     desk.claude.does("UserPromptSubmit")
-    desk.writes("Für die Sitzung")
+    desk.writes("Für die Session")
     desk.claude.notifies("permission_prompt")
     desk.settles()
     before = desk.mailbox
@@ -400,7 +400,7 @@ def test_a_helper_gets_nothing_and_says_nothing_about_the_session(desk: Desk) ->
     assert desk.mailbox.halted is None
     desk.releases()
     assert context(step) == ""
-    assert desk.claude.does("PostToolUse") == "[Büro geheim] Für die Sitzung"
+    assert desk.claude.does("PostToolUse") == "[Büro geheim] Für die Session"
 
 
 @BOTH

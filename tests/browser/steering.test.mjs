@@ -112,7 +112,7 @@ test("vor dem Schreiben an alle steht da, wen es erreicht und wen nicht", () => 
 test("wer nicht erreicht wurde, steht mit Namen da, auch aus einem geschlossenen Büro", () => {
   const state = stand([person("a"), person("b")]);
   assert.equal(missed(state, []), "");
-  assert.equal(missed(state, ["a", "k-7"]), "Nicht erreicht: Name a und eine Sitzung aus einem geschlossenen Büro.");
+  assert.equal(missed(state, ["a", "k-7"]), "Nicht erreicht: Name a und eine Session aus einem geschlossenen Büro.");
   assert.deepEqual(strangers(state, ["a", "k-7"]), ["k-7"]);
 });
 

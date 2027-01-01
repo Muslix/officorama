@@ -138,8 +138,8 @@ def test_a_warning_is_written_down_in_the_language_of_the_page() -> None:
         return [each.text for each in found.marks if "ampel.gd" in each.text]
 
     [german_text], [english_text] = warnings(Language.GERMAN), warnings(Language.ENGLISH)
-    assert german_text.startswith("Hier ändern Grafik")
-    assert english_text.startswith("The same files are being changed here by Graphics")
+    assert german_text.startswith("Hier ändern Greta")
+    assert english_text.startswith("The same files are being changed here by Greta")
 
 
 def test_who_left_keeps_commits_and_name_after_a_restart(tmp_path: Path) -> None:
@@ -169,7 +169,7 @@ def test_who_left_keeps_commits_and_name_after_a_restart(tmp_path: Path) -> None
     later = state(people=(person("p2"),), boards=boards)
     answer: Any = absence_as_json(absence(later, found, None, NOON - 5 * MINUTE))
     [done] = answer["fertig"]
-    assert answer["namen"][done["person"]] == "Sitzung p1"
+    assert answer["namen"][done["person"]] == "Session p1"
 
 
 def test_cards_and_questions_of_the_board_count_once() -> None:
@@ -425,6 +425,28 @@ def test_questions_at_the_same_time_replay_a_finished_day_only_once(
 
     assert before_today(1)
     assert before_today(3) == before_today(1)
+
+
+def test_one_question_replays_today_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    replayed: Counter[float] = Counter()
+    people = ScriptedPeople.people
+
+    def counted(day: ScriptedPeople, elapsed: float) -> People:
+        replayed[elapsed] += 1
+        return people(day, elapsed)
+
+    sources, _ = demo(120)
+    offices, daybook = sources.offices.read().value, sources.daybook
+    assert daybook
+    assert daybook.news(offices, NOON).marks  # Danach sind die Tage davor fertig.
+    monkeypatch.setattr(ScriptedPeople, "people", counted)
+    daybook.news(offices, NOON)
+    once = replayed.copy()
+    assert once
+    for asked in (lambda: daybook.search(offices, "Kiste"), lambda: daybook.commits(offices, 12)):
+        replayed.clear()
+        assert asked().found
+        assert replayed == once
 
 
 def quiet(_sources: Sources) -> None:

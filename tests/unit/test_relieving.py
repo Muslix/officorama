@@ -652,13 +652,13 @@ def test_every_step_works_over_http_and_each_refusal_says_why(scene: Scene) -> N
         known(office, written=minutes(2), people=2)
         scene.is_done()
         shown(office, "bereit")
-        assert office.post(START) == (428, "Mit dieser Rolle läuft hier schon eine Sitzung.")
+        assert office.post(START) == (428, "Mit dieser Rolle läuft hier schon eine Session.")
         chosen = {"modell": "sonnet", "aufwand": "medium"}
         wrong = {"trotzdem": True, "mit": chosen | {"modell": "opus & del"}}
         assert office.post(START, wrong)[0] == 422
         scene.starts.fails = PermissionError()
         again = {"trotzdem": True, "mit": chosen}
-        assert office.post(START, again) == (503, "Die frische Sitzung ließ sich nicht starten.")
+        assert office.post(START, again) == (503, "Die frische Session ließ sich nicht starten.")
         assert shown(office, "bereit")["rolle"] == "Spiel"
         # Ohne das Board bliebe sie auf ihren Karten sitzen, darum startet dann auch niemand.
         scene.starts.fails = BoardError(sentence("cards.file_locked", file="board.db"))
@@ -669,7 +669,7 @@ def test_every_step_works_over_http_and_each_refusal_says_why(scene: Scene) -> N
         assert shown(office, "abgeloest")["rolle"] is None
         assert office.post(START, again) == (
             409,
-            "Für diese Sitzung macht schon eine frische weiter.",
+            "Für diese Session macht schon eine frische weiter.",
         )
     assert scene.starts.models == [SONNET]
 

@@ -10,7 +10,7 @@ from tests.acceptance.conftest import App, pretend
 
 
 def opened(page: Page, app: App) -> None:
-    """Sekunde 36: Der Kontext von „Kräne steuern“ ist fast voll."""
+    """Sekunde 36: Der Kontext von „Kevin“ ist fast voll."""
     page.goto(app.demo_at(36))
     expect(page.locator("[data-person=mondhafen-spiel]")).to_be_visible()
 
@@ -32,7 +32,7 @@ def test_v_shows_what_the_team_used_and_whether_the_limit_lasts(
         expect(view.get_by_text(text)).to_be_visible()
     expect(view).to_contain_text("Gilt für das ganze Konto")
     rows = view.get_by_role("table", name="Mondhafen heute").get_by_role("row")
-    expect(rows.nth(1)).to_contain_text(re.compile(r"Kräne steuern30\s%5,4\sMio\.170"))
+    expect(rows.nth(1)).to_contain_text(re.compile(r"Kevin30\s%5,4\sMio\.170"))
     expect(rows).to_have_count(8)
     page.keyboard.press("v")
     expect(view).to_be_hidden()
@@ -52,7 +52,7 @@ def test_every_number_in_the_overview_opens_its_people(page: Page, app: App) -> 
     overview.get_by_role("button", name="Alle Büros, 7 Tage").click()
     expect(heading).to_have_text("Alle Büros in den letzten 7 Tagen")
     expect(people.get_by_role("rowheader", name="Startseite umbauen")).to_be_visible()
-    expect(people.get_by_role("rowheader", name="Kräne steuern")).to_be_visible()
+    expect(people.get_by_role("rowheader", name="Kevin")).to_be_visible()
     # In diesem Büro gab es noch keinen Rückblick.
     expect(overview.get_by_role("button", name="Vereinsseite, Seit Rückblick: –")).to_be_disabled()
     overview.get_by_role("button", name="Mondhafen, Seit Rückblick").press("Enter")
@@ -71,14 +71,14 @@ def test_it_shows_what_each_card_cost(page: Page, app: App) -> None:
     expect(rows).to_have_count(10)
     expect(rows.nth(1)).to_contain_text("in Arbeit")
     done = table.get_by_role("row", name=re.compile("^8 Schiffe legen am richtigen Kai an"))
-    expect(done).to_contain_text(re.compile(r"Kräne steuern23\.12\. 15:00.*15,3\sMio\.486"))
+    expect(done).to_contain_text(re.compile(r"Kevin23\.12\. 15:00.*15,3\sMio\.486"))
 
 
 def test_it_shows_what_was_read_before_the_first_work(page: Page, app: App) -> None:
     opened(page, app)
     page.keyboard.press("v")
     rows = page.get_by_role("table", name="Bis zur ersten Arbeit").get_by_role("row")
-    expect(rows.nth(1)).to_contain_text(re.compile(r"Leitung46\sTsd\.32\sTsd\.docs/STATUS\.md"))
+    expect(rows.nth(1)).to_contain_text(re.compile(r"Sophie46\sTsd\.32\sTsd\.docs/STATUS\.md"))
     expect(rows).to_have_count(7)
 
 
@@ -211,8 +211,8 @@ def test_the_card_shows_how_full_the_context_is(page: Page, app: App) -> None:
     page.keyboard.press("2")
     card = page.locator("#card")
     expect(card).to_contain_text(re.compile(r"335\sTsd\. von 345\sTsd\. \(97\s%\)"))
-    expect(card).to_contain_text("Gute Stelle für eine Übergabe und eine frische Sitzung.")
+    expect(card).to_contain_text("Gute Stelle für eine Übergabe und eine frische Session.")
     expect(card).to_contain_text(re.compile(r"5,4\sMio\., 30\s% des Teams"))
     page.keyboard.press("1")
-    expect(card.get_by_role("heading", level=2)).to_have_text("Leitung")
+    expect(card.get_by_role("heading", level=2)).to_have_text("Sophie")
     expect(card).not_to_contain_text("Gute Stelle für eine Übergabe")

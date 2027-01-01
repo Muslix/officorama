@@ -221,7 +221,7 @@ def test_the_message_lands_in_the_field_of_the_lead_and_is_not_sent(
 
     view.get_by_role("button", name="Der Leitung ins Feld legen").click()
     card = page.locator("#card")
-    expect(card.get_by_role("heading", name="Leitung")).to_be_visible()
+    expect(card.get_by_role("heading", name="Sophie")).to_be_visible()
     field = card.get_by_role("textbox", name="Nachricht schreiben")
     expect(field).to_have_value(re.compile("Die Rollen stehen in Officorama"))
     assert errors == []

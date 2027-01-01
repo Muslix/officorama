@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from officorama.git.adapters.windows_keyring import WindowsKeyring, windows_keyring
+from officorama.git.adapters.windows_keyring import WindowsKeyring
 from officorama.git.domain.refusals import KeyringError
 
 pytestmark = pytest.mark.windows
@@ -30,19 +30,6 @@ def test_a_token_is_kept_replaced_and_forgotten(keyring: WindowsKeyring) -> None
     for _ in range(2):  # Ein zweites Mal ändert nichts.
         keyring.forget(NAS)
         assert keyring.read(NAS) is None
-
-
-def test_a_token_from_before_the_renaming_is_read_and_forgotten() -> None:
-    name, before = (f"Officorama-Test-{uuid4().hex}" for _ in range(2))
-    old, keyring = WindowsKeyring(before), windows_keyring(name, before)
-    try:
-        old.keep(NAS, "erfunden-alt")
-        assert keyring.read(NAS) == "erfunden-alt"
-        keyring.keep(NAS, "erfunden-neu")
-        assert (keyring.read(NAS), old.read(NAS)) == ("erfunden-neu", "erfunden-alt")
-    finally:
-        keyring.forget(NAS)
-    assert (keyring.read(NAS), old.read(NAS)) == (None, None)
 
 
 def test_the_longest_token_we_take_fits(keyring: WindowsKeyring) -> None:

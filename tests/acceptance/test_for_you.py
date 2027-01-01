@@ -1,7 +1,7 @@
 """„Für dich“: was in allen Büros auf den Nutzer wartet, und was er von dort aus tun kann.
 
-Sekunde 52: eine Rückfrage und eine Warnung für den ganzen PC. Sekunde 75: „Fabriken“ dreht sich
-im Kreis. Sekunde 90: Dazu ändern „Grafik“ und „Fabriken“ dieselben Dateien. Sekunde 100: „Termine
+Sekunde 52: eine Rückfrage und eine Warnung für den ganzen PC. Sekunde 75: „Jonas“ dreht sich
+im Kreis. Sekunde 90: Dazu ändern „Greta“ und „Jonas“ dieselben Dateien. Sekunde 100: „Termine
 eintragen“, nicht vom Büro gestartet, ist abgerissen. Sekunde 125: Dazu fragt „Startseite umbauen“
 etwas. Sekunde 150: Fünf Paare von Branches stoßen zusammen. Die Frage am Board steht immer da.
 """
@@ -55,7 +55,7 @@ def test_the_oldest_comes_first_and_the_window_says_how_much_there_is(
             "3 neue Ideen",
             "3 neue Einträge in der Mediathek",
             # Warnungen stehen immer darunter, auch ältere.
-            "Mehr als vier Sitzungen arbeiten zugleich",
+            "Mehr als vier Sessions arbeiten zugleich",
         ]
     )
     expect(entries.nth(2)).to_contain_text("Rückfrage")
@@ -188,7 +188,7 @@ def test_two_with_the_same_files_and_the_lead_is_asked(
     page.keyboard.press("l")
     open_list(page)
     warning = entries.filter(has_text="dieselben Dateien")
-    expect(warning).to_contain_text("Grafik (leuchtturm)")
+    expect(warning).to_contain_text("Greta (leuchtturm)")
     expect(warning).to_contain_text("game/hafen/kai.gd und 3 weitere.")
     expect(warning.get_by_role("button")).to_have_text(
         [re.compile("Mondhafen"), "Leitung fragen", "Verstanden"]
@@ -198,11 +198,11 @@ def test_two_with_the_same_files_and_the_lead_is_asked(
     expect(current_office(page)).to_contain_text("Mondhafen")
     for covering in (listed, page.locator("#load")):
         expect(covering).to_be_hidden()
-    card = page.get_by_role("complementary", name="Leitung")
+    card = page.get_by_role("complementary", name="Sophie")
     field = card.get_by_role("textbox", name="Nachricht schreiben")
     letters = card.locator(".letters").get_by_role("listitem")
     expect(field).to_be_focused()
-    expect(field).to_have_value(re.compile("^Zwei ändern gerade dieselben Dateien: Grafik"))
+    expect(field).to_have_value(re.compile("^Zwei ändern gerade dieselben Dateien: Greta"))
     expect(card.locator(".foot")).to_contain_text("Lies es durch und schick es ab.")
     sent = letters.count()
     field.press("Control+Enter")
@@ -256,7 +256,7 @@ def test_both_cards_name_the_other_and_the_files(page: Page, app: App, errors: l
     page.goto(app.demo_at(90))
     shared = page.locator("#card section", has_text="Dieselben Dateien")
     page.locator("[data-person=mondhafen-grafik]").get_by_role("button").click()
-    expect(shared).to_contain_text("dahinter (foerderband) ändert gerade:")
+    expect(shared).to_contain_text("Jonas (foerderband) ändert gerade:")
     expect(shared.get_by_role("listitem")).to_have_text(
         [
             "game/hafen/ampel.gd",
@@ -268,9 +268,9 @@ def test_both_cards_name_the_other_and_the_files(page: Page, app: App, errors: l
         ]
     )
     page.locator("[data-person=mondhafen-industrie]").get_by_role("button").click()
-    expect(shared).to_contain_text("Auch Grafik (leuchtturm) ändert gerade:")
+    expect(shared).to_contain_text("Auch Greta (leuchtturm) ändert gerade:")
     page.locator("[data-person=mondhafen-spiel]").get_by_role("button").click()
-    expect(page.get_by_role("complementary", name="Kräne steuern")).to_be_visible()
+    expect(page.get_by_role("complementary", name="Kevin")).to_be_visible()
     expect(shared).to_be_hidden()
     assert errors == []
 
@@ -362,7 +362,7 @@ def test_windows_tells_who_waits_while_the_user_is_elsewhere(
     assert page.evaluate("notices.map(({ title }) => title)") == [
         "Mondhafen: Frage aus den Aufgaben",
         "Mondhafen: Frage aus den Aufgaben",
-        "Grafik: Rückfrage",
+        "Greta: Rückfrage",
     ]
     assert page.evaluate("new Set(notices.map(({ tag }) => tag)).size") == 3
     page.evaluate("notices[2].dispatchEvent(new Event('click'))")

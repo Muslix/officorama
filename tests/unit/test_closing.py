@@ -156,7 +156,7 @@ def test_godot_and_blender_of_a_session_keep_the_pc_on() -> None:
     game = replace(GAME, id="p1", sessions=("alt", "neu"), condition=Condition.AWAY)
     usage = Usage(
         rows=(
-            row("alt", "Unbekannte Sitzung", "Claude", "Godot"),
+            row("alt", "Unbekannte Session", "Claude", "Godot"),
             row("grafik", "Bilder", "Blender", "Node"),
             row("rezepte", "Rezepte", "Godot"),
             row(None, "Übriges", "Godot", "Blender"),  # Das hat der Nutzer selbst offen.
@@ -178,7 +178,7 @@ def test_what_the_measurement_calls_a_session_is_said_in_both_languages() -> Non
     found = closing((HARBOUR,), (), usage, {}, {}).obstacles
     said = [each.reason for each in found if each.reason.key == "closing.program"]
     assert [catalogues().say(each, Language.GERMAN) for each in said] == [
-        "Für Unbekannte Sitzung 0a1b2c3d läuft noch Godot.",
+        "Für Unbekannte Session 0a1b2c3d läuft noch Godot.",
         "Für Kisten (beendet) läuft noch Godot.",
     ]
     assert [catalogues().say(each, Language.ENGLISH) for each in said] == [

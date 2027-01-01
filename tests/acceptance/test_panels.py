@@ -32,7 +32,7 @@ def test_a_click_opens_the_card_with_everything_about_a_person(
     expect(sign(page, "mondhafen-spiel")).to_be_visible()
     expect(card).to_be_hidden()
     sign(page, "mondhafen-spiel").click()
-    expect(card.get_by_role("heading", name="Kräne steuern")).to_be_visible()
+    expect(card.get_by_role("heading", name="Kevin")).to_be_visible()
     for text in (
         "Prüft den Greifer über dem Wasser",
         "Der Kran hält die Kiste auch über dem Wasser",
@@ -69,12 +69,12 @@ def test_the_card_names_the_commits_and_the_light_every_reason(
     expect(light).to_have_text("PC noch nicht aus: 14 offen")
     light.click()
     for reason in (
-        "Ruckler finden arbeitet noch.",
+        "Nia arbeitet noch.",
         "Alte Bilder wegräumen arbeitet noch.",
         "Das Team hat im Hauptordner einen Commit noch nicht gepusht.",
-        "Grafik hat im Worktree leuchtturm 2 Änderungen noch nicht committet.",
-        "Kräne steuern hat seit dem letzten Commit keine Übergabe geschrieben.",
-        "Grafik hat an Karte 13 noch keine Übergabe geschrieben.",
+        "Greta hat im Worktree leuchtturm 2 Änderungen noch nicht committet.",
+        "Kevin hat seit dem letzten Commit keine Übergabe geschrieben.",
+        "Greta hat an Karte 13 noch keine Übergabe geschrieben.",
     ):
         expect(reasons.get_by_text(reason)).to_be_visible()
     # Eine offene Seite fragte nach einer Sekunde nach, und so lange kann der Neustart dauern.
@@ -129,7 +129,7 @@ def test_a_click_on_the_figure_opens_the_card_too(page: Page, app: App, card: Lo
     assert found
     body = found["x"] + found["width"] / 2, found["y"] + found["height"] + 35
     page.mouse.click(*body)
-    expect(card.get_by_role("heading", name="Grafik")).to_be_visible()
+    expect(card.get_by_role("heading", name="Greta")).to_be_visible()
 
 
 def test_the_keyboard_opens_changes_and_closes_the_card(
@@ -139,14 +139,14 @@ def test_the_keyboard_opens_changes_and_closes_the_card(
     heading = card.get_by_role("heading", level=2)
     sign(page, "mondhafen-leitung").focus()
     page.keyboard.press("Enter")
-    expect(heading).to_have_text("Leitung")
+    expect(heading).to_have_text("Sophie")
     expect(card.get_by_role("group")).to_be_focused()
     page.keyboard.press("4")
-    expect(heading).to_have_text("Fabriken am Kai und die langen Förderbänder dahinter")
+    expect(heading).to_have_text("Jonas")
     expect(card).to_contain_text(re.compile("wartet auf dich", re.IGNORECASE))
     page.keyboard.press("9")  # So viele sind es nicht.
     page.keyboard.press("Control+1")
-    expect(heading).to_have_text("Fabriken am Kai und die langen Förderbänder dahinter")
+    expect(heading).to_have_text("Jonas")
     page.keyboard.press("Escape")
     expect(card).to_be_hidden()
     expect(sign(page, "mondhafen-industrie")).to_be_focused()
@@ -186,8 +186,8 @@ def test_the_bar_below_names_everybody_and_opens_the_card(
     cells = page.locator("#loads li")
     expect(cells).to_have_count(11)
     expect(cells.first).to_contain_text(re.compile(r"Rechner\s*CPU 33\s%GPU 21\s%RAM 18,6\sGB"))
-    page.locator("#loads").get_by_role("button", name="Ruckler finden").click()
-    expect(card.get_by_role("heading", level=2)).to_have_text("Ruckler finden")
+    page.locator("#loads").get_by_role("button", name="Nia").click()
+    expect(card.get_by_role("heading", level=2)).to_have_text("Nia")
     page.locator("#loads").get_by_role("button", name="Vereinsseite").click()
     expect(page.get_by_role("heading", name="Vereinsseite")).to_be_visible()
     expect(card).to_be_hidden()
@@ -200,7 +200,7 @@ def test_wsl_says_what_it_is_and_codex_belongs_to_whoever_started_it(
     linux = page.locator("#loads li").filter(has_text="WSL").locator(".head")
     expect(linux).to_have_text("WSL")
     expect(linux).to_have_attribute("title", "Alles, was in Linux auf diesem PC läuft")
-    page.locator("#loads").get_by_role("button", name="Ruckler finden").click()
+    page.locator("#loads").get_by_role("button", name="Nia").click()
     expect(card.get_by_role("row").filter(has_text="Codex")).to_contain_text(re.compile(r"\d\s%"))
     page.keyboard.press("l")
     row = page.locator("#load tr.session").filter(has_text="WSL").locator(".name")

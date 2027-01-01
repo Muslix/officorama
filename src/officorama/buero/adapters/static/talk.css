@@ -94,7 +94,7 @@
   line-height: 1.5;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose p {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose p {
   white-space: pre-line;
 }
 
@@ -108,26 +108,26 @@
   margin-top: 8px !important;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose :is(h4, h5, h6) {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose :is(h4, h5, h6) {
   margin: 0;
   font: 650 15px/1.35 var(--display);
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose h4 {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose h4 {
   font-size: 17px;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose :is(ul, ol) {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose :is(ul, ol) {
   margin: 0;
   padding: 0 0 0 1.5em;
   list-style: disc;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose ol {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose ol {
   list-style: decimal;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose li {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose li {
   display: list-item;
   padding: 1px 0;
 }
@@ -197,13 +197,13 @@
   scrollbar-width: thin;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose table {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose table {
   width: auto;
   min-width: 100%;
   table-layout: auto;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > :is(th, td) {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose tr > :is(th, td) {
   width: auto;
   min-width: 72px;
   padding: 4px 12px 4px 0;
@@ -213,11 +213,11 @@
   white-space: normal;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > :is(th, td):last-child {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose tr > :is(th, td):last-child {
   padding-right: 0;
 }
 
-:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > th {
+:is(#card, #tasks, #ideas, #rules, #for-you-list) .prose tr > th {
   color: var(--quiet);
 }
 

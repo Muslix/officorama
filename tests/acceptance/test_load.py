@@ -9,7 +9,7 @@ from playwright.sync_api import Locator, Page, expect
 from tests.acceptance.conftest import App, pretend
 
 NOW = 62
-"""15:02 Uhr. Von 14:28 bis 14:44 rechnete Blender für die Sitzung „Grafik“."""
+"""15:02 Uhr. Von 14:28 bis 14:44 rechnete Blender für die Sitzung „Greta“."""
 
 
 @pytest.fixture
@@ -55,37 +55,37 @@ def test_pointing_at_a_peak_names_the_session_and_the_program(
     time = opened.locator(".time")
     expect(time).to_have_text("Jetzt")
     first = opened.locator("tbody tr").first
-    expect(first).to_contain_text("Kräne steuern")
+    expect(first).to_contain_text("Kevin")
     gpu = chart(opened, "gpu")
     for minutes_ago in (32, 26, 20):  # Anfang, Mitte und Ende der Spitze
         point(page, gpu, minutes_ago, 0.2)
         expect(time).to_contain_text(re.compile(rf"14:\d\d Uhrvor {minutes_ago}\smin"))
-        expect(gpu.locator(".at-pointer")).to_have_text(re.compile(r"Grafik\d\d\s%"))
-        expect(gpu.locator(".facts")).to_contain_text(re.compile(r"Grafik\d\d\s%Blender \d\d\s%"))
-        # Die Tabelle zeigt denselben Augenblick: Grafik steht oben und ist hervorgehoben.
+        expect(gpu.locator(".at-pointer")).to_have_text(re.compile(r"Greta\d\d\s%"))
+        expect(gpu.locator(".facts")).to_contain_text(re.compile(r"Greta\d\d\s%Blender \d\d\s%"))
+        # Die Tabelle zeigt denselben Augenblick: Greta steht oben und ist hervorgehoben.
         expect(first).to_have_class(re.compile(r"\blit\b"))
-        expect(first).to_contain_text("Grafik")
+        expect(first).to_contain_text("Greta")
         expect(opened.locator("tbody tr").nth(1)).to_contain_text(re.compile(r"Blender\d\d\s%"))
     # Auch in den drei anderen Verläufen steht der Strich dort und der Name darüber.
     for metric in ("cpu", "vram_mb"):
         expect(chart(opened, metric).locator(".cross")).to_be_visible()
-        expect(chart(opened, metric).locator(".facts")).to_contain_text("Grafik")
+        expect(chart(opened, metric).locator(".facts")).to_contain_text("Greta")
     # Über der höchsten Fläche ist niemand gemeint, der Augenblick gilt trotzdem.
     point(page, gpu, 45, 0.9)
     expect(gpu.locator(".at-pointer")).to_be_hidden()
     expect(time).to_contain_text("14:17 Uhr")
     page.mouse.move(5, 5)
     expect(time).to_have_text("Jetzt")
-    expect(first).to_contain_text("Kräne steuern")
+    expect(first).to_contain_text("Kevin")
     assert errors == []
 
 
 def test_the_colours_are_those_of_the_desks(page: Page, opened: Locator) -> None:
-    swatch = row(opened, "Grafik").locator(".swatch")
+    swatch = row(opened, "Greta").locator(".swatch")
     colour = swatch.evaluate("node => getComputedStyle(node).backgroundColor")
     area = chart(opened, "gpu").locator("[data-key=mondhafen-grafik]")
     assert area.evaluate("node => getComputedStyle(node).fill") == colour
-    key = page.locator("#loads li").filter(has_text="Grafik").locator("button")
+    key = page.locator("#loads li").filter(has_text="Greta").locator("button")
     assert colour in key.evaluate(
         "node => [node, ...node.querySelectorAll('*')].map(each => getComputedStyle(each))"
         ".flatMap(style => [style.backgroundColor, style.borderBottomColor, style.boxShadow])"
@@ -94,11 +94,11 @@ def test_the_colours_are_those_of_the_desks(page: Page, opened: Locator) -> None
 
 
 def test_whoever_has_no_desk_here_is_striped(opened: Locator) -> None:
-    """Ihre Farbe kann einem Tisch gleichen, „Rezepte sortieren“ etwa dem der Leitung."""
+    """Ihre Farbe kann einem Tisch gleichen, „Rezepte sortieren“ etwa dem von Sophie."""
     striped = re.compile(r"\bstriped\b")
     for name in ("Rezepte sortieren", "Termine eintragen (Vereinsseite)"):
         expect(row(opened, name).locator(".swatch")).to_have_class(striped)
-    for name in ("Leitung", "Grafik", "Übriges"):
+    for name in ("Sophie", "Greta", "Übriges"):
         expect(row(opened, name).locator(".swatch")).not_to_have_class(striped)
     expect(
         opened.get_by_text("Gestreift ist, wer in diesem Büro keinen Tisch hat.")
@@ -113,7 +113,7 @@ def test_a_click_keeps_the_moment_until_it_is_let_go(page: Page, opened: Locator
     page.mouse.up()
     page.mouse.move(5, 5)
     expect(time).to_contain_text("14:36 Uhr")
-    expect(row(opened, "Grafik")).to_contain_text(re.compile(r"\d\d\s%"))
+    expect(row(opened, "Greta")).to_contain_text(re.compile(r"\d\d\s%"))
     opened.get_by_role("button", name="Zurück zu jetzt").click()
     expect(time).to_have_text("Jetzt")
     expect(opened.get_by_role("button", name="Zurück zu jetzt")).to_be_hidden()
@@ -129,8 +129,8 @@ def test_the_table_sorts_by_every_column(opened: Locator) -> None:
     ram.get_by_role("button").click()
     expect(ram).to_have_attribute("aria-sort", "ascending")
     expect(first).not_to_contain_text("Übriges")
-    opened.get_by_role("button", name="Sitzung und Programme").click()
-    expect(first).to_contain_text("Fabriken am Kai")
+    opened.get_by_role("button", name="Session und Programme").click()
+    expect(first).to_contain_text("Greta")
 
 
 def test_the_keyboard_does_it_all(page: Page, app: App, load: Locator, errors: list[str]) -> None:
@@ -156,10 +156,10 @@ def test_the_keyboard_does_it_all(page: Page, app: App, load: Locator, errors: l
     # Die Karte legt sich daneben, und Esc schließt erst sie und dann die Last.
     page.keyboard.press("3")
     card = page.locator("#card")
-    expect(card.get_by_role("heading", level=2)).to_have_text("Grafik")
+    expect(card.get_by_role("heading", level=2)).to_have_text("Greta")
     page.keyboard.press("Escape")
     expect(card).to_be_hidden()
-    expect(load.get_by_role("button", name="Grafik")).to_be_focused()
+    expect(load.get_by_role("button", name="Greta")).to_be_focused()
     page.keyboard.press("Escape")
     expect(load).to_be_hidden()
     expect(machine).to_be_focused()
@@ -172,7 +172,7 @@ def test_without_the_past_there_is_still_the_present(page: Page, app: App, load:
     page.goto(app.demo_at(NOW))
     expect(page.locator("#loads li").first).to_contain_text("GB")
     page.keyboard.press("l")
-    expect(row(load, "Kräne steuern")).to_contain_text("17")
+    expect(row(load, "Kevin")).to_contain_text("17")
     load.get_by_role("button", name="Last schließen").click()
     expect(load).to_be_hidden()
 

@@ -185,12 +185,12 @@ def test_an_overlap_is_told_in_words_and_with_its_addressee() -> None:
     notices = {each["an"]: each for each in state["fuer_dich"]}
     assert notices.keys() == {None, "person", "leitung"}
     assert notices[None]["vorschlag"] is None
-    assert notices["leitung"]["text"].startswith("Hier ändern Grafik (leuchtturm) und Fabriken")
+    assert notices["leitung"]["text"].startswith("Hier ändern Greta (leuchtturm) und Jonas")
     assert notices["leitung"]["vorschlag"].startswith("Zwei ändern gerade dieselben Dateien: ")
     people = {each["id"]: each["ueberschneidungen"] for each in state["bueros"][0]["personen"]}
     [shared] = people["mondhafen-industrie"]
     assert (shared["mit"], len(shared["dateien"]), shared["weitere"]) == (
-        "Grafik (leuchtturm)", 5, 3,
+        "Greta (leuchtturm)", 5, 3,
     )  # fmt: skip
     assert people["mondhafen-spiel"] == []
 

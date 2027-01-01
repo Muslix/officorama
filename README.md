@@ -7,7 +7,7 @@
 ![platform: Windows](https://img.shields.io/badge/platform-Windows-0078d4)
 ![status: early](https://img.shields.io/badge/status-early-orange)
 
-English · [Deutsch](README.de.md)
+English · [Deutsch](README.de.md) · [Website](https://officorama.mwolfer.de)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/office-en-dark.webp">
@@ -15,7 +15,7 @@ English · [Deutsch](README.de.md)
 </picture>
 
 > [!IMPORTANT]
-> **Early, and for Windows only so far.** Officorama began on 28 December 2026 as a tool for one person on one PC, and that is where it is used every day. There is no installer yet: you start it from this folder. Linux shows nothing but the demo today; both are [planned](#where-it-stands). What is tested and what is only assumed on other PCs is listed in [docs/fremde-pcs.md](docs/fremde-pcs.md) (German).
+> **Early, and for Windows only so far.** Officorama is used every day, but so far by one person on one PC. There is no installer yet: you start it from this folder. Linux shows nothing but the demo today; both are [planned](#where-it-stands). What is tested and what is only assumed on other PCs is listed in [docs/fremde-pcs.md](docs/fremde-pcs.md) (German).
 
 ## The problem
 
@@ -69,7 +69,7 @@ winget install astral-sh.uv    # once, then open a new PowerShell
 git clone https://github.com/Muslix/officorama.git
 cd officorama
 uv run officorama start --demo --language en
-& ".\Officorama starten.bat"   # the real thing, in a window of its own
+.\start_officorama.bat          # the real thing, in a window of its own
 ```
 
 The demo is at http://127.0.0.1:8787, needs no Claude Code and also runs on Linux. Everything else is in the **[guide](docs/guide.md)**: your first office, setting up a team, the board, updates and what to do when something does not work.

@@ -53,14 +53,6 @@ def test_a_pointer_to_nothing_does_not_count(tmp_path: Path, text: bytes) -> Non
     assert pointer.folder_in_force(str(tmp_path)) is None
 
 
-def test_the_new_name_counts_before_the_bridge(tmp_path: Path) -> None:
-    assert pointer.package_in(str(tmp_path)) is None
-    for name in ("teambuero", "officorama"):
-        (tmp_path / "src" / name).mkdir(parents=True)
-        (tmp_path / "src" / name / "main.py").touch()
-        assert pointer.package_in(str(tmp_path)) == name
-
-
 def test_whoever_is_meant_stays_here(tmp_path: Path) -> None:
     points(tmp_path, PACKAGE.parents[1])
     assert pointer.folder_in_force(str(tmp_path)) == str(PACKAGE.parents[1])
@@ -128,16 +120,6 @@ def test_the_hook_of_a_running_session_is_the_one_in_force(tmp_path: Path, other
         0,
         str([str(path), "PreToolUse", str(mailbox)]),
     ), done.stderr
-
-
-def test_the_hook_finds_a_version_that_only_has_the_old_package(tmp_path: Path) -> None:
-    folder, mailbox = tmp_path / "v0.21.0", tmp_path / "Officorama" / "post" / "k-1"
-    mailbox.mkdir(parents=True)
-    path = folder / "src" / "teambuero" / "steuerung" / "adapters" / "hook.py"
-    path.parent.mkdir(parents=True)
-    path.write_bytes(b"alt")
-    points(tmp_path / "Officorama", folder)
-    assert hook.in_force(hook.__file__, str(mailbox)) == (str(path), b"alt")
 
 
 def test_the_real_hook_runs_through_the_other_version(tmp_path: Path, other: Path) -> None:

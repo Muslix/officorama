@@ -977,7 +977,7 @@ def test_what_cannot_be_read_or_saved_is_said(
     for entry in world.claude.registry.iterdir():
         entry.write_text("[]", encoding="utf-8")
     world.look()
-    assert said(world.hint) == "Sitzungsliste hat Einträge, aber keiner ist verständlich"
+    assert said(world.hint) == "Session-Liste hat Einträge, aber keiner ist verständlich"
 
 
 def test_the_file_is_written_only_when_something_changed(

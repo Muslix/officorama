@@ -119,7 +119,7 @@ button.on-wall.pointed {
 }
 
 /* Die großen Ansichten */
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) {
   position: absolute;
   inset: 0;
   display: grid;
@@ -129,13 +129,13 @@ button.on-wall.pointed {
   outline: none;
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(h2, h3, p),
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) :is(h2, h3, p),
 .board-view dl,
 .board-view dd {
   margin: 0;
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) .title {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) .title {
   display: flex;
   align-items: baseline;
   gap: 14px;
@@ -143,22 +143,22 @@ button.on-wall.pointed {
   padding-right: 40px;
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) h2 {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) h2 {
   font: 600 20px/1.5 var(--display);
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) .where {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) .where {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(h2, .stale) {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) :is(h2, .stale) {
   flex: none;
 }
 
-:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(.where, .stale, .nothing) {
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view, .rules-view) :is(.where, .stale, .nothing) {
   color: var(--quiet);
 }
 

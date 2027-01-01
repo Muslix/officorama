@@ -60,28 +60,28 @@ def test_today_has_a_band_for_everybody_with_what_happened(
     expect(names(day)).to_have_text(
         [
             "Team",
-            "Leitung",
-            "Kräne steuern",
-            "Grafik",
-            re.compile("^Fabriken"),
-            "Ruckler finden",
-            "Tester",
+            "Sophie",
+            "Kevin",
+            "Greta",
+            "Jonas",
+            "Nia",
+            "Walter",
         ]
     )
     expect(
-        day.get_by_role("img", name=re.compile("^Grafik: arbeitet .*, wartet auf dich"))
+        day.get_by_role("img", name=re.compile("^Greta: arbeitet .*, wartet auf dich"))
     ).to_be_visible()
     for sign in (
-        "Commit von Leitung",
+        "Commit von Sophie",
         "Zusammenfassung 4 des Kontexts",
         "angehalten bis",
         "Das Meeting beginnt",
-        "Tester an",
+        "Walter an",
     ):
         expect(day.get_by_role("button", name=re.compile(sign)).first).to_be_visible()
 
     # Zeichen über dem Band, Nachrichten darunter.
-    line = day.locator(".line", has_text="Kräne steuern")
+    line = day.locator(".line", has_text="Kevin")
     above, band, below = (
         line.locator(part).bounding_box() for part in (".signs", ".band", ".messages")
     )
@@ -93,11 +93,11 @@ def test_today_has_a_band_for_everybody_with_what_happened(
 
     tip = day.locator(".tip")
     day.get_by_role("button", name=re.compile("Greifer des Krans")).hover()
-    expect(tip).to_have_text(re.compile(r"^14:54 Commit von Kräne steuern: Greifer des Krans"))
-    day.get_by_role("img", name=re.compile("^Tester")).hover(position={"x": 200, "y": 6})
+    expect(tip).to_have_text(re.compile(r"^14:54 Commit von Kevin: Greifer des Krans"))
+    day.get_by_role("img", name=re.compile("^Walter")).hover(position={"x": 200, "y": 6})
     expect(tip).to_contain_text(re.compile(r"\d\d:\d\d bis \d\d:\d\d Uhr arbeitet, "))
 
-    day.get_by_role("button", name="Grafik", exact=True).click()
+    day.get_by_role("button", name="Greta", exact=True).click()
     expect(page.locator("#card")).to_be_visible()
     expect(day).to_be_visible()
     page.keyboard.press("Escape")
@@ -135,7 +135,7 @@ def test_a_day_with_a_gap_and_a_day_without_data(
     assert hole
     assert field
     assert hole["width"] / field["width"] == pytest.approx(0.2, abs=0.02)
-    band = day.get_by_role("img", name=re.compile("^Leitung"))
+    band = day.get_by_role("img", name=re.compile("^Sophie"))
     whole = band.bounding_box()
     assert whole
     band.hover(position={"x": hole["x"] + hole["width"] / 2 - whole["x"], "y": 6})

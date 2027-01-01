@@ -54,12 +54,12 @@ def test_a_click_beside_the_heading_works_too(
     page: Page, app: App, tasks: Locator, board: Locator
 ) -> None:
     """Mitten auf die Tafeln, wo nur das Bild ist und kein Knopf."""
-    crew = page.locator("#crew")
+    rules = page.locator("#rules")
     page.set_viewport_size({"width": 1920, "height": 1080})
     page.goto(app.demo_at(62))
     drawn(page)
     canvas = page.locator("canvas")
-    for name, view in (("Aufgaben", tasks), ("Schwarzes Brett", board), ("Regeln", crew)):
+    for name, view in (("Aufgaben", tasks), ("Schwarzes Brett", board), ("Regeln", rules)):
         title = page.get_by_role("button", name=name, exact=True).bounding_box()
         assert title
         x, y = title["x"] + title["width"] / 2, title["y"] + title["height"]
@@ -96,7 +96,7 @@ def test_the_keyboard_opens_the_tasks_and_a_card_beside_them(
     expect(page.locator("#load")).to_be_hidden()
     page.keyboard.press("3")
     card = page.locator("#card")
-    expect(card.get_by_role("heading", level=2)).to_have_text("Grafik")
+    expect(card.get_by_role("heading", level=2)).to_have_text("Greta")
     page.keyboard.press("Escape")
     expect(card).to_be_hidden()
     expect(tasks).to_be_visible()
@@ -163,9 +163,9 @@ def test_in_front_of_the_building_the_tasks_are_those_of_the_last_office(
 @pytest.mark.parametrize(
     ("second", "users", "queue"),
     [
-        (45, ["Tester", "Ruckler finden"], "Jemand wartet auf einen Testrechner"),
-        (62, ["Kräne steuern", "frei"], None),
-        (76, ["Kräne steuern", "frei"], "Jemand wartet auf beide Testrechner"),
+        (45, ["Walter", "Nia"], "Jemand wartet auf einen Testrechner"),
+        (62, ["Kevin", "frei"], None),
+        (76, ["Kevin", "frei"], "Jemand wartet auf beide Testrechner"),
     ],
 )
 def test_the_test_computers_say_who_uses_them_and_whether_somebody_waits(

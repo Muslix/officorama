@@ -131,7 +131,7 @@ test("ein englisches Büro sagt es seiner Leitung auf Englisch, auch wenn die Ob
   assert.equal(wanted(here, "Ton", "").aufgabe, "makes sounds and music");
 });
 
-test("ist nur die Oberfläche englisch, bleibt die Nachricht an die Sitzung deutsch", () => {
+test("ist nur die Oberfläche englisch, bleibt die Nachricht an die Session deutsch", () => {
   const here = listed();
   const german = letter(here);
   speak("en");
@@ -190,7 +190,7 @@ test("dass sie vor dem Löschen fragt, steht in ihrer Aufgabe, in der Sprache de
 test("vor dem Rollenwechsel steht da, wenn die alte Rolle danach niemand mehr hat", () => {
   const checker = person("Kran", "Prüfer");
   const told = (...others) => vacated(office([], { personen: [checker, ...others] }), checker);
-  assert.match(told(person("Nebel", "Spiel"), person("Alt", "Prüfer", { zustand: "weg" })), /hat „Prüfer“ danach niemand mehr\. .*neue Sitzung/);
+  assert.match(told(person("Nebel", "Spiel"), person("Alt", "Prüfer", { zustand: "weg" })), /hat „Prüfer“ danach niemand mehr\. .*neue Session/);
   assert.equal(told(person("Zweite", "Prüfer")), "");
   assert.equal(vacated(office([]), person("Gast", null)), "");
   assert.equal(vacated(office([]), person("Kran", "Prüfer", { zustand: "weg" })), "");
