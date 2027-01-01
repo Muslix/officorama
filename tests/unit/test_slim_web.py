@@ -143,7 +143,8 @@ def test_whatever_was_used_is_proposed_and_the_user_decides(pc: Pc) -> None:
             "bleibt": kept(werkzeuge=["internet"]),
             "rollen": [{"rolle": "Grafik", "bleibt": kept(server=["blender"])}],
         }
-        assert (shown["vorschlag"], shown["seit"]) == (proposed, "2026-12-28T13:00:00+01:00")
+        since = NOON.astimezone().isoformat(timespec="seconds")
+        assert (shown["vorschlag"], shown["seit"]) == (proposed, since)
         # Zusehen schreibt nichts. Erst der Knopf ändert etwas.
         assert pc.settings.offices()[0].slim == OfficeSlim()
         choice = {"werkzeuge": ["internet"]}
