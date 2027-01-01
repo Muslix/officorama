@@ -1,7 +1,7 @@
 """Sitzungen starten, fortsetzen und zeigen: jede Zusage und jede Absage, über echtes HTTP."""
 
 import json
-from collections.abc import Callable, Collection, Generator, Iterable, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -99,6 +99,8 @@ class FakeStarts(Starts):
         self.assignments: list[str] = []
         self.earlier_starts: dict[str, datetime] = {}
         """Je Rolle, wen das Büro vor seinem Neustart startete."""
+        self.windows: dict[str, str] = {}
+        """Je Person, die sich in ihrem offenen Fenster nie meldete, der Ordner."""
         self.relieved: list[Sequence[Actor]] = []
         self.kept: list[Collection[Extra] | None] = []
         self.shown: list[str] = []
@@ -148,6 +150,9 @@ class FakeStarts(Starts):
 
     def expected(self, office: str, role: str) -> datetime | None:
         return self.earlier_starts.get(role)
+
+    def waiting(self, before: datetime) -> Mapping[str, str]:
+        return self.windows
 
     def board_command(self, office: str, person: str, session: str, role: str | None) -> str:
         if self.fails:
@@ -751,6 +756,33 @@ def test_the_fresh_session_has_the_cards_before_it_starts(tmp_path: Path) -> Non
     terminals.fails = None
     start()
     assert board.card(number).holder == Actor("p-2", "Spiel (Hafen)", "Spiel")
+
+
+@pytest.mark.parametrize("farewell", [None, "Ende"])
+def test_who_never_reported_waits_in_the_open_window(tmp_path: Path, farewell: str | None) -> None:
+    """Im Hintergrund sagt es ihr Terminal."""
+    orders, later = FakeOrders(), NOON + timedelta(seconds=30)
+    steering = Steering(FakeMailboxes(), FakeEnclosures(), lambda: NOON, lambda: "k")
+    staff = Staff(PeopleFile(tmp_path), PlacesFile(tmp_path), lambda: NOON, lambda: "p-1")
+    starts = SessionStarts(
+        Launcher(steering, FakeTerminals(), orders, Running, lambda: NOON),
+        lambda _: (),
+        staff,
+        Folders(),
+        AccessFiles(tmp_path, "python"),
+        lambda: "s-1",
+        lambda _, __: nullcontext(()),
+        FakeShelf(),
+        lambda: farewell,
+        does=lambda _, __: "",
+        pass_on=Desk(tmp_path).board.pass_on,
+    )
+    starts.start("hafen", FOLDER, PRESET, "Spiel (Hafen)", role="Spiel")
+    # Eben erst: Das Startskript hat sein Schloss vielleicht noch nicht.
+    assert starts.waiting(NOON - timedelta(seconds=1)) == {}
+    assert starts.waiting(later) == ({} if farewell else {"p-1": FOLDER})
+    orders.opened.clear()
+    assert starts.waiting(later) == {}
 
 
 def test_what_a_role_does_is_known_where_it_is_written() -> None:

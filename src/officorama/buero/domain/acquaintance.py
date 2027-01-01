@@ -36,6 +36,8 @@ class Acquaintance:
     fresh: Fresh | None = None
     expected: datetime | None = None
     """Wann das Büro sie zuletzt gestartet hat."""
+    begins_in: str = ""
+    """In welchem Ordner. Solange sie sich nicht meldet, weiß es sonst niemand."""
 
     @property
     def role(self) -> str | None:

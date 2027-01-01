@@ -1,7 +1,7 @@
 """Führt mit dem Git dieses Rechners zusammen, in einem eigenen Worktree (ADR 0063).
 
-Der einzige Ort, an dem das Büro in einem Projekt mit Git schreibt. Nie mit `--force`, und nie an
-einem Branch, den es dort gibt; einzig den Hauptordner zieht es nach, und nur vorwärts.
+Nur hier und in `git_grounds.py` schreibt das Büro in einem Projekt mit Git. Nie mit `--force`, und
+nie an einem Branch, den es dort gibt; einzig den Hauptordner zieht es nach, und nur vorwärts.
 """
 
 import contextlib
@@ -106,14 +106,14 @@ class GitBench(Bench):
 
     def there(self, project: Path, local: Local, branch: str, stopped: Event) -> There:
         main, other = f"{HEADS}{local.main}", f"{HEADS}{branch}"
-        said = _good(self._git(project, ANSWER, stopped, "ls-remote", "origin", main, other))
+        said = good(writing(project, ANSWER, stopped, "ls-remote", "origin", main, other))
         tips = dict(line.split("\t", 1)[::-1] for line in said.out.splitlines() if "\t" in line)
         return There(tips.get(main), tips.get(other))
 
     def fetch(self, project: Path, local: Local, stopped: Event) -> None:
         options = ("--no-tags", "--no-write-fetch-head", "--refmap=", "--no-recurse-submodules")
         wanted = f"{HEADS}{local.main}"
-        _good(self._git(project, TRANSFER, stopped, "fetch", *options, "origin", wanted))
+        good(writing(project, TRANSFER, stopped, "fetch", *options, "origin", wanted))
 
     def arrival(self, project: Path, base: str, commit: str) -> str | None:
         with _troubles():
@@ -147,25 +147,25 @@ class GitBench(Bench):
         except OSError:
             raise _trouble("merge.no_place") from None
         add = ("worktree", "add", "--quiet", "--detach", str(folder), base)
-        _good(self._git(project, TRANSFER, stopped, *add))
+        good(writing(project, TRANSFER, stopped, *add))
         return folder
 
     def join(self, project: Path, base: str, tip: str, message: str, stopped: Event) -> str:
         folder = self.stand(project, base, stopped)
         merge = ("merge", "--quiet", "--no-ff", "--no-edit", "-m", message, tip)
-        said = self._git(folder, TRANSFER, stopped, *merge)
+        said = writing(folder, TRANSFER, stopped, *merge)
         if said.code:
             unmerged = ("diff", "--name-only", "--diff-filter=U", "-z")
-            files = self._git(folder, ANSWER, stopped, *unmerged).out.split("\0")
+            files = writing(folder, ANSWER, stopped, *unmerged).out.split("\0")
             if conflicts := [each for each in files if each]:
                 # Unter Windows darf ein Befehl nicht beliebig lang werden.
                 paths = [f":(top,literal){each}" for each in conflicts[:_ASKED]]
                 log = ("log", f"--max-count={_OTHERS}", "--format=%h %s", f"{tip}..{base}")
-                others = self._git(folder, ANSWER, stopped, *log, "--", *paths).out.splitlines()
+                others = writing(folder, ANSWER, stopped, *log, "--", *paths).out.splitlines()
                 why = sentence("merge.conflict")
                 raise MergeError(Failure.CONFLICT, why, conflicts, commits=others)
-            _good(said)
-        return _good(self._git(folder, ANSWER, stopped, "rev-parse", "HEAD")).out.strip()
+            good(said)
+        return good(writing(folder, ANSWER, stopped, "rev-parse", "HEAD")).out.strip()
 
     def check(
         self,
@@ -200,7 +200,7 @@ class GitBench(Bench):
     def push(self, project: Path, landing: Landing) -> bool:
         target = f"{landing.commit}:{HEADS}{landing.main}"
         options = ("push", "--porcelain", "--no-follow-tags", "origin", target)
-        said = self._git(project, TRANSFER, None, *options)
+        said = writing(project, TRANSFER, None, *options)
         if said.code == 0:
             return True
         told = "\n".join((said.out, said.err))
@@ -231,7 +231,7 @@ class GitBench(Bench):
             if set(_changed(home, found)) - theirs or _is_merging(home):
                 return sentence("merge.behind_changed", main=name)
             merge = ("merge", "--quiet", "--ff-only", landing.commit)
-            said = self._git(Path(home.folder), TRANSFER, None, *merge)
+            said = writing(Path(home.folder), TRANSFER, None, *merge)
         except GitError, MergeError:
             return sentence("merge.behind_trouble", main=name)
         return sentence("merge.behind_apart", main=name) if said.code else None
@@ -300,16 +300,18 @@ class GitBench(Bench):
         file, before = (folder.with_suffix(".json") for folder in self._folders(project))
         return file if file.exists() else before
 
-    def _git(self, folder: Path, patience: float, stopped: Event | None, *arguments: str) -> Said:
-        command = (git_program(), *_WRITING, "-C", str(folder), *arguments)
-        try:
-            return ask(command, {**surroundings(), **_NEVER_ASKS}, patience, stopped)
-        except StoppedError:
-            raise _cancelled() from None
-        except SlowError:
-            raise _trouble("git.slow", seconds=round(patience)) from None
-        except OSError:
-            raise _trouble("git.missing") from None
+
+def writing(folder: Path, patience: float, stopped: Event | None, *arguments: str) -> Said:
+    """Ein Aufruf, der etwas ändern darf. Wirft `MergeError`, wenn er nicht zu Ende kommt."""
+    command = (git_program(), *_WRITING, "-C", str(folder), *arguments)
+    try:
+        return ask(command, {**surroundings(), **_NEVER_ASKS}, patience, stopped)
+    except StoppedError:
+        raise _cancelled() from None
+    except SlowError:
+        raise _trouble("git.slow", seconds=round(patience)) from None
+    except OSError:
+        raise _trouble("git.missing") from None
 
 
 def writable(_function: object, path: str, _error: object) -> None:
@@ -391,7 +393,7 @@ def _heard(complaint: str) -> str:
     return re.sub(r"(\w+://)[^/@\s]+@", r"\1", "\n".join(lines))[-SHOWN:].strip()
 
 
-def _good(said: Said) -> Said:
+def good(said: Said) -> Said:
     if said.code:
         lines = _heard(said.err).splitlines() or [str(said.code)]
         said_so = next((line for line in lines if line.startswith(("fatal:", "error:"))), lines[0])

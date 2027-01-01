@@ -392,6 +392,28 @@ def test_a_refused_choice_shows_what_counts_again(
         title(page, 18).click()
 
 
+def test_a_card_gets_somebody_of_its_own(
+    page: Page, app: App, board: Locator, detail: Locator
+) -> None:
+    """Ohne `errors`: Der Browser beklagt die Rückfrage (428) in der Konsole."""
+    opened(page, app)
+    begin = detail.get_by_role("button", name="Dafür jemanden starten")
+    title(page, 12).click()
+    expect(detail.get_by_role("button", name="Bearbeiten")).to_be_visible()
+    expect(begin).to_be_hidden()  # Daran arbeitet schon jemand.
+    new = {"titel": "Steg", "spalte": "als_naechstes", "fuer": {"name": "Spiel"}}
+    meanwhile(page, app, "karten", new)
+    title(page, 25).click()
+    begin.click()
+    question = detail.get_by_role("group", name="Trotzdem starten?")
+    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Sitzung.")
+    assert "\n".join(page.evaluate(PROTRUDING)) == ""
+    question.get_by_role("button", name="Trotzdem starten").click()
+    expect(news(board)).to_have_text("Spiel startet für Karte 25.")
+    expect(begin).to_be_hidden()
+    assert "\n".join(page.evaluate(PROTRUDING)) == ""
+
+
 def without_board(page: Page, app: App, last_good: str | None) -> None:
     def fail(state: dict[str, Any]) -> None:
         [source] = [each for each in state["quellen"] if each["name"] == "Board"]

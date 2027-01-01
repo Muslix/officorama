@@ -50,14 +50,16 @@ class OrderFiles(Orders):
         folder: str,
         resume: str | None,
         background: Background | None = None,
+        fresh: str | None = None,
     ) -> list[str]:
-        if resume or background:
+        lock = self._lock(resume) if resume else self._opened(fresh) if fresh else None
+        if lock or background:
             self._locks.mkdir(parents=True, exist_ok=True)
         order = {
             "programm": program,
             "argumente": list(arguments),
             "ordner": folder,
-            "schloss": str(self._lock(resume)) if resume else None,
+            "schloss": str(lock) if lock else None,
             "hintergrund": self._announce(mailbox, background) if background else None,
             "texte": {
                 "laeuft_schon": self._say(sentence("terminal.already_running")),
@@ -71,12 +73,11 @@ class OrderFiles(Orders):
         path.write_text(json.dumps(order, ensure_ascii=False, indent=2), encoding="utf-8")
         return [python(), "-I", "-S", start.__file__, str(path)]
 
+    def is_open(self, session: str) -> bool:
+        return _is_held(self._opened(session))
+
     def is_running(self, session: str) -> bool:
-        try:
-            with self._lock(session).open("rb+") as file:
-                return not start.only_one(file.fileno())
-        except FileNotFoundError:
-            return False
+        return _is_held(self._lock(session))
 
     def launched(self) -> tuple[Launched, ...]:
         # Ein Name genügt: Bis wir hineinsehen, kann die Datei schon weg sein.
@@ -103,6 +104,19 @@ class OrderFiles(Orders):
 
     def _lock(self, session: str) -> Path:
         return self._locks / f"{session}.schloss"
+
+    def _opened(self, session: str) -> Path:
+        """Ein eigenes: Nach `/clear` darf der Nutzer das erste Gespräch einer neuen Sitzung
+        fortsetzen, auch wenn ihr Fenster noch offen ist."""
+        return self._locks / f"{session}.offen"
+
+
+def _is_held(lock: Path) -> bool:
+    try:
+        with lock.open("rb+") as file:
+            return not start.only_one(file.fileno())
+    except FileNotFoundError:
+        return False
 
 
 def _launched(path: Path) -> Launched | None:

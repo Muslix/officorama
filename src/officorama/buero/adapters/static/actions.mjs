@@ -301,6 +301,8 @@ export const boardOf = (server) => ({
   create: (office, card) => ask(server, `bueros/${encodeURIComponent(office)}/karten`, card),
   /** @param {object} changes `fassung`, auf der sie beruhen, und die geänderten Texte */
   edit: (office, number, changes) => ask(server, cardPath(office, number), changes),
+  /** Startet eine frische Sitzung für die Karte, in ihrem eigenen Ordner. */
+  enlist: (office, number, anyway) => ask(server, `${cardPath(office, number)}/starten`, { trotzdem: anyway }),
   comment: (office, number, words) => ask(server, `${cardPath(office, number)}/kommentare`, { text: words }),
   /** @param {{spalte: string, vor?: number | null, nach?: number | null, grund?: string}} goal */
   move: (office, number, goal) => ask(server, `${cardPath(office, number)}/verschieben`, goal),

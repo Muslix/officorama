@@ -348,9 +348,10 @@ def test_what_an_older_version_laid_aside_comes_back_with_the_file(harbour: Harb
         harbour.write(given.replace(f"{row}\n", ""))
 
         # Nichts davon ist zu sehen, und nichts geht an jemanden.
-        board = until(site, lambda state: not state["board"]["umgestellt"])["board"]
+        # Board und Datei liest das Büro nicht im selben Moment.
+        settled = {"umgestellt": False, "nur_in_datei": 11}
+        board = until(site, lambda state: state["board"].items() >= settled.items())["board"]
         assert [board[each] for each in COLUMNS] == [0] * len(COLUMNS)
-        assert board["nur_in_datei"] == 11
         assert Counting(harbour.store).tallies()[harbour.id].dispatch.ready == ()
         # Was seitdem dazukam, bleibt, auch wenn es sich vor die alten Karten drängt.
         draft = Draft(Texts("Neu"), Column.NEXT, Priority.URGENT)

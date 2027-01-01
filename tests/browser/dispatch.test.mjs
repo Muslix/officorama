@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { cardLine, checkLine, dispatchFacts, needsLine, nextCardFacts, orphanOf, standLine, unsureLine } from "../../src/officorama/buero/adapters/static/dispatch.mjs";
+import { canEnlist, cardLine, checkLine, dispatchFacts, needsLine, nextCardFacts, orphanOf, standLine, unsureLine } from "../../src/officorama/buero/adapters/static/dispatch.mjs";
 import { speak } from "../../src/officorama/buero/adapters/static/texts.mjs";
 
 const NOW = "2026-12-28T15:02:00+01:00";
@@ -204,4 +204,16 @@ test("was die Leitung zurückstellte, sagt es, mit dem Grund, und auch, worauf e
   assert.equal(cardLine({ ...card, braucht: [5], wartet_auf: [5] }, here([])), "Von der Leitung zurückgestellt · Wartet auf 5");
   assert.equal(cardLine({ ...card, braucht: [5] }, here([])), "Von der Leitung zurückgestellt");
   assert.equal(cardLine({ ...card, entschieden: "spaeter" }, here([])), "");
+});
+
+test("jemanden starten geht nur für eine freie Karte mit Rolle, in Büros mit Git", () => {
+  const card = { nummer: 18, spalte: "als_naechstes", fuer: { name: "Spiel", person: null }, wartet_auf: [], ausgeblendet: false };
+  const place = { git: {}, zustellen: { unterwegs: [17] } };
+  assert.equal(canEnlist(card, place), true);
+  for (const more of [{ spalte: "in_arbeit" }, { fuer: null }, { fuer: { name: "Prüfer", person: null } }, { fuer: { name: "examiner", person: null } }, { fuer: { name: "Kim", person: "p-1" } }, { wartet_auf: [5] }, { ausgeblendet: true }]) {
+    assert.equal(canEnlist({ ...card, ...more }, place), false);
+  }
+  assert.equal(canEnlist(card, { ...place, zustellen: null }), true);
+  assert.equal(canEnlist(card, { ...place, git: null }), false);
+  assert.equal(canEnlist(card, { ...place, zustellen: { unterwegs: [17, 18] } }), false);
 });

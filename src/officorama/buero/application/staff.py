@@ -196,7 +196,9 @@ class Staff(Roles, Reliefs, FreshNotes):
         last = max((person.seen for person in known), default=None)
         return tuple(person.guest for person in known if person.seen == last)
 
-    def expect(self, session: str, office: str, name: str, role: str | None) -> str:
+    def expect(
+        self, session: str, office: str, name: str, role: str | None, folder: str = ""
+    ) -> str:
         """Gleich startet jemand mit dieser Sitzung. Liefert, wer das ist, und merkt es sich, bevor
         er da ist. Wirft `OSError`, wenn das nicht geht."""
         with self._lock:
@@ -205,7 +207,7 @@ class Staff(Roles, Reliefs, FreshNotes):
             new = owner or Acquaintance(
                 self._new_id(), (session,), NO_PROCESS, name, office, now.date(), found_role=role
             )
-            self._change(replace(new, expected=now))
+            self._change(replace(new, expected=now, begins_in=folder))
             return new.id
 
     def expect_no_more(self, person: str) -> None:
@@ -224,6 +226,12 @@ class Staff(Roles, Reliefs, FreshNotes):
                 ),
                 default=None,
             )
+
+    def unseen(self) -> tuple[Acquaintance, ...]:
+        """Wen das Büro startete und nie mit einer Sitzung sah."""
+        with self._lock:
+            known = self._remembered().values()
+            return tuple(each for each in known if each.expected and each.process == NO_PROCESS)
 
     def give_role(self, person: str, role: str | None) -> None:
         """Gilt ab der nächsten Runde. Eine Übergabe ist damit zu Ende.
@@ -465,7 +473,7 @@ def _caller(
         since=min(terminal.since, now).astimezone(now.tzinfo),
         title=before.title if before else "",
         sessions=known.sessions,
-        folder=before.folder if before else "",
+        folder=known.begins_in or (before.folder if before else ""),
         messages=before.messages if before else (),
         terminal=terminal,
     )
