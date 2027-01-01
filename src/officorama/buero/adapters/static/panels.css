@@ -2132,8 +2132,12 @@ footer {
 
 /* Wie viele auf einen Platz warten, soll neben „Rechner“ ganz zu lesen sein. */
 #loads .machine:has(small:not([hidden])) {
-  flex-basis: 215px;
+  flex-basis: 225px;
   max-width: 280px;
+}
+
+#loads:has(.machine small:not([hidden])) li:not(.machine) {
+  flex-basis: 80px;
 }
 
 #loads .machine small {
