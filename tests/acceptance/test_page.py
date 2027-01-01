@@ -196,16 +196,18 @@ def test_the_office_moves_although_the_system_asks_for_less_motion(
 def test_somebody_who_goes_to_work_crosses_the_room(
     page: Page, app: App, errors: list[str]
 ) -> None:
+    """Der Tester kommt erst nach 13 Sekunden: Die Vorführung läuft schon, während die Seite noch
+    lädt, und wer beim Öffnen da ist, sitzt schon."""
     page.goto(app.start("--vorfuehrung"))
-    sign = page.locator("[data-person=mondhafen-leitung]")
-    expect(sign).to_be_visible(timeout=10_000)
+    sign = page.locator("[data-person=mondhafen-tester]")
+    expect(sign).to_be_visible(timeout=30_000)
     places: list[float] = []
     for _ in range(50):
         found = sign.bounding_box()
         if found:
             places.append(found["x"])
         page.wait_for_timeout(100)
-    # Von der Tür ganz rechts zum Tisch der Leitung links, Schritt für Schritt statt in einem Sprung
+    # Von der Tür ganz rechts zum Tisch des Testers links, Schritt für Schritt statt in einem Sprung
     assert max(places) - min(places) > 400
     assert len({round(place) for place in places}) > 10
     assert errors == []

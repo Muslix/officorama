@@ -60,10 +60,12 @@ class Orders(Protocol):
         folder: str,
         resume: str | None,
         background: Background | None = None,
+        fresh: str | None = None,
     ) -> list[str]:
         """Legt den Auftrag ab und liefert den Befehl, der ihn ausführt. Wirft `OSError`.
 
-        Mit `background` steht er danach auch in `launched`."""
+        Mit `background` steht er danach auch in `launched`. `fresh` ist die Kennung einer neuen
+        Sitzung in einem gewöhnlichen Fenster, für `is_open`."""
         ...
 
     def launched(self) -> tuple[Launched, ...]:
@@ -72,6 +74,11 @@ class Orders(Protocol):
 
     def forget(self, mailbox: str) -> None:
         """Dieser Start im Hintergrund ist vorbei oder kam nicht zustande."""
+        ...
+
+    def is_open(self, session: str) -> bool:
+        """Ob das gewöhnliche Fenster, in dem das Büro diese Sitzung neu begann, noch offen ist.
+        Auch das gilt schon, bevor sie in der Sitzungsliste steht."""
         ...
 
     def is_running(self, session: str) -> bool:

@@ -99,7 +99,13 @@ class Launcher:
                 for letter in letters:
                     self._steering.write(start.mailbox, letter)
                 command = self._orders.write(
-                    start.mailbox, program, arguments, folder, resume, background or None
+                    start.mailbox,
+                    program,
+                    arguments,
+                    folder,
+                    resume,
+                    background or None,
+                    fresh=None if background else session,
                 )
                 if background:
                     self._terminals.open_hidden(command)
@@ -111,6 +117,10 @@ class Launcher:
                 raise
             if resume:
                 self._resumed[resume] = self._now(), start.mailbox if background else None
+
+    def is_open(self, session: str) -> bool:
+        """Siehe `Orders.is_open`."""
+        return self._orders.is_open(session)
 
     def show(self, session: str) -> bool:
         """Holt ihr Fenster nach vorn. `True`, wenn darin noch eine andere Sitzung läuft.
