@@ -71,7 +71,8 @@ Um Verbrauch zu sparen, legst du unter **Schlanke Sessions** fest, welche Plugin
 Drück `A` oder klick auf das Board an der Wand. Karten wandern von **Ideen** über **Als Nächstes**, **In Arbeit** und **Prüfen** nach **Fertig**, und Fragen an dich haben eine eigene Spalte.
 
 - **Du** schreibst Karten, beantwortest Fragen und entscheidest über Ideen. Ein Satz genügt, die Leitung ergänzt den Rest und verteilt sie.
-- **Die Sessions** arbeiten am Board mit Werkzeugen, die sie vom Büro bekommen: Karte nehmen, melden, mit Beleg abgeben, dich fragen, eine Übergabe schreiben.
+- **Die Sessions** arbeiten am Board mit Werkzeugen, die sie vom Büro bekommen: Karte nehmen, melden, mit Nachweis abgeben, dich fragen, eine Übergabe schreiben.
+- **Beim Abgeben** sieht das Büro selbst nach: Es gibt einen Commit, er ist gepusht, nichts liegt uncommittet herum, kein Befehl läuft mehr, und die Session sagt, wie sie geprüft hat. Fehlt etwas, bleibt die Karte in Arbeit. Geht es wirklich ohne, etwa bei einer Recherche, nennt sie den Grund, und du siehst ihn an der Karte.
 - **Übergaben** bleiben an der Karte. Eine frische Session mit derselben Rolle liest sie und macht weiter.
 - **„Nächste Aufgabe von selbst“** gibt jemandem, der frei ist, die nächste Karte für seine Rolle. Es ist aus, bis du es einschaltest, startet nie eine Session und hat Grenzen dafür, wie viele zugleich arbeiten, und für dein Wochenlimit.
 

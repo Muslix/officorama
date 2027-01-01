@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 from officorama.shared.language import Sentence
 from officorama.sitzungen.domain.activity import Activity
+from officorama.sitzungen.domain.commands import Command, over_in
 from officorama.sitzungen.domain.events import (
     QUESTION,
     Answered,
@@ -22,6 +23,7 @@ from officorama.sitzungen.domain.events import (
     ToolStarted,
     TurnEnded,
     UserWrote,
+    Woken,
 )
 from officorama.sitzungen.domain.failing import Attempts, Loop
 
@@ -85,6 +87,8 @@ class Work:
     abgebrochen wurde oder abriss."""
     tidied: datetime | None = None
     """Wann sie zuletzt etwas gelöscht hatte, Dateien oder Branches."""
+    commands: tuple[Command, ...] = ()
+    """Was sie im Hintergrund begann und wovon noch niemand sagte, dass es zu Ende ist."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +122,7 @@ class Journal:
         self._attempts = Attempts()
         self._said: datetime | None = None
         self._tidied: datetime | None = None
+        self._commands: dict[str, Command] = {}
 
     def add(self, entry: Entry) -> bool:
         """Schreibt den Eintrag fort und sagt, ob er etwas Neues erzählt."""
@@ -125,6 +130,7 @@ class Journal:
         if isinstance(entry, UserWrote):
             self._attempts.start_over()  # Jetzt weiß sie etwas Neues.
         new = self._add(entry)
+        self._end_commands(entry)
         if not isinstance(entry, Titled | EffortSet) and self._shown() != before:
             self._since = entry.at
         return new
@@ -146,6 +152,7 @@ class Journal:
             loop=self._attempts.loop,
             said=self._said,
             tidied=self._tidied,
+            commands=tuple(self._commands.values()),
         )
 
     def _shown(self) -> tuple[bool, str | Sentence | None, Activity, str | Sentence]:
@@ -228,11 +235,20 @@ class Journal:
             self._attempts.add(started.tool, result)
         if started and started.tidies and not (result.failed or result.cancelled):
             self._tidied = result.at
+        if started and started.helper is None and result.task:
+            self._commands[result.task] = Command(result.at, started.sentence)
         # Beim Einstieg mitten im Protokoll kennen wir den Anfang des Aufrufs nicht.
         unknown = result.call not in self._known
         if unknown:
             self._known.append(result.call)
         return started is not None or unknown
+
+    def _end_commands(self, entry: Entry) -> None:
+        over = entry.over if isinstance(entry, ToolFinished) else ()
+        if isinstance(entry, Told | Woken):
+            over = over_in(entry.text)
+        for task in over:
+            self._commands.pop(task, None)
 
     def _drop_abandoned(self, answer: str) -> None:
         """Eine neue Antwort gibt es erst, wenn jeder frühere Aufruf ein Ergebnis hat.

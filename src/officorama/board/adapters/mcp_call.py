@@ -50,8 +50,9 @@ def desk_of(own: str, office: str, person: str) -> ToolDesk:
     media = OfficeMedia(folder, office)
     # Dieser Prozess läuft in dem Ordner, in dem die Sitzung begann. `Path.cwd()` wirft, wenn es ihn
     # nicht mehr gibt.
-    noted = FolderFiles(folder).of(person)
-    place = SessionGit(noted, Path()) if noted else SessionGit(Path())
+    notes = FolderFiles(folder)
+    noted, around = notes.of(person), notes.around(person, now())
+    place = SessionGit(noted or Path(), Path() if noted else None, around)
     return ToolDesk(board, office, actor, say, now, does, media, step, place)
 
 

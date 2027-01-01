@@ -16,6 +16,7 @@ from officorama.board.adapters.board_file import NAME
 from officorama.board.application.tools import ToolDesk
 from officorama.board.domain.actors import THE_OFFICE, USER
 from officorama.board.domain.card import Card, Column, Texts
+from officorama.board.domain.evidence import Around, Seen
 from officorama.board.domain.handing_in import UNANSWERED, HandedIn
 from officorama.board.domain.history import What
 from officorama.board.domain.refusals import Reason
@@ -40,24 +41,31 @@ class Bench(Workplace):
 
     def __init__(self, handed: HandedIn | None) -> None:
         self.handed = handed
-        self.asked: list[tuple[datetime, bool]] = []
+        self.asked: list[tuple[datetime | None, bool]] = []
 
     @override
-    def handed_in(self, since: datetime, *, again: bool) -> HandedIn | None:
-        self.asked.append((since, again))
-        return self.handed
+    def seen(self, since: datetime | None, first: datetime | None, before: HandedIn | None) -> Seen:
+        self.asked.append((since, before is not None))
+        return Seen(self.handed if since else None, silent=self.handed == UNANSWERED or not since)
 
 
 class Folders(FolderNotes):
     def __init__(self) -> None:
         self.full = False
         self.noted: list[tuple[str, str]] = []
+        self.around: list[tuple[str, Around]] = []
 
     @override
     def note(self, person: str, folder: str) -> None:
         if self.full:
             raise PermissionError
         self.noted.append((person, folder))
+
+    @override
+    def note_around(self, person: str, around: Around, at: datetime) -> None:
+        if self.full:
+            raise PermissionError
+        self.around.append((person, around))
 
 
 class Slipway(Quay):
@@ -77,7 +85,7 @@ class Slipway(Quay):
         """Nimmt sie und gibt sie mit diesem Stand ab, mit den Werkzeugen einer Sitzung."""
         handed = HandedIn(Tip(commit, branch)) if commit else None
         self.board.take("hafen", number, self.actor("a"))
-        return self.tools(place=Bench(handed)).submit(number)
+        return self.tools(place=Bench(handed)).submit(number, proof="Probiert", reason="Recherche")
 
     def is_good(self, number: int) -> None:
         self.board.approve("hafen", number, USER)
@@ -263,7 +271,7 @@ def test_back_from_the_queue_and_handed_in_again(slip: Slipway) -> None:
     assert slip.git.asked == 0
     slip.board.take("hafen", first, slip.actor("a"))
     bench = Bench(HandedIn(Tip("c2", "spiel")))
-    slip.tools(place=bench).submit(first)
+    slip.tools(place=bench).submit(first, proof="Probiert", reason="Nur Probe")
     # Dann zählt auch, dass sie nur den Hauptbranch hereinholte.
     assert bench.asked == [(slip.now, True)]
     slip.is_good(first)
@@ -382,7 +390,9 @@ def test_silent_while_handing_in(slip: Slipway) -> None:
     second = slip.needing(first)
     slip.board.take("hafen", first, slip.actor("a"))
     tools = slip.tools(place=Bench(UNANSWERED))
-    assert tools.submit(first).startswith("Beim Abgeben antwortete Git nicht.")
+    assert tools.submit(first, proof="Probiert", reason="Nur Probe").startswith(
+        "Beim Abgeben antwortete Git nicht."
+    )
     assert "Beim Abgeben antwortete Git nicht." in slip.tools().card(first)
     slip.is_good(first)
     assert (slip.waits(second), slip.freed(second)) == (False, [str(first)])
@@ -479,7 +489,9 @@ def test_who_checks_gets_the_state(slip: Slipway) -> None:
 def test_a_state_without_a_branch(slip: Slipway) -> None:
     first = slip.add("Kran")
     slip.board.take("hafen", first, slip.actor("a"))
-    said = slip.tools(place=Bench(HandedIn(Tip("c1")))).submit(first)
+    said = slip.tools(place=Bench(HandedIn(Tip("c1")))).submit(
+        first, proof="Probiert", reason="Nur Probe"
+    )
     assert said.startswith("Abgegebener Stand: Commit c1, noch nicht im Hauptbranch.")
 
 
@@ -489,7 +501,7 @@ def test_only_who_holds_the_card_is_asked(slip: Slipway) -> None:
     slip.comes("b")
     bench = Bench(HandedIn(Tip("c1")))
     with refused(Reason.NOT_YOURS):
-        slip.tools("b", bench).submit(first)
+        slip.tools("b", bench).submit(first, proof="Probiert", reason="Nur Probe")
     with refused(Reason.UNKNOWN):
         slip.tools("b", bench).submit(99)
     assert bench.asked == []
@@ -506,7 +518,7 @@ def test_since_when_it_is_hers(slip: Slipway) -> None:
     slip.later(60)
     slip.board.take("hafen", first, slip.actor("a"))
     bench = Bench(None)
-    slip.tools(place=bench).submit(first)
+    slip.tools(place=bench).submit(first, proof="Probiert", reason="Nur Probe")
     assert bench.asked == [(begun, False)]
 
 
@@ -517,8 +529,8 @@ def test_a_card_of_unknown_beginning_has_no_state(slip: Slipway) -> None:
         file.execute("DELETE FROM entry WHERE what = ?", (What.TAKEN,))
         file.commit()
     bench = Bench(HandedIn(Tip("c1")))
-    slip.tools(place=bench).submit(first)
-    assert (bench.asked, slip.card(first).handed_in) == ([], None)
+    slip.tools(place=bench).submit(first, proof="Probiert", reason="Nur Probe")
+    assert (bench.asked, slip.card(first).handed_in) == ([(None, False)], None)
 
 
 def test_where_everybody_builds_is_noted_once(slip: Slipway) -> None:
@@ -534,3 +546,27 @@ def test_where_everybody_builds_is_noted_once(slip: Slipway) -> None:
     slip.set("a", condition=Condition.AWAY)
     slip.passes()
     assert slip.folders.noted[1:] == [("a", "D:\\Hafen\\kran")]
+
+
+def test_what_is_around_a_session_is_noted_for_its_tools(slip: Slipway) -> None:
+    def told() -> list[tuple[str, Around]]:
+        slip.passes()
+        found, slip.folders.around = slip.folders.around, []
+        return found
+
+    slip.set("a", folder="D:\\Hafen", condition=Condition.WORKING)
+    slip.comes("b", folder="d:\\hafen")
+    slip.comes("c", folder="D:\\Turm", office="leuchtturm")
+    assert told() == [("a", Around(shared=True)), ("b", Around(shared=True))]
+    slip.set("a", commands=("Tests",))
+    slip.set("b", folder="D:\\Anderswo")
+    assert told() == [("a", Around(("Tests",))), ("b", Around())]
+    assert told() == []
+    # Wer arbeitet, kann jederzeit abgeben: Was dasteht, bleibt frisch.
+    slip.later(30)
+    assert told() == [("a", Around(("Tests",)))]
+    slip.folders.full = True
+    slip.set("a", commands=())
+    assert told() == []
+    slip.folders.full = False
+    assert told() == [("a", Around())]

@@ -75,6 +75,7 @@ def card_as_json(detail: CardDetail, shown: Shown | None = None) -> Json:
         )
         | {
             "beschreibung": texts.description,
+            "nachweis": _evidence(detail, shown),
             "dateien": list(texts.files),
             "nutzen": texts.benefit,
             "aufwand": texts.effort,
@@ -283,6 +284,22 @@ def _handed_in(handed: HandedIn) -> Json:
         "stand": reached.reach.value,
         "dateien": list(reached.files),
     }
+
+
+def _evidence(detail: CardDetail, shown: Shown | None) -> Json | None:
+    evidence = detail.card.evidence
+    if evidence is None:
+        return None
+    handed = next((each for each in reversed(detail.entries) if each.what is What.SUBMITTED), None)
+    return {
+        "geprueft": evidence.proof,
+        "grund": evidence.reason or None,
+        "ohne": [lack.value for lack in evidence.lacks],
+        "unklar": [doubt.value for doubt in evidence.doubts],
+        "commits": [{"commit": each.commit, "titel": each.title} for each in evidence.made],
+        "anzahl": evidence.commits,
+        "geaendert": evidence.files,
+    } | _media(shown, (evidence.proof, evidence.reason), (), handed.at if handed else None)
 
 
 def _entry(entry: Entry) -> Json:

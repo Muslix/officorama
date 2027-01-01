@@ -175,7 +175,7 @@ def _submit(desk: ToolDesk, given: Given) -> str:
     files = given.texts("dateien")
     if given.flag("zurueck", otherwise=False):
         return desk.give_back(number, remark, files)
-    return desk.submit(number, remark, files)
+    return desk.submit(number, remark, files, given.text("geprueft", ""), given.text("ohne", ""))
 
 
 def _create(desk: ToolDesk, given: Given) -> str:

@@ -40,6 +40,7 @@ from officorama.board.domain.card import (
 )
 from officorama.board.domain.commission import Commission
 from officorama.board.domain.delivery import Delivery, Stand
+from officorama.board.domain.evidence import Doubt, Evidence, Lack, Made
 from officorama.board.domain.guidelines import Guideline, Heard, Pace
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.history import ALSO_LAID_ASIDE, OFFICE, Entry, What
@@ -201,6 +202,9 @@ ALTER TABLE meeting ADD COLUMN measured INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE meeting ADD COLUMN spent INTEGER;
 ALTER TABLE meeting ADD COLUMN declined INTEGER NOT NULL DEFAULT 0;
 """,
+    """
+ALTER TABLE card ADD COLUMN evidence TEXT;
+""",
 )
 """Der Aufbau, Schritt für Schritt. Ein Schritt, den es schon einmal gab, ändert sich nie mehr:
 Neues kommt als weiterer dazu. `PRAGMA user_version` sagt, wie viele eine Datei hinter sich hat."""
@@ -349,7 +353,7 @@ class _Sheet(Sheet):
         cards = self._file.execute(
             "SELECT number, title, description, done_when, files, needs, version, stage, place,"
             " priority, meant_for, holder, builders, reopened, hidden, known_as, benefit, effort,"
-            " first_step, verdict, handed_in, commission, only_if FROM card"
+            " first_step, verdict, handed_in, commission, only_if, evidence FROM card"
             " WHERE office = ? ORDER BY number",
             (self._office,),
         )
@@ -374,7 +378,7 @@ class _Sheet(Sheet):
     def save_cards(self, cards: Iterable[Card]) -> None:
         self._file.executemany(
             "INSERT OR REPLACE INTO card"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 (
                     self._office,
@@ -401,6 +405,7 @@ class _Sheet(Sheet):
                     card.handed_in and _json(_handed_in_row(card.handed_in)),
                     card.commission,
                     _json([(each.number, each.answers) for each in card.texts.only_if]),
+                    card.evidence and _json(_evidence_row(card.evidence)),
                 )
                 for card in cards
             ],
@@ -854,7 +859,7 @@ class _Sheet(Sheet):
 def _card(row: Sequence[Any]) -> Card:
     number, title, description, done_when, files, needs, version, *rest = row
     stage, place, priority, meant_for, holder, builders, reopened, hidden, known_as, *rest = rest
-    benefit, effort, first_step, verdict, handed_in, commission, only_if = rest
+    benefit, effort, first_step, verdict, handed_in, commission, only_if, evidence = rest
     return Card(
         number=number,
         texts=Texts(
@@ -881,7 +886,33 @@ def _card(row: Sequence[Any]) -> Card:
         known_as=known_as,
         verdict=Verdict(verdict) if verdict else None,
         handed_in=_handed_in(*json.loads(handed_in)) if handed_in else None,
+        evidence=_evidence(*json.loads(evidence)) if evidence else None,
         commission=commission,
+    )
+
+
+def _evidence_row(each: Evidence) -> tuple[object, ...]:
+    made = [(one.commit, one.title) for one in each.made]
+    return each.proof, each.reason, each.lacks, each.doubts, made, each.commits, each.files
+
+
+def _evidence(
+    proof: str,
+    reason: str,
+    lacks: Sequence[str],
+    doubts: Sequence[str],
+    made: Sequence[Sequence[str]],
+    commits: int,
+    files: int,
+) -> Evidence:
+    return Evidence(
+        proof,
+        reason,
+        tuple(map(Lack, lacks)),
+        tuple(map(Doubt, doubts)),
+        tuple(Made(*one) for one in made),
+        commits,
+        files,
     )
 
 

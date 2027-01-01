@@ -487,7 +487,7 @@ def test_a_team_works_from_the_first_card_to_the_meeting_without_a_file(
         assert "ABLAUF" not in entry
     lead.create(Draft(Texts("Erster Steg"), Column.NEXT, meant_for=Meant("Programmierung")))
     builder.take(1)
-    builder.submit(1, "Der Steg trägt.")
+    builder.submit(1, "Der Steg trägt.", proof="Zehnmal darübergelaufen.")
     tester.check(1, good=True)
 
     board.meetings.open(office)

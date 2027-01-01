@@ -527,6 +527,7 @@ def test_an_older_file_gets_a_place_for_them_and_keeps_everything(tmp_path: Path
             "ALTER TABLE question DROP COLUMN meant_for; ALTER TABLE question DROP COLUMN delivery;"
             "ALTER TABLE reform DROP COLUMN rule; DROP TABLE meeting;"
             "ALTER TABLE card DROP COLUMN handed_in; ALTER TABLE card DROP COLUMN only_if;"
+            "ALTER TABLE card DROP COLUMN evidence;"
             "DROP TABLE role;"
             "DROP TABLE guideline; DROP TABLE heard; DROP TABLE pace; DROP TABLE recurring;"
             "ALTER TABLE card DROP COLUMN commission; DROP TABLE commission;"
@@ -572,7 +573,7 @@ def talk(desk: Desk, tmp_path: Path) -> Talk:
 
 def test_a_finished_card_asks_what_was_noticed_and_nothing_is_fine(desk: Desk, talk: Talk) -> None:
     talk.reads("nehmen", nummer=1)
-    said = talk.reads("abgeben", nummer=1)
+    said = talk.reads("abgeben", nummer=1, geprueft="Probiert", ohne="Kein Code")
     assert "aufgefallen?" not in said
     for words in ("Ist dir dabei etwas aufgefallen", "`aufgefallen`", "Nichts ist auch"):
         assert words in said

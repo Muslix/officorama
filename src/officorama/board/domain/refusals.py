@@ -37,6 +37,8 @@ class Reason(Enum):
     NOT_YOURS = "cards.not_yours"
     NOT_LAST_BUILDER = "cards.not_last_builder"
     WRONG_COLUMN = "cards.wrong_column"
+    INCOMPLETE = "evidence.refused"
+    """Beim Abgeben fehlt etwas, und die Sitzung nennt keinen Grund."""
     START = "cards.start"
     UNASSIGNED = "cards.unassigned"
     FOR_OTHERS = "cards.for_others"

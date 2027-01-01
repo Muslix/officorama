@@ -36,7 +36,7 @@ from officorama.board.domain.roster import Roster
 from officorama.board.domain.rule import Decided, Decision, Rule
 from officorama.board.domain.rules import QuestionDraft, held_by
 from officorama.board.domain.tally import Tally
-from officorama.buero.adapters.demo_branches import handed_in
+from officorama.buero.adapters.demo_branches import evidence_of, handed_in
 from officorama.buero.adapters.demo_script import (
     Script,
     ScriptBoard,
@@ -586,7 +586,8 @@ class ScriptedBoards:
         # Auch hier gilt, was der Nutzer inzwischen anders entschied.
         with suppress(RefusedError):
             if row.column is Column.CHECKING:
-                board.submit(office.id, row.number, who)
+                evidence = row.evidence and evidence_of("", row.evidence)
+                board.submit(office.id, row.number, who, evidence=evidence)
             elif row.column is Column.DONE:
                 board.approve(office.id, row.number, who)
             else:
@@ -687,6 +688,8 @@ def _notice(sheet: _Sheet, office: ScriptOffice, row: ScriptObservation, now: da
 
 def _card(office: ScriptOffice, row: ScriptCard, place: int) -> Card:
     builder = _actor(office, row.builder) if row.builder else None
+    handed = handed_in(office, row.branch) if row.branch else None
+    tip = handed.tip.commit if handed and handed.tip else ""
     card = Card(
         number=row.number,
         texts=Texts(
@@ -708,7 +711,8 @@ def _card(office: ScriptOffice, row: ScriptCard, place: int) -> Card:
         reopened=row.reopened or int(bool(row.measured and row.measured.reopened)),
         # Wie in `created`: Was der Nutzer selbst aufschrieb, ist ihm nicht neu.
         verdict=Verdict.LATER if row.column is Column.IDEAS and not row.author else None,
-        handed_in=handed_in(office, row.branch) if row.branch else None,
+        handed_in=handed,
+        evidence=row.evidence and evidence_of(tip, row.evidence),
     )
     return replace(card, holder=builder) if row.column is Column.RUNNING else card
 

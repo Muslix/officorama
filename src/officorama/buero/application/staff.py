@@ -541,6 +541,12 @@ def _shown(
         ),
         answered=_answered(session, work, does.condition, before, now),
         tidied=work.tidied.astimezone(now.tzinfo) if work.tidied else None,
+        # Mit ihrem Prozess enden auch seine Befehle. Fortgesetzt beginnt sie ohne sie.
+        commands=tuple(
+            each.what
+            for each in work.commands
+            if session.began is None or each.since >= session.began
+        ),
     )
     told = min(does.since or now, now)
     if before is None:

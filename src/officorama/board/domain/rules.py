@@ -19,6 +19,7 @@ from officorama.board.domain.card import (
     Verdict,
 )
 from officorama.board.domain.delivery import Delivery
+from officorama.board.domain.evidence import Evidence
 from officorama.board.domain.gates import (
     Gate,
     check_conditions,
@@ -202,6 +203,11 @@ def shown_stand(card: Card) -> HandedIn | None:
     return None if settled else card.handed_in
 
 
+def shown_evidence(card: Card) -> Evidence | None:
+    """Der Nachweis, solange jemand danach urteilt oder noch nachsieht."""
+    return card.evidence if card.column in (Column.CHECKING, Column.DONE) else None
+
+
 def freed_by(number: int, before: Contents, after: Contents) -> tuple[Card, ...]:
     """Welche Karten auf `number` warteten und jetzt auf nichts mehr. Sagt Git gerade nichts, steht
     das noch nicht fest: Sonst würde dieselbe Karte zweimal frei."""
@@ -339,8 +345,9 @@ def given_back(card: Card, actor: Actor, _contents: Contents) -> Card:
 
 
 def submitted(card: Card, actor: Actor, _contents: Contents) -> Card:
+    """Von Hand verschoben sieht niemand nach: Der Nachweis vom letzten Mal gilt dann nicht mehr."""
     holder_only(card, actor)
-    return replace(card, column=Column.CHECKING, holder=None)
+    return replace(card, column=Column.CHECKING, holder=None, evidence=None)
 
 
 def holder_only(card: Card, actor: Actor) -> None:

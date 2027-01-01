@@ -4,12 +4,14 @@ Wer auf eine Karte wartet, rechnet mit dem, was dort steht: Das Board selbst fra
 """
 
 import logging
+from collections import Counter
 from collections.abc import Callable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from officorama.board.application.board import Board
+from officorama.board.domain.evidence import Around
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.refusals import BoardError
 from officorama.buero.domain.readings import Condition, Office
@@ -18,8 +20,13 @@ from officorama.buero.ports.branches import GitBook
 from officorama.buero.ports.steps import FolderNotes
 from officorama.git.domain.branches import RepositoryError
 from officorama.git.domain.reach import Reach, Tip, Whereabouts
+from officorama.shared.language import in_words, speaking
 
 logger = logging.getLogger(__name__)
+
+RENEWED = timedelta(seconds=30)
+"""So oft sagt es neu, was um eine arbeitende Sitzung ist: Ihr Werkzeug glaubt nur Frischem. Wer
+nicht arbeitet, gibt nichts ab, und dann schreibt es nichts."""
 
 AGAIN = timedelta(seconds=30)
 """So lange wartet es, bevor es ein Git noch einmal fragt, das eben nicht antwortete."""
@@ -59,6 +66,8 @@ class Arriving:
         self._known: dict[str, _Known] = {}
         self._noted: dict[str, str] = {}
         """Welcher Ordner für jede Person dasteht."""
+        self._told: dict[str, tuple[Around, datetime]] = {}
+        """Was für jede daneben steht, und seit wann."""
 
     def look(self) -> bool:
         """`True`, wenn sich am Board etwas änderte."""
@@ -149,3 +158,25 @@ class Arriving:
                     self._notes.note(person, folder)
                     self._noted[person] = folder
         self._noted = {person: at for person, at in self._noted.items() if person in folders}
+        self._note_around(self._notes, readings, folders)
+
+    def _note_around(
+        self, notes: FolderNotes, readings: Readings, folders: Mapping[str, str]
+    ) -> None:
+        """Was nur das Büro sieht: was im Hintergrund noch läuft und wer den Ordner teilt."""
+        now = self._now()
+        languages = {office.id: office.language for office in readings.offices}
+        places = Counter(folder.casefold() for folder in folders.values())
+        for person in readings.people:
+            if person.id not in folders or person.office not in languages:
+                continue
+            say = speaking(languages[person.office])
+            commands = tuple(in_words(each, say) for each in person.commands)
+            around = Around(commands, shared=places[folders[person.id].casefold()] > 1)
+            before, at = self._told.get(person.id, (None, now))
+            old = person.condition is Condition.WORKING and now - at >= RENEWED
+            if around != before or old:
+                with suppress(OSError):  # Wie eben.
+                    notes.note_around(person.id, around, now)
+                    self._told[person.id] = around, now
+        self._told = {person: each for person, each in self._told.items() if person in folders}

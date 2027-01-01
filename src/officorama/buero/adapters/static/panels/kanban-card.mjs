@@ -4,6 +4,7 @@
 import { moment } from "../amounts.mjs";
 import { canEnlist, checkLine, needLine, orphanOf, shelvedLine, standLine, unsureLine } from "../dispatch.mjs";
 import { button, create, keyed, once, refill, say, write } from "../dom.mjs";
+import { evidenceOf } from "../evidence.mjs";
 import { named, shareOut } from "../exhibits.mjs";
 import { EFFORT_CHOICES, effortOf } from "../ideas.mjs";
 import { arrivalOf, calledOf, Draft, gateChoices, gated, handoverOf, keyOf, nameOf, ownerOf, PRIORITIES, receiversOf, returnedOf, stepsFrom, titleOf, urgencyOf, wayOf } from "../kanban.mjs";
@@ -236,6 +237,14 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
   arrivalBy.append(create("strong"), " ", create("span"));
   const arrivalMedia = exhibits.part(reread);
   const arrivalPart = section(ARRIVED.zum_pruefen, arrivalBy, arrival, arrivalMedia.root);
+  const proof = create("div", "", "prose");
+  const proofMedia = exhibits.part(reread);
+  const without = create("div", "", "without");
+  const size = create("p", "", "size");
+  const made = create("ul", "", "made");
+  const unsure = create("div", "", "unsure");
+  const evidencePart = section("evidence.heading", without, proof, proofMedia.root, size, made, unsure);
+  evidencePart.classList.add("evidence");
   const comments = section("kanban.comments", remarkList, remarkForm);
   const commitList = create("ul", "", "log");
   const commitPart = section("kanban.commits", commitList);
@@ -244,7 +253,7 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
   history.append(say(create("summary"), { text: "kanban.history" }), historyList);
   history.addEventListener("toggle", () => card && drawHistory());
   const body = create("div", "", "detail-body");
-  body.append(title, people, stand, standing, heirs, waits, does, question.root, joined.root, returnedPart, choices, form, arrivalPart, handoverPart, ...Object.values(texts), questions, comments, commitPart, history);
+  body.append(title, people, stand, standing, heirs, waits, does, question.root, joined.root, returnedPart, choices, form, evidencePart, arrivalPart, handoverPart, ...Object.values(texts), questions, comments, commitPart, history);
   root.append(head, body);
   const forms = new WeakMap();
   /** Je Kommentar, beantworteter Frage und Zeile im Verlauf ihre Kacheln. */
@@ -483,6 +492,7 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
       write(arrivalBy.lastChild, moment(came.zeit, now));
       refill(arrival, [came.text, came.medien], () => drawn(named(came.text, came.medien)));
     }
+    drawEvidence(came?.medien);
     drawForm();
     drawQuestions();
     keyed(remarkList, card.kommentare.map((each, index) => ({ ...each, id: String(index) })), makeRemark, (node, { wer, zeit, text: words, medien: media }) => {
@@ -502,6 +512,31 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
     }));
     commitPart.hidden = !commits?.length;
     drawHistory();
+  }
+
+  /** Was fehlte und warum, steht vorn: Danach fragt zuerst, wer prüft. */
+  function drawEvidence(arrived) {
+    const found = evidenceOf(card, arrived);
+    evidencePart.hidden = !found;
+    proofMedia.show(office.id, found?.media);
+    if (!found) return;
+    const lines = (words) => words.map((each) => create("p", each));
+    refill(without, [found.without, found.reason], () => lines([...found.without, found.reason].filter(Boolean)));
+    without.hidden = !found.without.length;
+    refill(proof, [found.proof, found.media], () => drawn(named(found.proof, found.media)));
+    write(size, found.size);
+    size.hidden = !found.size;
+    refill(made, [found.commits, found.more], () => [
+      ...found.commits.map(({ id, title: words }) => {
+        const row = create("li");
+        row.append(create("code", id), " ", create("span", words));
+        return row;
+      }),
+      ...(found.more ? [create("li", found.more)] : []),
+    ]);
+    made.hidden = !found.commits.length;
+    refill(unsure, found.unsure, () => lines(found.unsure));
+    unsure.hidden = !found.unsure.length;
   }
 
   /** Das Neueste zuerst: Wer nachsieht, will wissen, was zuletzt geschah. Was schon oben in der Karte steht, steht hier ohne seinen Text. */

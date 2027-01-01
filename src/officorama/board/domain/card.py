@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from officorama.board.domain.actors import Actor, Meant
 from officorama.board.domain.delivery import Delivery
+from officorama.board.domain.evidence import Evidence
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.insight import Insight
 
@@ -107,6 +108,9 @@ class Card:
     handed_in: HandedIn | None = None
     """Was zuletzt zum Prüfen abgegeben wurde. `None`, wenn dazu kein Commit entstand, bei Karten
     von früher und bei denen, die jemand von Hand unter „Prüfen“ legte."""
+    evidence: Evidence | None = None
+    """Der Nachweis vom letzten Abgeben. `None` bei Karten von früher und bei denen, die jemand von
+    Hand unter „Prüfen“ legte."""
     commission: int | None = None
     """Aus welchem Auftrag des Nutzers sie entstand (`commission.py`)."""
 

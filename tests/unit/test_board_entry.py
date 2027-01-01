@@ -327,7 +327,7 @@ def test_the_next_session_reads_the_corrected_handover(desk: Desk) -> None:
     work.hand_over(crane, "An der Karte fehlt das Laden.")
     said = work.hand_over(None, "Allgemein: alles committet.")
     assert f"an Karte {crane}" in said
-    work.submit(crane)
+    work.submit(crane, proof="Probiert")
     work.hand_over(crane, "An der Karte fehlt das Laden.")
     work.hand_over(NO_CARD, "Allgemein: alles committet.")
     desk.board.reopen(desk.office, crane, ART, "Er klemmt.")

@@ -729,6 +729,39 @@
   cursor: pointer;
 }
 
+/* Der Nachweis: zuerst, was fehlte, dann wie geprüft wurde und was daran zu prüfen ist. */
+.kanban .evidence > *:not([hidden]) ~ *:not([hidden]) {
+  margin-top: 6px;
+}
+
+.kanban .evidence :is(.without, .unsure) p {
+  margin: 0;
+}
+
+.kanban .evidence .without {
+  font-weight: 600;
+  color: var(--amber);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.kanban .evidence :is(.size, .made, .unsure) {
+  font-size: 13px;
+}
+
+.kanban .evidence :is(.size, .unsure) {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.kanban .detail .evidence .made {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 /* „An … geben“ an einer Karte, deren Sitzung nicht mehr da ist. */
 .kanban .heirs {
   display: flex;

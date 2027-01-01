@@ -253,6 +253,8 @@ class Person:
     schon wieder schrieb."""
     tidied: datetime | None = None
     """Wann sie zuletzt Dateien löschte oder Branches wegräumte."""
+    commands: tuple[str | Sentence, ...] = ()
+    """Welche ihrer Befehle im Hintergrund noch laufen."""
     signals: Signals | None = field(default=None, compare=False)
     """Für die Warnungen. Das ändert sich mit jedem Blick und ist allein nichts Neues."""
 

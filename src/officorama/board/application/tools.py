@@ -33,9 +33,10 @@ from officorama.board.domain.actors import Actor, Meant
 from officorama.board.domain.card import Card, Column, Contents, Question, Verdict, called
 from officorama.board.domain.catching_up import CatchUp
 from officorama.board.domain.commission import Commission, Stage, headline, progress_of, to_split
+from officorama.board.domain.evidence import Evidence, Seen, evidence_of, lacks_in, missing, shown
 from officorama.board.domain.gates import answers_in
 from officorama.board.domain.guidelines import Pace
-from officorama.board.domain.handing_in import HandedIn, built_since, whereabouts_of
+from officorama.board.domain.handing_in import built_since, first_taken, whereabouts_of
 from officorama.board.domain.handing_over import NO_CARD, latest_at
 from officorama.board.domain.history import Entry, What
 from officorama.board.domain.insight import Insight, Kind
@@ -54,12 +55,13 @@ from officorama.board.domain.rules import (
     holds_back,
     named_need,
     named_needs,
+    shown_evidence,
     shown_stand,
 )
-from officorama.board.domain.wording import MOST_SHOWN
+from officorama.board.domain.wording import MOST_SHOWN, block
 from officorama.board.ports.media import Media
 from officorama.board.ports.workplace import Workplace
-from officorama.shared.language import Say, Sentence, Value, in_words, sentence
+from officorama.shared.language import Say, Sentence, Value, in_words, sentence, together
 from officorama.shared.moments import clock_of, full_day_of
 from officorama.shared.roles import is_examiner
 
@@ -336,11 +338,20 @@ class ToolDesk:
             return self._words("desk.handed_over_role")
         return self._words("desk.handed_over", number=str(at))
 
-    def submit(self, number: int, remark: str = "", files: Sequence[str] = ()) -> str:
+    def submit(
+        self,
+        number: int,
+        remark: str = "",
+        files: Sequence[str] = (),
+        proof: str = "",
+        reason: str = "",
+    ) -> str:
+        """`proof`: wie sie geprüft hat. `reason`: warum es ohne das geht, was noch fehlt."""
         shown = self._shown(files)
         # Davor: Solange das Board offen ist, wartet jeder andere, und Git braucht manchmal lange.
-        handed_in = self._handed_in(number)
-        self._board.submit(self._office, number, self._actor, remark, shown, handed_in)
+        seen, evidence = self._examined(number, proof, reason)
+        handed_in = seen.handed if seen else None
+        self._board.submit(self._office, number, self._actor, remark, shown, handed_in, evidence)
         said = self._words("desk.submitted", number=str(number))
         return f"{self._say(whereabouts_of(handed_in))}\n{said}" if handed_in else said
 
@@ -458,18 +469,26 @@ class ToolDesk:
             raise RefusedError(Reason.TOO_MANY, field=field, limit=MOST_SHOWN)
         return tuple(dict.fromkeys(map(self._media, files)))
 
-    def _handed_in(self, number: int) -> HandedIn | None:
-        """Der Stand, den sie gerade abgibt. Ist es nicht ihre Karte, sagt das gleich das Board."""
-        contents = self._contents()
-        card = contents.cards.get(number)
-        if self._workplace is None or not (
-            card and card.holder and card.holder.id == self._actor.id
-        ):
-            return None
-        since = built_since(self._board.card(self._office, number).entries)
-        if since is None:
-            return None
-        return self._workplace.handed_in(since, again=card.handed_in is not None)
+    def _examined(
+        self, number: int, proof: str, reason: str
+    ) -> tuple[Seen | None, Evidence | None]:
+        """Der Stand, den sie gerade abgibt, und der Nachweis dazu. Fehlt etwas ohne Grund,
+        geschieht nichts. Ist es nicht ihre Karte, sagt das gleich das Board."""
+        card = self._contents().cards.get(number)
+        if not (card and card.holder and card.holder.id == self._actor.id):
+            return None, None
+        proof = block(proof, sentence("evidence.field_proof"))
+        reason = block(reason, sentence("evidence.field_reason"))
+        seen = Seen(silent=True, commands=None)
+        if self._workplace:
+            entries = self._board.card(self._office, number).entries
+            since, first = built_since(entries), first_taken(entries)
+            seen = self._workplace.seen(since, first, card.handed_in)
+        lacks = lacks_in(seen, proof, card.handed_in)
+        if lacks and not reason:
+            every = together((missing(each, seen) for each in lacks), "evidence.and") or ""
+            raise RefusedError(Reason.INCOMPLETE, number=number, missing=every)
+        return seen, evidence_of(seen, lacks, proof, reason)
 
     def _to_split(self, overview: Overview) -> list[str]:
         """Aufträge, die noch nicht ganz aufgeteilt sind. Das macht nur die Leitung."""
@@ -627,8 +646,7 @@ class ToolDesk:
             self._words("desk.card", number=called(card), title=texts.title),
             ", ".join(map(self._say, [*_facts(card), *self._checked_by(detail.checked_by)])),
         ]
-        if handed := shown_stand(card):
-            lines.append(self._say(whereabouts_of(handed)))
+        lines += map(self._say, _handed(card))
         if card.commission is not None:
             lines.append(self._words("desk.from_commission", number=str(card.commission)))
         if texts.done_when:
@@ -764,6 +782,14 @@ def _handovers(entries: Iterable[Entry]) -> list[Entry]:
 
 def _is_undistributed(card: Card) -> bool:
     return card.column is Column.NEXT and card.meant_for is None
+
+
+def _handed(card: Card) -> Iterable[Sentence]:
+    """Was abgegeben ist, und der Nachweis dazu."""
+    if handed := shown_stand(card):
+        yield whereabouts_of(handed)
+    if evidence := shown_evidence(card):
+        yield from shown(evidence)
 
 
 def _conditions(card: Card) -> Iterable[Sentence]:

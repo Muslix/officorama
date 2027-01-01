@@ -107,6 +107,30 @@ def test_a_tool_ends(
     assert user([block], **row) == (ToolFinished(AT, "t-1", failed, cancelled, str(error)),)
 
 
+OVER = "<task-notification>\n<task-id>b7</task-id>\n<status>{}</status>\n</task-notification>"
+
+
+@pytest.mark.parametrize(
+    ("block", "told", "task", "over"),
+    [
+        (result(content="läuft"), {"backgroundTaskId": "b7"}, "b7", ()),
+        (result(content="weg"), {"task_id": "b7", "message": "weg"}, "", ("b7",)),
+        (result(content="weg"), {"shell_id": "b7"}, "", ("b7",)),
+        (result(content="Nein", is_error=True), {"task_id": "b7"}, "", ()),
+        (result(content=OVER.format("completed")), {}, "", ("b7",)),
+        (result(content=OVER.format("running")), {}, "", ()),
+    ],
+)
+def test_a_command_in_the_background_begins_and_ends(
+    block: dict[str, object], told: dict[str, object], task: str, over: tuple[str, ...]
+) -> None:
+    found = user([block], toolUseResult=told)
+    assert found
+    [ended] = found
+    assert isinstance(ended, ToolFinished)
+    assert (ended.task, ended.over) == (task, over)
+
+
 def test_a_message_to_another_session() -> None:
     given = {"to": "Grafik", "summary": "Tor fertig", "message": "Das Tor ist fertig."}
     use = {"type": "tool_use", "id": "t-1", "name": "SendMessage", "input": given}

@@ -7,11 +7,13 @@ from hashlib import sha1
 from pathlib import Path
 from types import MappingProxyType
 
+from officorama.board.domain.evidence import Evidence, Made
 from officorama.board.domain.handing_in import HandedIn
 from officorama.buero.adapters.demo_catching_up import CaughtUp
 from officorama.buero.adapters.demo_script import (
     ScriptBranch,
     ScriptEarlierCommit,
+    ScriptEvidence,
     ScriptInsight,
     ScriptOffice,
 )
@@ -334,6 +336,21 @@ def handed_in(office: ScriptOffice, branch: str) -> HandedIn:
     reach = Reach.CLASHING if trial.outcome is Outcome.CONFLICT else Reach.WAITING
     tip = Tip(_earlier_id(office, branch, hours), branch)
     return HandedIn(tip, Whereabouts(reach, trial.conflicts))
+
+
+def evidence_of(tip: str, script: ScriptEvidence) -> Evidence:
+    """`tip`: der abgegebene Commit, und der ist der neueste."""
+    return Evidence(
+        proof=script.proof,
+        reason=script.reason,
+        lacks=script.lacks,
+        made=tuple(
+            Made(commit_id(f"{tip}-{title}") if at else tip, title)
+            for at, title in enumerate(script.commits)
+        ),
+        commits=len(script.commits),
+        files=script.files,
+    )
 
 
 def _earlier_id(office: ScriptOffice, branch: str, hours_ago: float) -> str:

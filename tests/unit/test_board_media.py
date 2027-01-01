@@ -109,7 +109,7 @@ def test_a_question_and_every_note_carry_their_files(hall: Hall) -> None:
     ask(hall, FILM, FILM)
     hall.tools.report(number, "Steht.", ["b1.png"])
     hall.tools.hand_over(number, "Fehlt: Ton", ["b2.png"])
-    hall.tools.submit(number, "", ["b3.png"])
+    hall.tools.submit(number, "", ["b3.png"], "Probiert")
     assert hall.desk.board.question(hall.office, 2).files == (FILM,)
     noted = {entry.what: entry.files for entry in hall.desk.detail(number).entries if entry.files}
     assert noted == {
@@ -171,11 +171,12 @@ def test_an_older_file_keeps_everything_and_gets_room_for_files(tmp_path: Path) 
             "ALTER TABLE reform DROP COLUMN rule; DROP TABLE meeting;"
             "ALTER TABLE observation DROP COLUMN reform;"
             "ALTER TABLE card DROP COLUMN handed_in; ALTER TABLE card DROP COLUMN only_if;"
+            "ALTER TABLE card DROP COLUMN evidence;"
             "DROP TABLE role;"
             "DROP TABLE guideline; DROP TABLE heard; DROP TABLE pace; DROP TABLE recurring;"
             "ALTER TABLE card DROP COLUMN commission; DROP TABLE commission;"
             "DROP TABLE entrusted;"
-            f"PRAGMA user_version = {len(STEPS) - 11};"
+            f"PRAGMA user_version = {len(STEPS) - 12};"
         )
     one, other = Desk(tmp_path), Desk(tmp_path)
     for desk in (one, other):
