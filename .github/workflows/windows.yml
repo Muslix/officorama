@@ -1,13 +1,15 @@
 name: windows
 # Die Tests auf Windows, auf einem Rechner von GitHub und erst nach dem Merge (ADR 0001): Im Pull Request hielten sie
-# jeden auf, und meistens ändert er nichts, was nur Windows betrifft.
+# jeden auf, und meistens ändert er nichts, was nur Windows betrifft. Für einen Branch, der das tut, startet sie jemand
+# mit Schreibrecht von Hand: `gh workflow run windows.yml --ref <branch>`.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 # Rechte bekommt der Job einzeln.
 permissions: {}
 concurrency:
-  group: windows
+  group: windows-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   windows:
