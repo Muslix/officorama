@@ -406,7 +406,7 @@ def test_a_card_gets_somebody_of_its_own(
     title(page, 25).click()
     begin.click()
     question = detail.get_by_role("group", name="Trotzdem starten?")
-    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Sitzung.")
+    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Session.")
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
     question.get_by_role("button", name="Trotzdem starten").click()
     expect(news(board)).to_have_text("Spiel startet für Karte 25.")

@@ -1042,7 +1042,7 @@
   "kanban.done_keeps_order": "Fertiges bleibt in der Reihenfolge, in der es fertig wurde.",
   "kanban.edit": "Bearbeiten",
   "kanban.enlist": "Dafür jemanden starten",
-  "kanban.enlist_hint": "Eine frische Sitzung mit eigenem Ordner und eigenem Branch",
+  "kanban.enlist_hint": "Eine frische Session mit eigenem Ordner und eigenem Branch",
   "kanban.enlisted": "{role} startet für Karte {number}.",
   "kanban.everybody": "Alle Personen",
   "kanban.field_description": "Beschreibung",
