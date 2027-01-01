@@ -62,7 +62,7 @@ def test_the_open_card_and_a_draft_survive_the_change(
     sign(page, "mondhafen-spiel").click()
     draft = card.get_by_label("Nachricht schreiben")
     draft.fill("Bitte zuerst den Greifer")
-    message = card.get_by_role("button", name="von Tester")
+    message = card.get_by_role("button", name="von Walter")
     message.click()
     expect(card.locator(".body")).to_contain_text("So stellst du es nach:")
     choose(page, "EN")
@@ -74,22 +74,22 @@ def test_the_open_card_and_a_draft_survive_the_change(
     )
     expect(page).to_have_title(re.compile(r"^● 2 are waiting for you, 2 questions"))
     # Was Menschen und Sitzungen schrieben, bleibt, wie es ist.
-    expect(card.get_by_role("heading", level=2)).to_have_text("Kräne steuern")
+    expect(card.get_by_role("heading", level=2)).to_have_text("Kevin")
     expect(card).to_contain_text("Prüft den Greifer über dem Wasser")
     expect(card.locator("textarea")).to_have_value("Bitte zuerst den Greifer")
-    message = card.get_by_role("button", name="from Tester")
+    message = card.get_by_role("button", name="from Walter")
     expect(message).to_have_attribute("aria-expanded", "true")
     expect(card.locator(".body")).to_contain_text("So stellst du es nach:")
     # Auch was der Server sagt, kommt gleich in der neuen Sprache.
     page.locator("#closing").click()
-    expect(reasons).to_contain_text("Ruckler finden is still working.")
-    expect(reasons).to_contain_text("Grafik has not written a handover on card 13 yet.")
+    expect(reasons).to_contain_text("Nia is still working.")
+    expect(reasons).to_contain_text("Greta has not written a handover on card 13 yet.")
     page.keyboard.press("Escape")
     choose(page, "DE")
     expect(waiting).to_contain_text("wartet auf dich")
     expect(draft).to_have_value("Bitte zuerst den Greifer")
     page.locator("#closing").click()
-    expect(reasons).to_contain_text("Ruckler finden arbeitet noch.")
+    expect(reasons).to_contain_text("Nia arbeitet noch.")
     assert errors == []
 
 

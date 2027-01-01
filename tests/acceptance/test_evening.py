@@ -19,7 +19,7 @@ from tests.acceptance.conftest import App, pretend
 
 PROTRUDING = Path(__file__).with_name("protruding.js").read_text(encoding="utf-8")
 ASKS = 52.0
-"""Grafik wartet gerade auf eine Antwort, alle anderen arbeiten."""
+"""Greta wartet gerade auf eine Antwort, alle anderen arbeiten."""
 TESTER_IS_BACK = 93.0
 CALM = 62
 WAY: dict[str, Any] = {
@@ -96,12 +96,12 @@ def test_one_button_until_the_computer_may_be_switched_off(
 
     rows = view.get_by_role("list", name="Wie weit jeder ist").locator("> li")
     expect(rows).to_have_count(5)
-    expect(rows.first).to_contain_text("Grafik wartet auf deine Antwort.")
+    expect(rows.first).to_contain_text("Greta wartet auf deine Antwort.")
     expect(rows.first.get_by_role("button", name="Ohne sie weiter")).to_be_visible()
     expect(page.locator("#closing")).not_to_have_text("PC kann aus")
-    clock.runs_until(row(view, "Kräne steuern").get_by_text("Zu Hause"), ASKS + 60)
-    expect(row(view, "Leitung")).to_contain_text("Wartet auf die anderen.")
-    # Der Tester kommt aus dem Terminal zurück. Geschähe das erst danach, wäre der Feierabend zu
+    clock.runs_until(row(view, "Kevin").get_by_text("Zu Hause"), ASKS + 60)
+    expect(row(view, "Sophie")).to_contain_text("Wartet auf die anderen.")
+    # Walter kommt aus dem Terminal zurück. Geschähe das erst danach, wäre der Feierabend zu
     # Ende. Nach Hause schicken kann ihn das Büro nicht.
     clock.now = max(clock.now, TESTER_IS_BACK)
     over = view.get_by_role("heading", name="Der Feierabend ist vorbei, eine Person ist noch da")
@@ -127,13 +127,13 @@ def test_who_hears_what_is_up_to_the_user(
     view.get_by_label("So viele Minuten hat jeder noch").fill("20")
     expect(lead).to_have_value(re.compile("20 Minuten"))
     expect(words).to_have_value("Schluss für heute.")
-    view.get_by_role("button", name="Text kopieren für Tester").click()
+    view.get_by_role("button", name="Text kopieren für Walter").click()
     expect(view).to_contain_text("Der Text ist kopiert.")
     assert page.evaluate("navigator.clipboard.readText()") == "Schluss für heute."
     who = view.get_by_role("list", name="Wer Bescheid bekommt")
-    who.get_by_label("Leitung").uncheck()
+    who.get_by_label("Sophie").uncheck()
     expect(lead).to_be_hidden()
-    who.get_by_label("Grafik").uncheck()
+    who.get_by_label("Greta").uncheck()
     with page.expect_request("**/feierabend") as sent:
         view.get_by_role("button", name="Bescheid geben").click()
     plan: dict[str, Any] = json.loads(sent.value.post_data or "")
@@ -178,7 +178,7 @@ def test_the_user_decides_about_whoever_holds_it_up(
             row(view, "Spiel").get_by_role("button", name=name).click()
         assert sent.value.post_data_json == {"art": kind}
     with page.expect_request("**/personen/*/nach-hause"):
-        row(view, "Grafik").get_by_role("button", name="Nach Hause schicken").click()
+        row(view, "Greta").get_by_role("button", name="Nach Hause schicken").click()
     # Die Vorführung kennt den Feierabend nicht und lehnt ab: Der Grund steht da.
     expect(view.get_by_role("status")).not_to_be_empty()
 
@@ -203,7 +203,7 @@ def test_it_fits_and_everybody_can_use_it(
 
 def test_the_card_says_what_is_missing_before_she_can_go(page: Page, app: App) -> None:
     app.demo_at(110)
-    missing = ["Fabriken am Kai hat im Worktree foerderband einen Commit noch nicht gepusht."]
+    missing = ["Jonas hat im Worktree foerderband einen Commit noch nicht gepusht."]
 
     def lacks(state: dict[str, Any]) -> None:
         for person in state["bueros"][0]["personen"]:

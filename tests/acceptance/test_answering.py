@@ -1,6 +1,6 @@
 """Eine Sitzung fragt den Nutzer etwas, und er antwortet im Büro, in der Karte oder „Für dich“.
 
-Sekunde 52: „Grafik“ stellt eine Frage mit zwei Antworten. Sekunde 125: „Startseite umbauen“ stellt
+Sekunde 52: „Greta“ stellt eine Frage mit zwei Antworten. Sekunde 125: „Startseite umbauen“ stellt
 zwei auf einmal, bei der zweiten sind mehrere Antworten erlaubt.
 """
 
@@ -86,7 +86,7 @@ def test_one_click_answers_the_question_somebody_calls_out(
     expect(bubble(page, ARTIST)).to_be_hidden()
     expect(page.get_by_role("button", name="Für dich 5")).to_be_visible()
     # Mit der Tastatur geht es in der Karte weiter, nicht am Anfang der Seite.
-    expect(card.get_by_role("group", name="Grafik")).to_be_focused()
+    expect(card.get_by_role("group", name="Greta")).to_be_focused()
     assert sent == [[{"gewaehlt": [1], "text": ""}]]
     assert errors == []
 

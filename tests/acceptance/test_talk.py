@@ -1,7 +1,7 @@
 """Der Nutzer redet mit einer Sitzung, ohne ins Terminal zu sehen.
 
-Bei Sekunde 62 ist „Leitung“ frei und hat gestern schon viel geredet, „Industrie“ braucht eine
-Freigabe, und den „Tester“ hat das Büro nicht gestartet.
+Bei Sekunde 62 ist „Sophie“ frei und hat gestern schon viel geredet, „Jonas“ braucht eine
+Freigabe, und „Walter“ hat das Büro nicht gestartet.
 """
 
 import json
@@ -336,7 +336,7 @@ def test_a_new_answer_is_marked_until_it_was_seen(
     page.add_init_script(f"localStorage.gelesen ??= {json.dumps(begin)}")
     page.goto(app.demo_at(62))
     leader = sign(page, LEADER)
-    below = page.locator("#loads").get_by_role("button", name="Leitung")
+    below = page.locator("#loads").get_by_role("button", name="Sophie")
     for place in (leader, below):
         expect(place.get_by_role("img", name="Neue Antwort")).to_be_visible()
     # Darauf wartet niemand, also zählt es oben nicht mit.
