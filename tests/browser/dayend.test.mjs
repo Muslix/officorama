@@ -28,7 +28,7 @@ test("weitermachen geht nach dem Feierabend, solange noch jemand von gestern feh
   for (const nobody of [null, office({ feierabend: { seit: "x", vorbei: null } }), office({ gefunden: false }), office({ tagesabschluss: null })]) {
     assert.deepEqual(returning(nobody), []);
   }
-  assert.deepEqual(invitation(office()), { middle: "Weitermachen", note: "Mit frischen Sitzungen und ihrem nächsten Schritt: Leitung und Spiel" });
+  assert.deepEqual(invitation(office()), { middle: "Weitermachen", note: "Mit frischen Sessions und ihrem nächsten Schritt: Leitung und Spiel" });
   assert.equal(invitation(office({ personen: [person("frei")] })), null, "der große Knopf steht nur im leeren Büro");
   assert.equal(invitation(office({ tagesabschluss: { tag: TODAY, fertig: true, weiter: [] } })), null);
 });
@@ -48,7 +48,7 @@ test("die Seite nennt alles, was belegt ist", () => {
 test("wer mit dem Modell vom Abend kommt statt mit dem der Rolle, bei dem steht es vor dem Klick", () => {
   const modelle = [{ person: "kran", rolle: "Spiel", modell: "claude-fable-5-2", aufwand: "high" }];
   const place = office({ tagesabschluss: { tag: TODAY, fertig: true, weiter: ["Leitung", "Spiel"], modelle } });
-  assert.equal(carryOnNote(place), "Mit frischen Sitzungen und ihrem nächsten Schritt: Leitung und Spiel (Fable 5.2, high)");
+  assert.equal(carryOnNote(place), "Mit frischen Sessions und ihrem nächsten Schritt: Leitung und Spiel (Fable 5.2, high)");
   assert.equal(invitation(place).note, carryOnNote(place));
   const weiter = [row("Leitung"), row("kran", { rolle: "Spiel" })];
   const words = "Macht mit Fable 5.2, high weiter, wie an diesem Abend. Für die Rolle gewählt ist Opus, xhigh.";

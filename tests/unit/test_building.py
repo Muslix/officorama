@@ -230,7 +230,7 @@ def test_known_obstacles_stay_when_part_of_the_check_fails() -> None:
     world = FakeWorld()
     world.people.answer = (person(condition=Condition.WORKING),)
     world.checkouts.hint = "ein Worktree ist nicht lesbar"
-    known = Obstacle("hafen", "p1", sentence("closing.working", name="Sitzung p1"))
+    known = Obstacle("hafen", "p1", sentence("closing.working", name="Session p1"))
 
     async def check(building: Building) -> None:
         assert building.state().closing.obstacles == (known, *UNKNOWN_CLOSING.obstacles)
@@ -332,7 +332,7 @@ def test_the_stream_recovers_from_values_it_cannot_put_together(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     world = FakeWorld()
-    good = Alert("w1", None, None, "Mehr als vier Sitzungen arbeiten zugleich.", NOON)
+    good = Alert("w1", None, None, "Mehr als vier Sessions arbeiten zugleich.", NOON)
     without_zone = replace(good, since=NOON.replace(tzinfo=None))
 
     async def check(building: Building) -> None:
@@ -529,7 +529,7 @@ def test_the_office_goes_on_when_nothing_can_be_written(caplog: pytest.LogCaptur
 
 def test_a_state_that_cannot_be_put_together_stops_the_record_only_for_now() -> None:
     world, witness = FakeWorld(), FakeWitness()
-    good = Alert("w2", None, None, "Mehr als vier Sitzungen arbeiten zugleich.", NOON)
+    good = Alert("w2", None, None, "Mehr als vier Sessions arbeiten zugleich.", NOON)
     without_zone = replace(good, since=NOON.replace(tzinfo=None))
 
     async def check(building: Building) -> None:

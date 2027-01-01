@@ -15,7 +15,7 @@ from playwright.sync_api import Locator, Page, expect
 from officorama.__main__ import server, with_demo_media
 from officorama.buero.adapters.demo import demo
 from officorama.buero.application.building import Building, Pace
-from tests.acceptance.conftest import App, pretend
+from tests.acceptance.conftest import App, caught_up, pretend
 
 PROTRUDING = Path(__file__).with_name("protruding.js").read_text(encoding="utf-8")
 ASKS = 52.0
@@ -47,6 +47,7 @@ class Clock:
         while not seen.is_visible():
             assert self.now < latest, self.page.locator("#evening").inner_text()
             self.now += 0.5
+            caught_up(self.page, self.now)
             self.page.wait_for_timeout(120)
 
 

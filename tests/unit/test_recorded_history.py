@@ -87,7 +87,7 @@ def state(
 USAGE = Usage(
     Machine(50, 900, 32000, 7, 100, 12000),
     (
-        NamedLoad("Sitzung p1", Load(20, 300, 5, 80, (Program("Godot", 1, 15, 200, 5),)), "p1"),
+        NamedLoad("Session p1", Load(20, 300, 5, 80, (Program("Godot", 1, 15, 200, 5),)), "p1"),
         NamedLoad("Übriges", Load(30, 600, 2, 20)),
     ),
 )
@@ -99,8 +99,8 @@ def test_people_and_loads(desk: Desk) -> None:
     assert look.at == NOON
     folder = "D:\\Hafen"
     assert look.people == (
-        recording.Present("p1", folder, "Sitzung p1", "arbeitet"),
-        recording.Present("p2", folder, "Sitzung p2", "arbeitet"),
+        recording.Present("p1", folder, "Session p1", "arbeitet"),
+        recording.Present("p2", folder, "Session p2", "arbeitet"),
     )
     assert look.loads == (
         LoadRow("p1", WHOLE, recording.Load(20, 300, 5, 80)),

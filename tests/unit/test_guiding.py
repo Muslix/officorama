@@ -126,11 +126,11 @@ def test_only_the_lead_hears_the_number_and_every_change_of_it(world: World) -> 
     world.paces(3)
     world.tell()
     [text] = world.told("l")
-    assert "Zugleich arbeiten höchstens 3 Sitzungen" in text
+    assert "Zugleich arbeiten höchstens 3 Sessions" in text
     world.reads("l")
     world.paces(2, on=False)
     world.tell()
-    assert "Zugleich arbeiten höchstens 2 Sitzungen" in world.told("l")[-1]
+    assert "Zugleich arbeiten höchstens 2 Sessions" in world.told("l")[-1]
     assert "ist aus" in world.told("l")[-1]
     assert world.told("a") == []
 

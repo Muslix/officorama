@@ -6,7 +6,7 @@ Vom leeren PC bis zum Team bei der Arbeit. [English](guide.md) · [Zurück zur R
 - [Das erste Büro](#das-erste-büro)
 - [Ein Team einrichten](#ein-team-einrichten)
 - [Das Board](#das-board)
-- [Mit Sitzungen reden](#mit-sitzungen-reden)
+- [Mit Sessions reden](#mit-sessions-reden)
 - [Feierabend](#feierabend)
 - [Last und Verbrauch](#last-und-verbrauch)
 - [Git und Pull Requests](#git-und-pull-requests)
@@ -48,44 +48,44 @@ Beim ersten Start sagt das Büro, ob Claude Code da ist und du angemeldet bist, 
 
 Ein Büro ist ein Ordner. Drück auf **Büro eröffnen** oder auf das `+` neben den Namen der Büros und wähle den Ordner deines Projekts; Ordner, in denen zuletzt Claude Code lief, sind vorgeschlagen.
 
-- **Sitzungen, die es dort schon gibt,** setzen sich von selbst. Du kannst ihnen zusehen, aber nicht schreiben: Das Büro erreicht nur, wen es selbst gestartet oder fortgesetzt hat. Um das zu ändern, beende die Sitzung im Terminal und setze sie im Büro fort.
-- **Jemanden starten:** Klick auf das `+` über einem leeren Tisch, wähle eine Rolle und beginne neu oder setze eine frühere Sitzung fort. Ein erster Auftrag ist freiwillig.
+- **Sessions, die es dort schon gibt,** setzen sich von selbst. Du kannst ihnen zusehen, aber nicht schreiben: Das Büro erreicht nur, wen es selbst gestartet oder fortgesetzt hat. Um das zu ändern, beende die Session im Terminal und setze sie im Büro fort.
+- **Jemanden starten:** Klick auf das `+` über einem leeren Tisch, wähle eine Rolle und beginne neu oder setze eine frühere Session fort. Ein erster Auftrag ist freiwillig.
 - **Claude Code fragt, ob du dem Ordner vertraust?** Das beantwortest du einmal im Terminal. Das Büro sagt es und zeigt das Fenster.
 
-Sitzungen, die das Büro startet, laufen im Auto-Modus von Claude Code (`--permission-mode auto`), voreingestellt im Hintergrund ohne Fenster. „Terminal zeigen“ in der Karte einer Person holt es jederzeit hervor. Was dann noch deine Freigabe braucht, beantwortest du dort, nie im Büro.
+Sessions, die das Büro startet, laufen im Auto-Modus von Claude Code (`--permission-mode auto`), voreingestellt im Hintergrund ohne Fenster. „Terminal zeigen“ in der Karte einer Person holt es jederzeit hervor. Was dann noch deine Freigabe braucht, beantwortest du dort, nie im Büro.
 
 ## Ein Team einrichten
 
-Zum Anfangen reicht eine Sitzung. Sollen es mehrere sein, drück oben auf **Team einrichten …**. Das Büro sieht sich die Namen der Dateien im Ordner an und schlägt Rollen für ein Spiel, eine Webseite oder ein Programm oder für Texte vor. Du kannst alles ändern:
+Zum Anfangen reicht eine Session. Sollen es mehrere sein, drück oben auf **Team einrichten …**. Das Büro sieht sich die Namen der Dateien im Ordner an und schlägt Rollen für ein Spiel, eine Webseite oder ein Programm oder für Texte vor. Du kannst alles ändern:
 
 - **Rollen:** was jede macht, in einem Satz. Die Leitung verteilt und führt zusammen, der Tester prüft, der Prüfer sieht auf den Tag zurück.
-- **Regeln zum Anfangen:** ein paar Sätze, die jede Sitzung liest, bevor sie beginnt.
-- **Größe:** Jede Rolle ist eine eigene Sitzung mit eigenem Verbrauch. „Zu zweit anfangen“ ist ein guter Beginn.
+- **Regeln zum Anfangen:** ein paar Sätze, die jede Session liest, bevor sie beginnt.
+- **Größe:** Jede Rolle ist eine eigene Session mit eigenem Verbrauch. „Zu zweit anfangen“ ist ein guter Beginn.
 
 Rollen und Regeln stehen am Board, in deinem Projekt entsteht keine Datei. Später änderst du sie unter **Team**, und **Team starten** holt alle auf einmal.
 
-Um Verbrauch zu sparen, legst du unter **Schlanke Sitzungen** fest, welche Plugins, MCP-Server, Skills und Werkzeuge neue Sitzungen überhaupt laden.
+Um Verbrauch zu sparen, legst du unter **Schlanke Sessions** fest, welche Plugins, MCP-Server, Skills und Werkzeuge neue Sessions überhaupt laden.
 
 ## Das Board
 
 Drück `A` oder klick auf das Board an der Wand. Karten wandern von **Ideen** über **Als Nächstes**, **In Arbeit** und **Prüfen** nach **Fertig**, und Fragen an dich haben eine eigene Spalte.
 
 - **Du** schreibst Karten, beantwortest Fragen und entscheidest über Ideen. Ein Satz genügt, die Leitung ergänzt den Rest und verteilt sie.
-- **Die Sitzungen** arbeiten am Board mit Werkzeugen, die sie vom Büro bekommen: Karte nehmen, melden, mit Beleg abgeben, dich fragen, eine Übergabe schreiben.
-- **Übergaben** bleiben an der Karte. Eine frische Sitzung mit derselben Rolle liest sie und macht weiter.
-- **„Nächste Aufgabe von selbst“** gibt jemandem, der frei ist, die nächste Karte für seine Rolle. Es ist aus, bis du es einschaltest, startet nie eine Sitzung und hat Grenzen dafür, wie viele zugleich arbeiten, und für dein Wochenlimit. Karten an denselben Dateien gehen nacheinander hinaus: Die zweite wartet, und an ihr steht, auf welche Karte oder welchen Branch. Nenn die Dateien an der Karte, sonst steht dort „Dateien unbekannt“, und sie wartet auf niemanden.
+- **Die Sessions** arbeiten am Board mit Werkzeugen, die sie vom Büro bekommen: Karte nehmen, melden, mit Beleg abgeben, dich fragen, eine Übergabe schreiben.
+- **Übergaben** bleiben an der Karte. Eine frische Session mit derselben Rolle liest sie und macht weiter.
+- **„Nächste Aufgabe von selbst“** gibt jemandem, der frei ist, die nächste Karte für seine Rolle. Es ist aus, bis du es einschaltest, startet nie eine Session und hat Grenzen dafür, wie viele zugleich arbeiten, und für dein Wochenlimit. Karten an denselben Dateien gehen nacheinander hinaus: Die zweite wartet, und an ihr steht, auf welche Karte oder welchen Branch. Nenn die Dateien an der Karte, sonst steht dort „Dateien unbekannt“, und sie wartet auf niemanden.
 
 Alles liegt in einer Datenbank auf deinem PC und wird von selbst gesichert. Unter „Sicherung“ legst du auf Wunsch eine lesbare Kopie ins Projekt.
 
-## Mit Sitzungen reden
+## Mit Sessions reden
 
 Klick auf eine Person oder drück ihre Nummer. In ihrer Karte steht, was sie gerade tut, euer Gespräch und ein Feld für Nachrichten.
 
-- **Nachricht:** Arbeitet die Sitzung, liest sie deine Nachricht nach dem laufenden Schritt, sonst sofort. Bis dahin kannst du sie zurückziehen.
+- **Nachricht:** Arbeitet die Session, liest sie deine Nachricht nach dem laufenden Schritt, sonst sofort. Bis dahin kannst du sie zurückziehen.
 - **Bilder und Dateien:** mit `Strg+V` einfügen oder ins Feld ziehen.
-- **Hold:** hält eine Sitzung an, sobald ihr laufender Schritt fertig ist, **Weiter** lässt sie weitermachen. „Hold für alle“ gilt in allen Büros.
+- **Hold:** hält eine Session an, sobald ihr laufender Schritt fertig ist, **Weiter** lässt sie weitermachen. „Hold für alle“ gilt in allen Büros.
 - **An alle im Büro:** eine Nachricht für alle. Vorher steht da, wen sie erreicht.
-- **Übergeben und frisch weitermachen:** Ist ein Gespräch lang geworden, schreibt die Sitzung ihre Übergabe, und eine frische nimmt ihren Platz ein.
+- **Übergeben und frisch weitermachen:** Ist ein Gespräch lang geworden, schreibt die Session ihre Übergabe, und eine frische nimmt ihren Platz ein.
 
 **Für dich** (Taste `F`) nennt alles, was auf dich wartet, aus allen Büros.
 
@@ -95,7 +95,7 @@ Klick auf eine Person oder drück ihre Nummer. In ihrer Karte steht, was sie ger
 
 ## Last und Verbrauch
 
-- **Last** (Taste `L`): CPU, GPU, RAM und Grafikspeicher je Sitzung und der Programme, die sie startete, für die letzte Stunde.
+- **Last** (Taste `L`): CPU, GPU, RAM und Grafikspeicher pro Session und der Programme, die sie startete, für die letzte Stunde.
 - **Verbrauch** (Taste `V`): Tokens heute, je Person, und wie voll jedes Gespräch ist.
 - **Dein Wochenlimit** kennt das Büro nur, wenn deine eigene Statuszeile in Claude Code es in eine Datei schreibt. Claude Code gibt es dem Skript der Statuszeile als `rate_limits`. Schreib es so nach `%LOCALAPPDATA%\ClaudeDeck\usage.json`, `ts` in Millisekunden und `resets_at` in Sekunden:
 
@@ -113,7 +113,7 @@ Pull Requests sind erst einmal aus. Du schaltest sie je Büro ein: Für GitHub n
 
 ## Neue Versionen
 
-Gibt es eine neue Version, steht über dem Raum eine Zeile mit dem, was neu ist, auf Englisch. **Jetzt aktualisieren** sichert deine Daten, richtet die neue daneben ein, probiert sie aus und startet das Büro neu. Deine Sitzungen laufen weiter. Klappt etwas nicht, bleibt die alte.
+Gibt es eine neue Version, steht über dem Raum eine Zeile mit dem, was neu ist, auf Englisch. **Jetzt aktualisieren** sichert deine Daten, richtet die neue daneben ein, probiert sie aus und startet das Büro neu. Deine Sessions laufen weiter. Klappt etwas nicht, bleibt die alte.
 
 - Du brauchst dafür `gh`, angemeldet mit irgendeinem Konto bei GitHub.
 - Zurück geht es unter Zahnrad, „Über“. Vorher steht da, ob dabei etwas verloren ginge.
@@ -124,9 +124,9 @@ Gibt es eine neue Version, steht über dem Raum eine Zeile mit dem, was neu ist,
 - **Es erscheint nichts:** Sieh in der Taskleiste nach einem Konsolenfenster, dort steht, was nicht klappte. Dann lies `%LOCALAPPDATA%\Officorama\programm.log`, das Neueste steht unten.
 - **Ein Reiter statt eines eigenen Fensters:** Das eigene Fenster gibt es nur mit Edge, Brave oder Chrome.
 - **„Port 8787 ist belegt“:** Entweder hängt ein altes Büro, dann im Task-Manager unter „Details“ `pythonw.exe` beenden. Oder ein anderes Programm hat den Port, dann mit `.\start_officorama.bat --port 8790` starten. In einer Verknüpfung gehört `--port 8790` hinter das „Ziel“.
-- **Eine Nachricht kommt nicht an:** In der Karte der Person steht, warum. Meist wurde die Sitzung in einem Terminal gestartet und nicht vom Büro.
-- **Eine Sitzung steht still, weil im Terminal etwas markiert ist:** Drück in der Karte auf „Markierung aufheben“. Um aus einem Terminal des Büros zu kopieren: Rechtsklick auf die Titelleiste, „Bearbeiten“, „Markieren“.
-- **Eine Sitzung läuft versteckt, und das Büro startet nicht:** `uv run officorama fenster` zeigt alle Terminals wieder. `uv run officorama weiter` löst jedes „Hold“.
+- **Eine Nachricht kommt nicht an:** In der Karte der Person steht, warum. Meist wurde die Session in einem Terminal gestartet und nicht vom Büro.
+- **Eine Session steht still, weil im Terminal etwas markiert ist:** Drück in der Karte auf „Markierung aufheben“. Um aus einem Terminal des Büros zu kopieren: Rechtsklick auf die Titelleiste, „Bearbeiten“, „Markieren“.
+- **Eine Session läuft versteckt, und das Büro startet nicht:** `uv run officorama fenster` zeigt alle Terminals wieder. `uv run officorama weiter` löst jedes „Hold“.
 - **Claude Code ist neuer als getestet:** Das Büro sagt es und sieht nur noch zu, bis es angepasst ist.
 - **Alles andere:** Öffne unten links „Diagnose“. Der Bericht enthält keine Gespräche; kopier ihn in ein [Issue](https://github.com/Muslix/officorama/issues/new/choose).
 
@@ -148,7 +148,7 @@ Projekte in WSL gehen nicht. Was auf anderen PCs getestet und was nur angenommen
 
 ```powershell
 uv run officorama start      # mit Konsole, auf http://127.0.0.1:8787
-uv run officorama messen     # Last je Sitzung als Tabelle
+uv run officorama messen     # Last pro Session als Tabelle
 uv run officorama weiter     # löst jedes „Hold“, auch wenn das Büro nicht läuft
 uv run officorama fenster    # zeigt alle versteckten Terminals
 ```

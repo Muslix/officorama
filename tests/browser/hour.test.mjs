@@ -50,7 +50,7 @@ test("ohne Messung ist die Stunde leer", () => {
   assert.deepEqual(history([], stand([])).moments, []);
 });
 
-test("gestapelt wird nach Büro und Tisch, dann Sitzungen ohne Büro, WSL und ganz oben Übriges", () => {
+test("gestapelt wird nach Büro und Tisch, dann Sessions ohne Büro, WSL und ganz oben Übriges", () => {
   const people = [office("x", person("b", "tester"), person("a", "leitung"), person("frei", null)), office("y", person("c", "leitung"))];
   const others = [other("Übriges", load(90)), other("WSL", load(5)), other("Rezepte", load(3), "s-1")];
   const record = history(hour(["14:20", { c: load(50), b: load(1), frei: load(1), a: load(1), fort: load(9) }, others]), stand(people));
@@ -65,7 +65,7 @@ test("gestapelt wird nach Büro und Tisch, dann Sitzungen ohne Büro, WSL und ga
   assert.deepEqual(all.slice(-2).map(({ colour }) => colour), [REST.wsl, REST.others]);
 });
 
-test("nur der Posten WSL sagt dazu, was er ist, auch wenn eine Sitzung so heißt", () => {
+test("nur der Posten WSL sagt dazu, was er ist, auch wenn eine Session so heißt", () => {
   const others = [other("WSL", load(3), "s-1"), other("WSL", load(5)), other("Übriges", load(90))];
   const record = history(hour(["14:20", {}, others]), stand([]));
   const all = entities(record, stand([]));
@@ -143,7 +143,7 @@ const rowsOf = (people, sort, state = stand([office("x", ...Object.keys(people).
 };
 const DOWN = { by: "cpu", down: true };
 
-test("je Sitzung eine Zeile, darunter ihre Programme, die größten zuerst", () => {
+test("pro Session eine Zeile, darunter ihre Programme, die größten zuerst", () => {
   const rows = rowsOf(
     {
       a: load(3),

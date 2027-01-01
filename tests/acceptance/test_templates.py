@@ -107,7 +107,7 @@ def test_looking_at_templates_loses_nothing(
     template(dialog, OWN).click()
     expect(dialog.get_by_role("button", name="Tester")).to_have_attribute("aria-pressed", "true")
     expect_choice(dialog, "haiku", "high")
-    expect(dialog.get_by_role("checkbox", name="Nur für diese Sitzung")).to_be_checked()
+    expect(dialog.get_by_role("checkbox", name="Nur für diese Session")).to_be_checked()
     template(dialog, OWN).click()
     # Noch einmal geklickt ist sie abgewählt, und alles ist wieder wie beim Öffnen.
     expect(task(dialog)).to_have_value("Mein Text")

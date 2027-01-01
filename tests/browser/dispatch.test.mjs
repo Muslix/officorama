@@ -31,7 +31,7 @@ test("was „Nach der Karte“ schon anbietet, steht nicht noch einmal da", () =
 test("der Schalter sagt, was gerade gilt und was dagegen spricht", () => {
   const line = (more, limits = { woche: { prozent: 42 } }) => plain(dispatchFacts(office(more), limits).line);
   assert.match(line({ an: false, halt: "aus" }), /^Aus: .*„Nächste Karte geben“/);
-  assert.match(line(), /Eine neue Sitzung startet dafür nie/);
+  assert.match(line(), /Eine neue Session startet dafür nie/);
   assert.doesNotMatch(line(), /Wochenlimit/);
   for (const unknown of [null, { woche: null }]) {
     assert.match(line({}, unknown), /Wochenlimit ist auf diesem PC nicht bekannt/);
@@ -61,7 +61,7 @@ test("kommt eine Karte nicht mehr von selbst, steht der Knopf da, obwohl das Zus
 test("hält eine verwaiste Karte der Rolle auf, steht das am Knopf", () => {
   const stuck = person({ naechste_karte: { ...next, von_selbst: false, haelt_auf: 12 } });
   const line = (place) => nextCardFacts(stuck, place, NOW).line;
-  assert.equal(line(office()), "Kommt nicht von selbst: Karte 12 hängt noch bei einer Sitzung, die nicht mehr da ist.");
+  assert.equal(line(office()), "Kommt nicht von selbst: Karte 12 hängt noch bei einer Session, die nicht mehr da ist.");
   assert.equal(nextCardFacts(stuck, office(), NOW).offered, true);
   // Ruht das Zustellen ohnehin, steht der Grund dafür beim Schalter.
   assert.equal(line(office({ halt: "woche" })), "");
@@ -73,8 +73,8 @@ test("eine verwaiste Karte sagt, bei wem sie hängt, sobald jemand sie übernehm
   const card = { nummer: 12, spalte: "arbeit", braucht: [], wartet_auf: [], entschieden: null };
   const heir = { id: "p-2", name: "Spiel 2" };
   const place = (an) => here([], [], [{ nummer: 12, hatte: "Spiel", an }]);
-  assert.deepEqual(orphanOf(card, place([heir])), { line: "Hängt noch bei Spiel, und die Sitzung ist nicht mehr da", heirs: [heir] });
-  assert.equal(cardLine(card, place([heir])), "Hängt noch bei Spiel, und die Sitzung ist nicht mehr da");
+  assert.deepEqual(orphanOf(card, place([heir])), { line: "Hängt noch bei Spiel, und die Session ist nicht mehr da", heirs: [heir] });
+  assert.equal(cardLine(card, place([heir])), "Hängt noch bei Spiel, und die Session ist nicht mehr da");
   assert.equal(orphanOf(card, place([])), null);
   assert.equal(orphanOf({ ...card, nummer: 13 }, place([heir])), null);
   assert.equal(orphanOf(card, { personen: [], zustellen: null }), null);

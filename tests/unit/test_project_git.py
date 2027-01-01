@@ -56,7 +56,7 @@ class Town:
         self.harbour.git("-C", str(self.crane), "commit", "--quiet", "-m", path, minute=minute)
 
     def hands_over(self, minute: float) -> None:
-        by = Actor("spiel", "Sitzung spiel", "spiel")
+        by = Actor("spiel", "Session spiel", "spiel")
         self.handed.append(Handed(by, BEGIN + timedelta(minutes=minute)))
 
     def owners(self) -> dict[str, str | None]:
@@ -124,12 +124,12 @@ def test_yesterday_still_counts_for_the_handover_but_nothing_before(town: Town) 
 def test_from_unsaved_work_to_a_green_light(town: Town) -> None:
     assert town.reasons() == []
     (town.crane / "kran.gd").write_text("1")
-    unsaved = "Sitzung spiel hat im Worktree kran eine Änderung noch nicht committet."
+    unsaved = "Session spiel hat im Worktree kran eine Änderung noch nicht committet."
     assert town.reasons() == [unsaved]
     town.people = (person("spiel", role="Spiel", folder=str(town.crane), condition=Condition.FREE,
                           since=BEGIN),)  # fmt: skip
     town.commit_in_crane("kran.gd", 1)
-    late = "Sitzung spiel hat seit dem letzten Commit keine Übergabe geschrieben."
+    late = "Session spiel hat seit dem letzten Commit keine Übergabe geschrieben."
     assert town.reasons() == [late]
     town.hands_over(2)
     assert town.reasons() == []

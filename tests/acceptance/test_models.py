@@ -122,7 +122,7 @@ def test_somebody_starts_with_another_model_and_the_role_keeps_it(
     posts = sent(page)
     desk(page).click()
     expect_choice(dialog, "opus", "xhigh")
-    expect(dialog.get_by_role("checkbox", name="Nur für diese Sitzung")).to_be_hidden()
+    expect(dialog.get_by_role("checkbox", name="Nur für diese Session")).to_be_hidden()
     choose(dialog, "sonnet", "medium")
     # Zu jedem Namen steht die Version, die zuletzt lief, und wofür er gut ist.
     expect(fields(dialog)[0].locator(":checked")).to_have_text(
@@ -159,7 +159,7 @@ def test_only_this_session_changes_nothing_for_the_role(
     exact = dialog.get_by_role("textbox", name="Kennung")
     expect(exact).to_be_focused()
     exact.fill("claude-opus-4-6")
-    dialog.get_by_role("checkbox", name="Nur für diese Sitzung").check()
+    dialog.get_by_role("checkbox", name="Nur für diese Session").check()
     talks.first.click()
     expect(dialog).to_be_hidden()
     assert [path for path, _ in posts] == ["sitzungen"]
@@ -187,7 +187,7 @@ def test_after_the_question_counts_what_the_window_shows(
     expect(question).to_be_visible()
     # Solange die Frage offen ist, lässt sich noch alles ändern.
     choose(dialog, "haiku", "low")
-    dialog.get_by_role("checkbox", name="Nur für diese Sitzung").set_checked(once)
+    dialog.get_by_role("checkbox", name="Nur für diese Session").set_checked(once)
     question.get_by_role("button", name="Trotzdem starten").click()
     expect(dialog).to_be_hidden()
     expect(sign(page, "mondhafen-neu-1")).to_contain_text("Spiel (Mondhafen)")

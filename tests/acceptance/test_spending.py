@@ -211,7 +211,7 @@ def test_the_card_shows_how_full_the_context_is(page: Page, app: App) -> None:
     page.keyboard.press("2")
     card = page.locator("#card")
     expect(card).to_contain_text(re.compile(r"335\sTsd\. von 345\sTsd\. \(97\s%\)"))
-    expect(card).to_contain_text("Gute Stelle für eine Übergabe und eine frische Sitzung.")
+    expect(card).to_contain_text("Gute Stelle für eine Übergabe und eine frische Session.")
     expect(card).to_contain_text(re.compile(r"5,4\sMio\., 30\s% des Teams"))
     page.keyboard.press("1")
     expect(card.get_by_role("heading", level=2)).to_have_text("Sophie")

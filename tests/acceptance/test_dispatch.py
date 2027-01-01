@@ -65,7 +65,7 @@ def test_the_switch_delivers_by_itself_and_rests_after_work(
     expect(part).to_contain_text("Aus:")
     part.get_by_role("spinbutton", name="Bis Wochenlimit in %").fill("80")
     part.get_by_role("checkbox", name=SWITCH).check()
-    expect(part).to_contain_text("Eine neue Sitzung startet dafür nie")
+    expect(part).to_contain_text("Eine neue Session startet dafür nie")
 
     def delivered() -> bool:
         [office, *_rest] = page.request.get(f"{app.url}/api/stand").json()["bueros"]
@@ -83,7 +83,7 @@ def test_the_switch_delivers_by_itself_and_rests_after_work(
     open_everyone(page)
     expect(part).to_contain_text("Ruht seit dem Feierabend.")
     part.get_by_role("button", name="Weiter zustellen").click()
-    expect(part).to_contain_text("Eine neue Sitzung startet dafür nie")
+    expect(part).to_contain_text("Eine neue Session startet dafür nie")
     expect(part.get_by_role("spinbutton", name="Bis Wochenlimit in %")).to_have_value("80")
     assert errors == []
 

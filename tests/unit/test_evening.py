@@ -944,7 +944,7 @@ def test_a_session_that_stays_although_it_was_asked_says_so(scene: Scene) -> Non
     scene.now += PATIENCE
     failed = scene.way("spiel").failed
     assert failed
-    assert "Die Sitzung läuft noch." in german(failed)
+    assert "Die Session läuft noch." in german(failed)
 
 
 def test_whoever_worked_again_begins_anew(scene: Scene) -> None:

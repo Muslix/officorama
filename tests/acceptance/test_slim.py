@@ -21,10 +21,10 @@ def test_the_user_decides_what_stays_on(
     page: Page, app: App, view: Locator, errors: list[str]
 ) -> None:
     page.goto(app.start("--vorfuehrung", "--zeit", "62"))
-    page.get_by_role("button", name="Schlanke Sitzungen").click()
+    page.get_by_role("button", name="Schlanke Sessions").click()
     expect(view).to_be_focused()
     # Vorgeschlagen ist, was gebraucht wurde. Eingeschaltet ist noch nichts.
-    switch = view.get_by_role("switch", name="Schlanke Sitzungen")
+    switch = view.get_by_role("switch", name="Schlanke Sessions")
     expect(switch).not_to_be_checked()
     expect(view).to_contain_text("Gespeichert ist noch nichts.")
     kit, calendar, blender = (
@@ -73,7 +73,7 @@ def test_an_office_without_numbers_keeps_everything_on(page: Page, app: App, vie
 def test_the_usage_shows_what_new_sessions_start_with(page: Page, app: App) -> None:
     page.goto(app.demo_at(62))
     page.locator("#spending-button").click()
-    rows = page.get_by_role("table", name="Womit neue Sitzungen beginnen").locator("tbody tr")
+    rows = page.get_by_role("table", name="Womit neue Sessions beginnen").locator("tbody tr")
     expect(rows).to_have_count(5)
     expect(rows.first).to_contain_text("Greta")
     expect(rows.first).to_contain_text("49")

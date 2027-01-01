@@ -141,12 +141,12 @@ test("starten, fortsetzen und Fenster holen gehen mit dem Kennzeichen an den Ser
 });
 
 test("nur bei einer besetzten Rolle fragt die Seite nach, statt abzusagen", async () => {
-  const detail = "Mit dieser Rolle läuft hier schon eine Sitzung.";
+  const detail = "Mit dieser Rolle läuft hier schon eine Session.";
   assert.deepEqual(await startSession(answering(428, { detail }), "a", "Spiel", { session: null, model: {}, anyway: false }), { answer: null, trouble: detail, asks: true });
   assert.deepEqual(await startSession(answering(409, { detail }), "a", "Spiel", { session: null, model: {}, anyway: false }), { answer: null, trouble: detail });
 });
 
-test("frühere Sitzungen kommen je Rolle, oder es steht da, warum nicht", async () => {
+test("frühere Sessions kommen je Rolle, oder es steht da, warum nicht", async () => {
   const sitzungen = [{ id: "0a", titel: "Tor", zeit: "2026-12-28T10:00:00+01:00" }];
   const server = answering(200, { sitzungen });
   assert.deepEqual(await earlierSessions(server, "a/b", "Prüfer"), { sessions: sitzungen, trouble: null });
