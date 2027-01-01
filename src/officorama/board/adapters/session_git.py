@@ -39,9 +39,10 @@ und `commit (merge)` holt nur den Hauptbranch herein, mit gelöstem Konflikt: Be
 nicht."""
 _CHANGED = re.compile(
     r"(?:commit|cherry-pick|revert|am)\b"
-    r"|[^:]*\((?:pick|reword|edit|squash|fixup|continue|finish)\):|[^:]*: Merge made"
+    r"|.*\((?:pick|reword|edit|squash|fixup|continue|finish)\):|.*: Merge made"
 )
-"""Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
+"""Davor steht der Befehl, und darin kann ein Doppelpunkt stehen: `pull --rebase C:/Spiel main`.
+Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
 nach einem Rebase liegt: Seine alte Kennung hat dann kein Branch mehr."""
 _HERE, _THERE = "refs/heads/", "refs/remotes/origin/"
 

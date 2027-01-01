@@ -104,6 +104,7 @@ def test_the_cards_are_read_from_windows() -> None:
     assert [card for card in software if card.flags & 2]
 
 
+@pytest.mark.skipif("CI" in os.environ, reason="Dort gibt es keine echte Grafikkarte")
 def test_the_counters_name_the_cards_like_the_list_of_cards() -> None:
     # Prüft nur, dass beide Listen dieselben Kennungen benutzen. Ob eine Karte doppelt zählt, zeigt
     # er nicht: Zwei gleiche echte Karten sehen hier genauso aus. Ohne Karte ist nichts zu prüfen.
