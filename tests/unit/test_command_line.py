@@ -124,9 +124,7 @@ def test_measuring_prints_one_line_per_row_and_the_machine(
     assert lines[4].split()[:5] == ["Übriges", "50.0", "400", "0.0", "100"]
     assert lines[5].split()[:5] == ["Rechner", "100.0", "900", "0.0", "100"]
     assert lines[5].endswith("von 32000 MB RAM und 12000 MB VRAM")
-    assert lines[6] == (
-        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei"
-    )
+    assert lines[6] == ("Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei")
     assert "Fremd" not in "\n".join(lines)
 
 

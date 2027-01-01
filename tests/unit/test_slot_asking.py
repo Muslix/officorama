@@ -33,6 +33,14 @@ def pc(tmp_path: Path) -> Pc:
     return Pc(tmp_path, blender=1)
 
 
+def taken(pc: Pc) -> None:
+    assert pc.taken() == 1
+
+
+def none(requests: object) -> None:
+    assert requests == {}
+
+
 # Das Werkzeug
 
 
@@ -149,7 +157,7 @@ def test_a_script_waits_starts_and_frees_the_slot(pc: Pc) -> None:
             pc.ends(run)
 
     pc.meanwhile = ends_later
-    script.programs.during = lambda: pc.office.lines()[0].taken == 1 or pytest.fail("ohne Platz")
+    script.programs.during = lambda: taken(pc)
     assert script.run() == 7
     assert script.told == ["Wartet auf Blender, Platz 1"]
     assert script.programs.commands == [["blender", "-b", "kran.blend"]]
@@ -158,7 +166,7 @@ def test_a_script_waits_starts_and_frees_the_slot(pc: Pc) -> None:
 
 def test_a_long_run_keeps_its_slot(pc: Pc) -> None:
     script = Script(pc, lasts=100)
-    script.programs.during = lambda: pc.taken() == 1 or pytest.fail("ohne Platz")
+    script.programs.during = lambda: taken(pc)
     assert script.run() == 0
     pc.passes()
     assert pc.taken() == 0
@@ -180,6 +188,13 @@ def test_with_a_closed_office_scripts_run_anyway(pc: Pc) -> None:
     assert script.started
     assert script.told == ["Achtung: Das Büro antwortet nicht. Blender startet ohne Platz."]
     assert pc.requests() == {}
+
+
+def test_without_a_slot_it_gives_no_sign_of_life(pc: Pc) -> None:
+    pc.is_open = False
+    script = Script(pc, lasts=4)
+    script.programs.during = lambda: none(pc.requests())
+    assert script.run() == 0
 
 
 def test_when_the_office_closes_while_it_waits_it_runs_anyway(pc: Pc) -> None:
@@ -346,7 +361,7 @@ def test_ctrl_c_waits_until_the_program_is_done(monkeypatch: pytest.MonkeyPatch)
 def test_it_runs_with_nothing_but_the_standard_library(tmp_path: Path, language: str) -> None:
     """Ohne Büro: nach ein paar Sekunden, mit einer Warnung und ohne Platz."""
     command = [sys.executable, "-I", "-S", platz.__file__, str(tmp_path), language, "blender"]
-    done = subprocess.run(  # noqa: S603 (eigenes Programm)
+    done = subprocess.run(
         [*command, "--", sys.executable, "-c", "print('fertig')"],
         capture_output=True,
         text=True,

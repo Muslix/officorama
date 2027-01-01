@@ -37,7 +37,7 @@ from officorama.plaetze.application.granting import Granting
 from officorama.plaetze.domain.line import Line, Request, Run, Scene, Waiting
 from officorama.shared.language import Language
 from officorama.steuerung.application.steering import Steering
-from tests.unit.language import german
+from tests.unit.language import german, said
 from tests.unit.offices import NOON, FakeWorld, person
 from tests.unit.post import FakeEnclosures, FakeMailboxes
 from tests.unit.slots import asked
@@ -200,7 +200,7 @@ def test_a_limit_is_kept_as_it_counts() -> None:
     assert SLOTS.kind.check(["blender.exe=2", "", "godot: 1"]) == ("Blender: 2", "Godot: 1")
     with pytest.raises(UnfitValueError) as refused:
         SLOTS.kind.check(["Blender"])
-    assert "ist keine Grenze" in german(refused.value.why)
+    assert "ist keine Grenze" in said(refused.value.why)
 
 
 # Der Vorschlag
@@ -291,8 +291,8 @@ def test_the_building_gives_out_slots_and_shows_who_waits(
 
     with caplog.at_level(logging.ERROR):
         asyncio.run(main())
-    said = [each.message for each in caplog.records if "Plätze" in each.message]
-    assert said == ["Das Vergeben der Plätze setzt aus"]
+    told = [each.message for each in caplog.records if "Plätze" in each.message]
+    assert told == ["Das Vergeben der Plätze setzt aus"]
 
 
 def test_the_state_knows_who_waits_for_what() -> None:

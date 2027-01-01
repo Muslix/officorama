@@ -95,7 +95,7 @@ Click a person or press their number. Their card shows what they are doing, your
 
 ## Load and usage
 
-- **Slots for heavy programs** (Settings, "How many may run at once"): one line per program, for example `Blender: 2`. When all slots are taken, sessions get in line and the office wakes them when it is their turn; next to "Computer" and on the person's card you see who is waiting. Sessions use their tool `platz` for this. In a script, put the command in front of what you want to start:
+- **Slots for heavy programs** (in the settings): one line per program, for example `Blender: 2`. When all slots are taken, sessions get in line and the office wakes them when it is their turn; next to "Computer" and on the person's card you see who is waiting. Sessions use their tool `platz` for this. In a script, put the command in front of what you want to start:
 
   ```powershell
   uv run --project C:\path\to\officorama officorama platz blender -- blender --background scene.blend

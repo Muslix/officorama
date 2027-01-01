@@ -191,7 +191,7 @@ name = "Von außen nur application und domain: plaetze"
 type = "protected"
 protected_modules = ["officorama.plaetze.ports", "officorama.plaetze.adapters"]
 allowed_importers = ["officorama.plaetze", "officorama.__main__"]
-ignored_imports = ["officorama.board.adapters.mcp_call -> officorama.plaetze.adapters", "officorama.board.adapters.mcp_call -> officorama.plaetze.adapters.*"]
+ignored_imports = ["officorama.board.adapters.mcp_call -> officorama.plaetze.adapters.*"]
 
 [[tool.importlinter.contracts]]
 name = "Plätze brauchen nur die Standardbibliothek (ADR 0092)"

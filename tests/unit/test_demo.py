@@ -408,7 +408,7 @@ def test_the_third_who_wants_blender_starts_as_soon_as_one_ends() -> None:
     def waiting(second: int) -> list[str]:
         return [each.person for line in DAY.slot_lines(second) for each in line.waiting]
 
-    spiel, grafik, industrie = (f"{HARBOUR}:{who}" for who in ("spiel", "grafik", "industrie"))
+    spiel, grafik, industrie = (f"{HARBOUR}-{who}" for who in ("spiel", "grafik", "industrie"))
     assert waiting(32) == []
     assert all(spiel in waiting(second) for second in range(33, 44))
     assert rendering(43) == {grafik, industrie}

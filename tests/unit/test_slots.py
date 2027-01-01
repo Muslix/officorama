@@ -32,7 +32,7 @@ from officorama.plaetze.domain.line import (
     settle,
 )
 from officorama.plaetze.ports.line_store import LineError
-from tests.unit.language import german
+from tests.unit.language import said
 from tests.unit.offices import NOON
 from tests.unit.slots import Pc, asked
 
@@ -68,7 +68,7 @@ def test_the_user_writes_a_limit_as_he_likes() -> None:
 def test_a_limit_nobody_can_understand_is_refused(rows: list[str], words: str) -> None:
     with pytest.raises(UnfitLimitError) as refused:
         limits_of(rows)
-    assert words in german(refused.value.why)
+    assert words in said(refused.value.why)
 
 
 # Gezählt wird, was läuft
@@ -169,9 +169,7 @@ def test_a_waiting_pair_that_gives_up_lets_the_others_in(pc: Pc) -> None:
     pc.starts("grafik")
     pc.asks("tester", many=2)
     pc.asks("spiel")
-    assert pc.desk("tester").give_back("blender") == (
-        "Der Platz für Blender ist zurückgegeben."
-    )
+    assert pc.desk("tester").give_back("blender") == ("Der Platz für Blender ist zurückgegeben.")
     pc.passes()
     assert [name for name, _ in pc.woken] == ["spiel"]
 
@@ -181,9 +179,7 @@ def test_a_waiting_pair_that_gives_up_lets_the_others_in(pc: Pc) -> None:
 
 def test_an_urgent_card_goes_first_but_nobody_starves() -> None:
     urgent = Someone(ahead=timedelta(minutes=30))
-    scene = Scene(
-        (Run("Blender", NOON),), {"Blender": 1}, {"spiel": Someone(), "grafik": urgent}
-    )
+    scene = Scene((Run("Blender", NOON),), {"Blender": 1}, {"spiel": Someone(), "grafik": urgent})
     patient = asked(0, "spiel")
 
     def first(after: timedelta) -> str:

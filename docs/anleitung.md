@@ -95,7 +95,7 @@ Klick auf eine Person oder drück ihre Nummer. In ihrer Karte steht, was sie ger
 
 ## Last und Verbrauch
 
-- **Plätze für schwere Programme** (Einstellungen, „So viele zugleich“): je Zeile ein Programm, etwa `Blender: 2`. Sind alle Plätze belegt, stellen sich die Sessions an, und das Büro weckt sie, wenn sie dran sind; neben „Rechner“ und in der Karte der Person steht, wer wartet. Sessions nehmen dafür ihr Werkzeug `platz`. In einem Skript steht der Befehl vor dem, was starten soll:
+- **Plätze für schwere Programme** (in den Einstellungen): je Zeile ein Programm, etwa `Blender: 2`. Sind alle Plätze belegt, stellen sich die Sessions an, und das Büro weckt sie, wenn sie dran sind; neben „Rechner“ und in der Karte der Person steht, wer wartet. Sessions nehmen dafür ihr Werkzeug `platz`. In einem Skript steht der Befehl vor dem, was starten soll:
 
   ```powershell
   uv run --project C:\Pfad\zu\officorama officorama platz blender -- blender --background szene.blend

@@ -91,7 +91,8 @@ class SlotDesk:
                 sheet.put(replace(now, told=True))
         said = self._say(self._words(now))
         if self._command and now.stand in (Stand.GRANTED, Stand.WAITING):
-            return f"{said}\n{self._say(sentence('slots.by_command', command=self._command))}"
+            script = sentence("slots.by_command", command=self._command)
+            return f"{said}\n{self._say(script)}"
         return said
 
     def _words(self, request: Request) -> Sentence:
@@ -106,7 +107,7 @@ class SlotDesk:
                 return sentence(
                     "slots.wait", program=request.program, rank=request.rank, count=request.count
                 )
-            case Stand.GRANTED:
+            case _:
                 return yours("slots.granted", request)
 
 

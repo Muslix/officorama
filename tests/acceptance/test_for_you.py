@@ -55,7 +55,7 @@ def test_the_oldest_comes_first_and_the_window_says_how_much_there_is(
             "3 neue Ideen",
             "3 neue Einträge in der Mediathek",
             # Warnungen stehen immer darunter, auch ältere.
-            "Mehr als vier Sessions arbeiten zugleich",
+            "Der PC ist fast voll: Speicher der Grafikkarte.",
         ]
     )
     expect(entries.nth(2)).to_contain_text("Rückfrage")
@@ -288,7 +288,7 @@ def test_nobody_hears_a_tone_who_did_not_ask_for_it(
     page.context.add_init_script(COUNT_TONES)
     page.goto(app.start("--vorfuehrung"))
     open_list(page)
-    expect(entries.filter(has_text="Mehr als vier")).to_be_visible(timeout=20_000)
+    expect(entries.filter(has_text="Der PC ist fast voll")).to_be_visible(timeout=60_000)
     page.wait_for_timeout(1_500)
     assert page.evaluate("tones") == 0
     assert errors == []
@@ -312,11 +312,11 @@ def test_a_tone_only_for_something_new_and_in_one_window_only(
     # Er gilt für alle Fenster, zur Probe klingt nur dieses.
     expect(other.locator("#sound").get_by_role("radio", name="An")).to_be_checked()
     assert other.evaluate("tones") == 0
-    # Nach zwölf Sekunden arbeiten mehr als vier zugleich.
-    expect(entries.filter(has_text="Mehr als vier")).to_be_visible(timeout=20_000)
+    # Nach 37 Sekunden ist die Grafikkarte voll.
+    expect(entries.filter(has_text="Der PC ist fast voll")).to_be_visible(timeout=60_000)
     page.wait_for_timeout(1_500)
     # Beide Fenster sehen es, eines davon klingt.
-    expect(other.locator("#for-you-items").get_by_text("Mehr als vier")).to_be_visible()
+    expect(other.locator("#for-you-items").get_by_text("Der PC ist fast voll")).to_be_visible()
     assert page.evaluate("tones") + other.evaluate("tones") == 2
     page.reload()
     open_list(page)

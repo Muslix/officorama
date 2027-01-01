@@ -37,7 +37,7 @@ from officorama.buero.domain.readings import (
     Usage,
 )
 from officorama.buero.domain.signals import LATE
-from officorama.buero.domain.strain import Bounds
+from officorama.buero.domain.strain import Bounds, Part, levels
 from officorama.buero.ports.alerts import AlertMemory, Overload, Pair, Remembered, UnknownAlertError
 from officorama.buero.ports.sources import SourceError
 from officorama.git.domain.repository import Overlap, Repository, Strand
@@ -609,7 +609,9 @@ def _blender(ram: int, vram: int) -> Program:
     return Program("Blender", 1, 20, ram, 50, vram)
 
 
-FULL = Usage(replace(FREE, vram_mb=9600), (row(1, _blender(900, 5300)), row(2, _blender(4000, 4300))))
+FULL = Usage(
+    replace(FREE, vram_mb=9600), (row(1, _blender(900, 5300)), row(2, _blender(4000, 4300)))
+)
 """Zwei schwere Sitzungen."""
 
 
@@ -643,9 +645,7 @@ class Team:
     def open(self) -> None:
         self.lookout = Lookout(self.notes, lambda: self.now, lambda: self.bounds)
 
-    def load(
-        self, usage: Usage | None, after: timedelta = timedelta(seconds=LOOK)
-    ) -> list[Alert]:
+    def load(self, usage: Usage | None, after: timedelta = timedelta(seconds=LOOK)) -> list[Alert]:
         """Was gilt, wenn der PC so voll ist."""
         self.now += after
         kevin = somebody("p1", name="Kevin", sessions=("s-1",))
@@ -725,9 +725,7 @@ def test_a_full_computer_is_one_occasion_until_it_had_room_for_a_while() -> None
 
 def test_several_full_parts_are_one_warning_about_the_fullest() -> None:
     team = Team()
-    machine = Machine(
-        cpu=92, ram_mb=99, ram_total_mb=100, gpu=100, vram_mb=0, vram_total_mb=0
-    )
+    machine = Machine(cpu=92, ram_mb=99, ram_total_mb=100, gpu=100, vram_mb=0, vram_total_mb=0)
     rows = (
         row(1, Program("Blender", 1, 80, 20, 0)),
         NamedLoad("Übriges", Load(0, 0, 0, 0), None),
@@ -749,6 +747,10 @@ def test_without_a_measurement_it_does_not_warn() -> None:
     assert team.load(FULL, after=timedelta(seconds=30)) == []
     assert team.watch(timedelta(seconds=58), FULL) == []
     assert len(team.load(FULL)) == 1
+
+
+def test_what_cannot_be_measured_is_never_full() -> None:
+    assert levels(Machine(5, 0, 0, 0, 0, 0)) == {Part.CPU: 5}
 
 
 def test_the_user_decides_what_full_is_and_how_long() -> None:

@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 SOURCES = str(Path(__file__).resolve().parents[3])
-if __name__ == "__main__" and SOURCES not in sys.path:
+if __name__ == "__main__":
     sys.path.insert(0, SOURCES)
 
 from officorama.plaetze.adapters.line_file import LineFile  # noqa: E402
@@ -32,6 +32,7 @@ INTERRUPTED = 130
 
 
 def describe(parser: argparse.ArgumentParser, say: Say) -> None:
+    command = say(sentence("slots.command"))
     parser.add_argument(
         "programm",
         metavar=say(sentence("slots.program")),
@@ -41,7 +42,7 @@ def describe(parser: argparse.ArgumentParser, say: Say) -> None:
     parser.add_argument(
         "befehl",
         nargs=argparse.REMAINDER,
-        metavar=f"-- {say(sentence('slots.command'))}",
+        metavar=f"-- {command}",
         help=say(sentence("slots.command_does")),
     )
 

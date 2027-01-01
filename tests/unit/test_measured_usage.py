@@ -134,7 +134,10 @@ def test_every_office_with_godot_has_its_own_places(harbour: Office, club: Offic
 def test_what_runs_of_limited_programs_is_counted_with_its_session(harbour: Office) -> None:
     computer = FakeComputer(with_godots((20, 1), (21, 99)))
     usage = source(computer, FakeRegistry(session("spiel", 1)), (harbour,)).read().value
-    assert [(run.program, run.session) for run in usage.heavy] == [("Godot", "spiel"), ("Godot", "")]
+    assert [(run.program, run.session) for run in usage.heavy] == [
+        ("Godot", "spiel"),
+        ("Godot", ""),
+    ]
 
 
 def test_the_room_has_no_more_places_than_the_user_wants(harbour: Office) -> None:
