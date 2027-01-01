@@ -28,7 +28,7 @@ from tests.rounds import Rounds
 CHANGE = "Hol vor jedem Push zuerst den Stand von main."
 BEGIN, LATEST = 60.0, 110.0
 GRAFIK = Actor("mondhafen-grafik", "Leuchtturm", "Grafik")
-INDUSTRIE = Actor("mondhafen-industrie", "Fabriken", "Industrie")
+INDUSTRIE = Actor("mondhafen-industrie", "Fabriken", "Leveldesign")
 
 
 class Clock:
@@ -105,11 +105,11 @@ def test_from_the_button_to_the_entry_of_the_role(
 ) -> None:
     entry = proposed(page, clock)
     expect(entry).to_contain_text("Änderung aus dem Meeting")
-    expect(entry).to_contain_text("Für Industrie und Grafik")
+    expect(entry).to_contain_text("Für Leveldesign und Grafik")
     entry.get_by_role("button", name="Ändern", exact=True).click()
     expect(entry.get_by_role("textbox")).to_have_value(CHANGE)
     expect(entry.get_by_role("textbox")).to_have_attribute("maxlength", f"{LONGEST_RULE}")
-    entry.get_by_role("checkbox", name="Industrie").uncheck()
+    entry.get_by_role("checkbox", name="Leveldesign").uncheck()
     entry.get_by_role("button", name="So geändert machen").click()
     expect(entry).to_be_hidden()
 

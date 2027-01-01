@@ -180,7 +180,7 @@ def test_after_the_question_counts_what_the_window_shows(
     page.goto(app.demo_at(82))
     posts = sent(page)
     desk(page).click()
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     choose(dialog, "sonnet", "medium")
     dialog.get_by_role("button", name="Neu beginnen").click()
     question = dialog.get_by_role("group", name="Trotzdem starten?")
@@ -190,14 +190,14 @@ def test_after_the_question_counts_what_the_window_shows(
     dialog.get_by_role("checkbox", name="Nur für diese Session").set_checked(once)
     question.get_by_role("button", name="Trotzdem starten").click()
     expect(dialog).to_be_hidden()
-    expect(sign(page, "mondhafen-neu-1")).to_contain_text("Spiel (Mondhafen)")
+    expect(sign(page, "mondhafen-neu-1")).to_contain_text("Coder (Mondhafen)")
     choice = {"modell": "haiku", "aufwand": "low"}
-    start = {"rolle": "Spiel", "fortsetzen": None, "auftrag": ""}
+    start = {"rolle": "Coder", "fortsetzen": None, "auftrag": ""}
     asked = {"modell": "sonnet", "aufwand": "medium"}
     assert posts == [
         ("sitzungen", start | {"trotzdem": False, "mit": asked}),
         ("sitzungen", start | {"trotzdem": True, "mit": choice}),
-        *([] if once else [("modell", {"rolle": "Spiel", **choice})]),
+        *([] if once else [("modell", {"rolle": "Coder", **choice})]),
     ]
 
 

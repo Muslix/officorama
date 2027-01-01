@@ -102,7 +102,7 @@ def test_the_old_one_hands_over_and_the_fresh_one_takes_the_desk(day: Day) -> No
     old, fresh = people[GAME], people[FRESH].person
     assert (old.person.role, old.person.desk) == (None, Desk.FREE_1)
     assert (old.relief and old.relief.stage) == Stage.RELIEVED
-    assert (fresh.role, fresh.desk, fresh.folder) == ("Spiel", Desk.GAME, CRANE)
+    assert (fresh.role, fresh.desk, fresh.folder) == ("Coder", Desk.GAME, CRANE)
     assert day.members(28)[FRESH].person.sentence == "Liest die Übergabe"
     # Die alte tut nichts mehr, bis sie am Abend geht. Was sie noch vorhatte, macht die frische.
     for second in range(26, 164, 6):
@@ -144,7 +144,7 @@ def test_the_next_day_starts_afresh(day: Day) -> None:
     day.relieving.start(GAME)
     tomorrow = day.members(DAY + 24)
     assert FRESH not in tomorrow
-    assert (tomorrow[GAME].relief, tomorrow[GAME].person.role) == (None, "Spiel")
+    assert (tomorrow[GAME].relief, tomorrow[GAME].person.role) == (None, "Coder")
 
 
 def test_a_relieved_session_that_left_can_be_resumed_with_its_role(day: Day) -> None:
@@ -152,16 +152,16 @@ def test_a_relieved_session_that_left_can_be_resumed_with_its_role(day: Day) -> 
     day.members(24)
     day.relieving.start(GAME)
     day.members(166)
-    assert GAME in [each.id for each in choices(day.starts.earlier(HARBOUR), "Spiel", ())]
+    assert GAME in [each.id for each in choices(day.starts.earlier(HARBOUR), "Coder", ())]
     day.starting.resume(GAME, anyway=True)
     back = day.members(167)[GAME].person
-    assert (back.role, back.relief) == ("Spiel", None)
+    assert (back.role, back.relief) == ("Coder", None)
 
 
 def test_a_given_role_ends_the_relief(day: Day) -> None:
     assert day.sources.roles
     day.members(10)
-    day.reliefs.note_relief(GAME, Relief(day.time(), "1", "Spiel", relieved=day.time()))
+    day.reliefs.note_relief(GAME, Relief(day.time(), "1", "Coder", relieved=day.time()))
     assert day.members(10)[GAME].person.role is None
     day.sources.roles.give_role(GAME, None)  # Von selbst hat sie keine mehr.
     assert day.members(10)[GAME].person.role is None

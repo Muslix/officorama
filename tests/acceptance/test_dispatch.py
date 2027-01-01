@@ -182,8 +182,8 @@ def test_the_lead_puts_a_card_back_and_it_goes_out_after_the_one_it_needs(
     expect(detail.locator(".history")).to_contain_text(SHELVED)
     choice = {"an": True, "zugleich": 20, "woche": 100}
     meanwhile(page, app, "zustellen", choice)
-    # Industrie ist frei und bekommt sie trotzdem erst, wenn die Laternen fertig sind.
-    until_out(page, app, {20: "Spiel"})
+    # Leveldesign ist frei und bekommt sie trotzdem erst, wenn die Laternen fertig sind.
+    until_out(page, app, {20: "Coder"})
     expect(card(page, 20)).to_contain_text("Prüft: Kevin")
     assert {each["id"]: each["zustand"] for each in people(page, app)}[INDUSTRY] == "frei"
     # Der Nutzer urteilt selbst: Die ungelesene Nachricht kommt zurück. Auf den Hauptbranch will er
@@ -194,7 +194,7 @@ def test_the_lead_puts_a_card_back_and_it_goes_out_after_the_one_it_needs(
     fits(page)
     version = page.request.get(f"{app.url}/api/bueros/mondhafen/karten/18").json()["fassung"]
     meanwhile(page, app, "karten/18", {"fassung": version, "braucht": []})
-    until_out(page, app, {18: "Industrie"})
+    until_out(page, app, {18: "Leveldesign"})
     [game] = [each for each in people(page, app) if each["id"] == GAME]
     assert not any("Karte 20 " in each["text"] for each in game["nachrichten"])
     assert errors == []
@@ -209,14 +209,14 @@ def test_what_the_tester_built_goes_to_another_role_but_never_to_the_examiner(
     meanwhile(page, app, "sitzungen", {"rolle": "Prüfer"})
     # Erst wenn er da ist, zeigt sich, dass er nichts bekommt.
     wait_until(page, lambda: any(each["rolle"] == "Prüfer" for each in people(page, app)), True)
-    for role in ("Spiel", "Performance"):
+    for role in ("Coder", "Performance"):
         meanwhile(page, app, "mitpruefen", {"rolle": role, "an": False})
     meanwhile(page, app, "zustellen", {"an": True, "zugleich": 20, "woche": 100})
-    until_out(page, app, {20: "Industrie"})
+    until_out(page, app, {20: "Leveldesign"})
     [examiner] = [each for each in people(page, app) if each["rolle"] == "Prüfer"]
     assert (examiner["naechste_karte"], examiner["zugestellt"]) == (None, None)
-    meanwhile(page, app, "mitpruefen", {"rolle": "Spiel", "an": True})
-    until_out(page, app, {20: "Industrie", 16: "Spiel"})
+    meanwhile(page, app, "mitpruefen", {"rolle": "Coder", "an": True})
+    until_out(page, app, {20: "Leveldesign", 16: "Coder"})
     expect(card(page, 16)).to_contain_text("Der Tester hat selbst daran gebaut, es prüft: Kevin")
     fits(page)
     assert errors == []
@@ -242,6 +242,6 @@ def test_the_team_says_who_checks_along(page: Page, app: App, errors: list[str])
     page.reload()
     page.get_by_role("button", name="Team", exact=True).click()
     expect(checks("Grafik")).not_to_be_checked()
-    expect(checks("Industrie")).to_be_checked()
+    expect(checks("Leveldesign")).to_be_checked()
     fits(page)
     assert errors == []

@@ -96,7 +96,7 @@ def test_from_the_meeting_to_the_next_morning(page: Page, clock: Clock, errors: 
     clock.now = MIDNIGHT + 0.2
     expect(carry_on).to_be_visible()
     expect(carry_on).to_contain_text(
-        "Leitung, Spiel, Grafik (Opus 5.6, xhigh), Industrie und Performance"
+        "Leitung, Coder, Grafik (Opus 5.6, xhigh), Leveldesign und Performance"
     )
     carry_on.click()
     people = page.locator("[data-person^=mondhafen-]")
@@ -132,7 +132,7 @@ STEP: dict[str, Any] = {
 LACKS = STEP | {
     "person": "mondhafen-spiel",
     "name": "Kevin",
-    "rolle": "Spiel",
+    "rolle": "Coder",
     "schritt": None,
     "uebergabe": None,
     "fehlt": True,
@@ -149,7 +149,7 @@ SUMMARY: dict[str, Any] = {
     "stand": "2026-12-28T16:55:00+01:00",
     "fertig": True,
     "geschafft": [
-        {"zeit": "2026-12-28T14:20:00+01:00", "text": f"{number}: Der Kran", "wer": "Spiel"}
+        {"zeit": "2026-12-28T14:20:00+01:00", "text": f"{number}: Der Kran", "wer": "Coder"}
         for number in range(14)
     ],
     "weiter": [STEP, LACKS],
@@ -174,7 +174,7 @@ def test_the_page_fits_and_says_what_is_missing(
         state["bueros"][0]["tagesabschluss"] = {
             "tag": "2026-12-28",
             "fertig": True,
-            "weiter": ["Grafik", "Spiel"],
+            "weiter": ["Grafik", "Coder"],
             "modelle": [OWN],
         }
 
@@ -194,7 +194,7 @@ def test_the_page_fits_and_says_what_is_missing(
         "Macht mit Fable 5.2, high weiter, wie an diesem Abend. "
         "Für die Rolle gewählt ist Sonnet, high."
     )
-    expect(view.locator(".again")).to_contain_text("Grafik (Fable 5.2, high) und Spiel")
+    expect(view.locator(".again")).to_contain_text("Grafik (Fable 5.2, high) und Coder")
     expect(view).to_contain_text("Der Prüfer kam nicht.")
     expect(view).to_contain_text("Für diesen Tag nicht bekannt.")
     expect(view.get_by_label("Welcher Tag").locator("option")).to_have_text(

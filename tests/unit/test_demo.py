@@ -522,7 +522,7 @@ def test_what_stands_in_the_file_is_not_at_the_board() -> None:
     # Am Board stehen dann nur die Übergaben.
     tally = sources.boards.read().value[HARBOUR]
     assert set(tally.columns.values()) == {0}
-    assert {each.by.role for each in tally.handed} == {"Industrie", "Spiel", "Tester"}
+    assert {each.by.role for each in tally.handed} == {"Leveldesign", "Coder", "Tester"}
 
 
 def test_what_the_user_moved_away_the_demo_leaves_alone() -> None:

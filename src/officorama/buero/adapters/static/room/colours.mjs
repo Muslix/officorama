@@ -123,13 +123,16 @@ export function roleColour(role, { rollen }) {
   return deskColour(rollen.find((one) => one.name.toLowerCase() === name)?.tisch);
 }
 
-/** Die Plätze heißen nach den deutschen Rollen, siehe `places.py`. */
-const IN_ENGLISH = { lead: "leitung", game: "spiel", graphics: "grafik", industry: "industrie" };
+/** Die Plätze heißen nach den deutschen Rollen, siehe `places.py`. Hier steht, wer an einem davon auch so aussieht, obwohl seine Rolle anders heißt. */
+const LOOKS_LIKE = {
+  lead: "leitung", game: "spiel", graphics: "grafik", industry: "industrie",
+  coder: "spiel", leveldesign: "industrie", "level design": "industrie",
+};
 
 export function look(person) {
   const usual = ROLES[person.tisch];
   const role = person.rolle?.toLowerCase();
-  if (usual && (IN_ENGLISH[role] ?? role) === person.tisch) return usual;
+  if (usual && (LOOKS_LIKE[role] ?? role) === person.tisch) return usual;
   const hash = fingerprint(person.rolle ?? person.id);
   const pick = (list, place) => list[Math.floor(hash / 7 ** place) % list.length];
   // Mit Tisch trägt jeder dessen Farbe, damit sich Nachbarn nie gleichen.

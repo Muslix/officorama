@@ -49,7 +49,7 @@ def test_two_arrive_and_the_third_goes_back_to_who_built_it(
 
     # Die dritte liegt wieder bei der Rolle, die sie gebaut hat, mit den Dateien.
     back = page.locator('#tasks .lane.als_naechstes li[data-key="mondhafen:8"]')
-    expect(back).to_contain_text("Spiel")
+    expect(back).to_contain_text("Coder")
     back.locator(".card-title").click()
     why = page.locator("#tasks .detail .returned")
     expect(why).to_contain_text("game/hafen/kai.gd")

@@ -81,6 +81,15 @@ test("nur wer so heißt wie der Platz, sieht aus wie immer; jeder trägt die Far
   assert.equal(look({ id: "x", tisch: "frei_2", rolle: "Spiel" }).desk, deskColour("frei_2"));
 });
 
+test("wer den Code oder die Level baut, sieht aus wie Spiel und Industrie, in beiden Sprachen", () => {
+  const person = (rolle, tisch) => look({ id: "x", tisch, rolle });
+  for (const role of ["Coder", "coder", "Game"]) assert.deepEqual(person(role, "spiel"), person("Spiel", "spiel"), role);
+  for (const role of ["Leveldesign", "Level design", "Industry"]) {
+    assert.deepEqual(person(role, "industrie"), person("Industrie", "industrie"), role);
+  }
+  assert.notDeepEqual(person("Coder", "industrie"), person("Industrie", "industrie"), "nur am eigenen Platz");
+});
+
 test("eine Rolle hat in den Team-Dateien die Farbe ihres Platzes in diesem Büro", () => {
   const rollen = [{ name: "Programmierung", tisch: "spiel" }, { name: "Ton und Musik", tisch: "frei_1" }, { name: "Prüfer", tisch: null }];
   assert.equal(roleColour(" programmierung", { rollen }), deskColour("spiel"));

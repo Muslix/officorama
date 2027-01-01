@@ -242,7 +242,7 @@ def test_files_handed_back_without_a_word_are_not_lost(page: Page, app: App) -> 
         lent = page.request.get(route.request.url.replace("/18", "/13")).json()["medien"]
         entry: dict[str, Any] = {
             "zeit": "2026-12-28T10:00:00+01:00",
-            "wer": {"id": "spiel", "name": "Spiel", "rolle": "Spiel"},
+            "wer": {"id": "spiel", "name": "Coder", "rolle": "Coder"},
             "text": "",
             "vorher": {},
             "dateien": [],
