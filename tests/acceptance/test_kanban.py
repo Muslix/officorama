@@ -549,7 +549,7 @@ def test_the_answer_goes_to_whoever_needs_it(
     # Und genau dort ist sie angekommen, die Leitung bekam nur einen Hinweis. Am Board steht es
     # sofort, die Briefkästen liest das Büro erst in der nächsten Runde.
     latest = time.monotonic() + 10
-    while not (post := mail_about(page, "Frage 25"))["Grafik"]:
+    while not (post := mail_about(page, "Frage 27"))["Grafik"]:
         assert time.monotonic() < latest, post
         page.wait_for_timeout(100)
     [answer] = post["Grafik"]

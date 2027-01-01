@@ -73,7 +73,7 @@ Drück `A` oder klick auf das Board an der Wand. Karten wandern von **Ideen** ü
 - **Du** schreibst Karten, beantwortest Fragen und entscheidest über Ideen. Ein Satz genügt, die Leitung ergänzt den Rest und verteilt sie.
 - **Die Sitzungen** arbeiten am Board mit Werkzeugen, die sie vom Büro bekommen: Karte nehmen, melden, mit Beleg abgeben, dich fragen, eine Übergabe schreiben.
 - **Übergaben** bleiben an der Karte. Eine frische Sitzung mit derselben Rolle liest sie und macht weiter.
-- **„Nächste Aufgabe von selbst“** gibt jemandem, der frei ist, die nächste Karte für seine Rolle. Es ist aus, bis du es einschaltest, startet nie eine Sitzung und hat Grenzen dafür, wie viele zugleich arbeiten, und für dein Wochenlimit.
+- **„Nächste Aufgabe von selbst“** gibt jemandem, der frei ist, die nächste Karte für seine Rolle. Es ist aus, bis du es einschaltest, startet nie eine Sitzung und hat Grenzen dafür, wie viele zugleich arbeiten, und für dein Wochenlimit. Karten an denselben Dateien gehen nacheinander hinaus: Die zweite wartet, und an ihr steht, auf welche Karte oder welchen Branch. Nenn die Dateien an der Karte, sonst steht dort „Dateien unbekannt“, und sie wartet auf niemanden.
 
 Alles liegt in einer Datenbank auf deinem PC und wird von selbst gesichert. Unter „Sicherung“ legst du auf Wunsch eine lesbare Kopie ins Projekt.
 

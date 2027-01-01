@@ -173,7 +173,7 @@ def test_a_card_waits_until_the_one_it_needs_is_in_the_main_branch(
     meanwhile(page, app, "karten/8/verschieben", again)
     for column in ("in_arbeit", "pruefen"):
         meanwhile(page, app, "karten/8/verschieben", {"spalte": column})
-    expect(waits).to_contain_text(re.compile("Wartet auf 8$"))
+    expect(waits.locator(".waits")).to_have_text("Wartet auf 8")
     meanwhile(page, app, "karten/8/verschieben", {"spalte": "fertig"})
     expect(waits).to_contain_text(
         "Wartet auf 8: geprüft, aber noch nicht im Hauptbranch", timeout=ARRIVES
