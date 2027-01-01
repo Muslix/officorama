@@ -69,7 +69,8 @@ class Site:
 
     @contextmanager
     def open(self, look: float = 60) -> Generator[None]:
-        """`look`: nach wie vielen Sekunden das Büro die Team-Dateien von selbst ansieht."""
+        """`look`: nach wie vielen Sekunden das Büro die Team-Dateien und seine Einstellungen von
+        selbst ansieht."""
         settings, folders = Settings(self.own), Folders()
         proposed = proposing()
         offices = AttachedOffices(settings, folders, proposed)
@@ -85,7 +86,7 @@ class Site:
             settle=RoleBook(self.board.roles, attachments).settle,
             arrange=lambda _: None,
         )
-        teams.interval, offices.interval = look, 60
+        teams.interval = offices.interval = look
         sources = replace(
             self.world.sources(),
             offices=offices,
@@ -366,7 +367,8 @@ def test_settings_that_cannot_be_read_or_written_are_said(
             patch.setattr("officorama.buero.adapters.own_files._write", _full)
             assert found(site) == (204, None)
         assert "eigene" not in site.saved()
-    with site.open():  # In der Datenbank stehen sie, und der nächste Blick holt sie zurück.
+    # In der Datenbank stehen sie, und der nächste Blick holt sie zurück.
+    with site.open(look=0.05):
         site.until(list(TASKS))
         assert [each["rolle"] for each in site.saved()["eigene"]] == list(TASKS)
 
