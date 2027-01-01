@@ -57,11 +57,12 @@ class ProjectSpending:
         boards: Callable[[], Boards] = dict,
         meter: CardMeter | None = None,
         rounds: RoundMeter | None = None,
+        watched: Callable[[], Collection[str]] = frozenset,
     ) -> None:
         """`midnight` sagt, wann ein Tag begann: Am Tag nach der Zeitumstellung sind das keine 24
         Stunden. `beginning` liest, womit eine Sitzung anfing, `boards` nennt, wer wann an
         welcher Karte saß. `meter` hält fest, was fertige Karten brauchten, `rounds`, was
-        Meetings kosteten."""
+        Meetings kosteten, beide nur in Büros aus `watched`: Dort steht fest, wer da ist."""
         self._bookkeeper = bookkeeper
         self._offices = offices
         self._people = people
@@ -72,6 +73,7 @@ class ProjectSpending:
         self._beginning = beginning
         self._boards = boards
         self._meters = [each for each in (meter, rounds) if each]
+        self._watched = watched
         self._behind = False
         self._grown: Mapping[str, tuple[Grown, ...]] = {}
 
@@ -96,8 +98,8 @@ class ProjectSpending:
             # Solange noch Protokolle fehlen, wäre jede Zahl zu klein, und sie gälte für immer.
             if self._meters and not any(each.behind for each in progress):
                 unread = frozenset[str]().union(*(each.unread for each in progress))
-                for office, (_, begins) in zip(offices, books, strict=True):
-                    ledger = self._ledger(office, begins, now, unread)
+                for office, each in zip(offices, progress, strict=True):
+                    ledger = self._ledger(office, now, each.unread, unread)
                     for meter in self._meters:
                         meter.measure(office, self._boards(), ledger)
         except LedgerError as error:
@@ -178,12 +180,16 @@ class ProjectSpending:
         return newest(found)
 
     def _ledger(
-        self, office: Office, begins: _Begins, now: datetime, unread: Collection[str]
+        self, office: Office, now: datetime, unread: Collection[str], anywhere: Collection[str]
     ) -> Ledger:
-        owners = {session: owner.person for session, owner in self._known().items()}
+        """`unread` fehlt von den Protokollen dieses Büros, `anywhere` von allen."""
+        reach = self._bookkeeper.reach(office.id, now)
+        # Erst fragen, ob jemand nachsah, dann, wen es kennt: So ist die Antwort nie älter.
+        looked = office.id in self._watched()
+        owners = {session: owner.person for session, owner in self._known().items() if looked}
 
         def firsts() -> list[tuple[str, str, datetime]]:
-            [sums] = self._bookkeeper.sums(office.id, [begins.week])
+            [sums] = self._bookkeeper.sums(office.id, [reach])
             return [
                 (owners[first.session], first.session, first.at)
                 for first in sums.firsts
@@ -200,8 +206,20 @@ class ProjectSpending:
                 if owners.get(session) == stint.person
             )
 
-        reach = self._bookkeeper.reach(office.id, now)
-        return Ledger(begins.week, reach, spent, firsts, self._beginning, owners, unread)
+        def missing(stints: Collection[Stint]) -> bool:
+            wanted = {(stint.since, stint.until) for stint in stints}
+            here = self._bookkeeper.between(office.id, wanted)
+            elsewhere = self._bookkeeper.elsewhere(office.id, wanted)
+            return any(
+                not here[each].keys() <= owners.keys()
+                or stint.person in {owners.get(session) for session in elsewhere[each]}
+                for stint in stints
+                for each in [(stint.since, stint.until)]
+            )
+
+        # Gehört eine niemandem, geht sie nur das Büro etwas an, in dem sie liegt.
+        lacking = {session for session in anywhere if session in owners or session in unread}
+        return Ledger(reach, spent, missing, firsts, self._beginning, owners, lacking)
 
     def _sums(self, office: str, begins: _Begins) -> OfficeSpending:
         wanted = [begins.today, begins.week, *([begins.review] if begins.review else [])]

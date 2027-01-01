@@ -1,5 +1,5 @@
 // Die Ansicht „Team“ groß über dem Raum: links die Rollen, rechts, wo sie stehen und was mit einer Tabelle in `ABLAUF.md`
-// zu tun ist. Unter den Rollen die Arbeitsregeln. Worte und Regeln kommen aus `casting.mjs`.
+// zu tun ist. Unter den Rollen eine Zeile, die zur Tafel mit den Arbeitsregeln führt. Worte und Regeln kommen aus `casting.mjs`.
 
 import { changeRole, chooseChecking, chooseOutfit, hideRole, showRole, takeTable } from "../actions.mjs";
 import { errand, hiddenRows, rewritten, rows } from "../casting.mjs";
@@ -9,7 +9,6 @@ import { versions } from "../models.mjs";
 import { roleColour } from "../room/colours.mjs";
 import { text } from "../texts.mjs";
 import { frame } from "./boards.mjs";
-import { guidelinesPart } from "./guidelines.mjs";
 import { modelFields } from "./model.mjs";
 import { field, newRoleForm, offerOutfits } from "./new-role.mjs";
 
@@ -19,14 +18,14 @@ const PRESS = { lead: "crew.to_lead", copy: "crew.copy", take: "crew.table_take"
  * @param {HTMLElement} panel leeres Element über dem Raum
  * @param {object} actions
  * @param {{fetch: typeof fetch, token: string}} actions.server
- * @param {() => void} actions.bringRules öffnet, was in den Dateien des Teams als Arbeitsregel steht
+ * @param {() => void} actions.openRules öffnet die Tafel mit den Arbeitsregeln
  * @param {(office: string, role: string, choice: object) => Promise<{trouble: string | null}>} actions.chooseModel gilt sofort auch im Stand, den `show` bekommt
  * @param {() => void} actions.close
  * @param {(words: string) => Promise<void>} actions.copy
  * @param {(office: string) => void} actions.ask legt der Leitung die Nachricht ins Feld
  * @param {(role: string) => void} actions.start öffnet das Fenster zum Starten mit dieser Rolle
  */
-export function castingView(panel, { server, bringRules, chooseModel, close, copy, ask, start }) {
+export function castingView(panel, { server, openRules, chooseModel, close, copy, ask, start }) {
   const { head, body, show } = frame(panel, () => text("crew.title"), close);
   /** Das Büro, für das alles hier gilt. */
   let office = null;
@@ -55,17 +54,17 @@ export function castingView(panel, { server, bringRules, chooseModel, close, cop
   const joining = newRoleForm({ server, tell, added: joined, cancelled: () => open.focus() });
   const open = say(button("", "choice new", join), { text: "crew.new_role" });
   open.setAttribute("aria-expanded", "false");
-  const down = sayingButton("rulebook.title", "quiet-button", () => guidelines.reach());
-  head.append(open, down);
+  head.append(open);
   const begin = say(button("", "main-button", () => start(fresh)), { text: "crew.start_now" });
   const news = create("div", "", "news");
   news.append(said, begin);
   const roles = create("div", "", "choosing");
   roles.tabIndex = -1;
-  const guidelines = guidelinesPart(server, bringRules);
-  roles.append(list, aside, guidelines.root);
+  roles.append(list, aside);
+  const rules = create("p", "", "rules-line");
+  rules.append(create("span"), sayingButton("crew.to_rules", "quiet-button", openRules));
   const left = create("div", "", "left");
-  left.append(joining.root, news, roles);
+  left.append(joining.root, news, roles, rules);
 
   const words = create("pre", "", "sheet");
   words.tabIndex = 0;
@@ -365,7 +364,8 @@ export function castingView(panel, { server, bringRules, chooseModel, close, cop
     const { title, notes: told, words: said, press } = errand(office, now);
     write(heading, title);
     write(words, said);
-    guidelines.show(office, now);
+    rules.hidden = !office.board;
+    if (office.board) write(rules.firstChild, text("crew.rules", { count: office.board.regeln }));
     keyed(notes, told.map((line, id) => ({ id: `${id}`, line })), () => create("p", "", "hint"), (node, { line }) => write(node, line));
     words.hidden = send.hidden = !said;
     if (press) write(send, text(PRESS[press]));
@@ -375,12 +375,10 @@ export function castingView(panel, { server, bringRules, chooseModel, close, cop
     open: clear,
     /** Öffnet gleich das Formular für eine neue Rolle. */
     join,
-    /** Gleich zu den Arbeitsregeln. @param {string} [words] was dort steht */
-    aim: (words) => guidelines.reach(words),
     show(state, { office: next }) {
       if (next?.id !== office?.id) clear();
       [office, now, offices] = [next, state.zeit, state.bueros];
-      open.hidden = down.hidden = !next;
+      open.hidden = !next;
       show(state, next, next ? "" : text("view.no_office"));
       if (next) render();
     },

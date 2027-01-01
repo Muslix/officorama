@@ -428,8 +428,9 @@ def open_spending(
         midnight=midnight,
         beginning=TranscriptBeginnings(projects, open_file).of,
         boards=boards.latest,
-        meter=CardMeter(board.numbers, LookingBack(HistoryFile(own_folder()))),
+        meter=CardMeter(board.numbers, LookingBack(HistoryFile(own_folder())), ledger.doubts, now),
         rounds=RoundMeter(board.meetings, ledger.doubts, now),
+        watched=staff.watched,
     )
 
 

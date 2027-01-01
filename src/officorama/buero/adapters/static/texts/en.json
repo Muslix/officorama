@@ -467,6 +467,11 @@
   "crew.model_next": "Applies from the next start",
   "crew.model_of": "Model of {role}",
   "crew.name": "Name",
+  "crew.rules": {
+    "one": "{count} working rule is on the board on the wall.",
+    "other": "{count} working rules are on the board on the wall."
+  },
+  "crew.to_rules": "Open the rules",
   "crew.new_role": "New role",
   "crew.new_role_more": "New role …",
   "crew.nobody": "nobody has it right now",
@@ -2678,6 +2683,7 @@
   "rulebook.added": "The rule applies.",
   "rulebook.saved": "The rule has been changed.",
   "rulebook.dropped_now": "The rule no longer applies.",
+  "rulebook.rescued": "That has been settled in the meantime. Your text is now under “New rule”.",
   "rulebook.words": "What should apply",
   "rulebook.example": "For example: Every card gets its own branch.",
   "rulebook.none": "There are no rules here yet.",
@@ -2721,7 +2727,7 @@
     "one": "{count} is already on the board.",
     "other": "{count} are already on the board."
   },
-  "bringing.by_roles": "The office takes care of this: the roles are further up in the “Team” view",
+  "bringing.by_roles": "The office takes care of this: the roles are in the “Team” view",
   "bringing.by_board": "The office takes care of this: tasks and questions are on the board, and every session knows the tools for it",
   "bringing.by_handover": "The office takes care of this: handovers are on the board",
   "bringing.by_meeting": "The office takes care of this: meeting and review run on the board",

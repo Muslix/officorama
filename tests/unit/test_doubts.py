@@ -7,13 +7,18 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from officorama.board.domain.card import Contents
+from officorama.board.application.counting import Counting
+from officorama.board.domain.actors import USER, Actor
+from officorama.board.domain.card import Column, Contents, Texts
+from officorama.board.domain.rules import Draft
 from officorama.board.domain.stints import Stint, WorkedCard
 from officorama.board.domain.tally import tally
+from officorama.buero.adapters.card_meter import CardMeter
 from officorama.buero.adapters.claude_fit import ClaudeFit
 from officorama.buero.adapters.project_spending import ProjectSpending
 from officorama.buero.adapters.recorded_days import RecordedDays
 from officorama.buero.adapters.wire import state_as_json
+from officorama.buero.domain.offers import crews_of
 from officorama.buero.domain.readings import Boards, Condition, Office
 from officorama.buero.domain.state import OfficeState, Readings, State, assemble
 from officorama.shared.language import sentence
@@ -21,15 +26,20 @@ from officorama.sitzungen.adapters.transcript_probe import TranscriptProbe
 from officorama.sitzungen.adapters.transcript_spending import TranscriptSpending
 from officorama.sitzungen.application.fitting import Fitting
 from officorama.sitzungen.domain.fit import Doubt, Fit
+from officorama.team.domain.team import Team
 from officorama.verbrauch.adapters import ledger_file
 from officorama.verbrauch.adapters.ledger_file import LedgerFile
 from officorama.verbrauch.application.bookkeeping import Bookkeeper
 from officorama.verbrauch.domain.booking import KEPT, LedgerError
+from officorama.verlauf.adapters.history_file import HistoryFile
+from officorama.verlauf.application.looking_back import LookingBack
 from tests.claude import BEGIN, FakeSession, line
+from tests.unit.boards import FOR_GAME, LEAD
 from tests.unit.language import german
 from tests.unit.offices import NOON
 from tests.unit.test_fit import NEW, USAGE, Pc
 from tests.unit.test_people import GAME
+from tests.unit.workshop import Workshop
 
 BERLIN = ZoneInfo("Europe/Berlin")
 CLUB = Office("verein", "Verein", "D:\\Projekte\\verein")
@@ -49,6 +59,7 @@ class Till(Pc):
         self.offices = (GAME, CLUB)
         self.own = home / "eigenes"
         self.boards: Boards = {}
+        self.meter: CardMeter | None = None
         self.restart()
 
     def restart(self) -> None:
@@ -65,6 +76,8 @@ class Till(Pc):
             now=lambda: self.claude.now.astimezone(BERLIN),
             midnight=midnight,
             boards=lambda: self.boards,
+            meter=self.meter,
+            watched=self.staff.watched,
         )
 
     def state(self) -> State:
@@ -205,6 +218,50 @@ def test_a_card_costs_an_unknown_amount_when_tokens_are_missing(pc: Till) -> Non
     pc.check()
     pc.ends(game)
     assert costs() == {"Spiel": False, "Grafik": True}
+
+
+@pytest.mark.parametrize("gone", [False, True], ids=["sie läuft noch", "sie ist gegangen"])
+def test_a_card_finished_after_clear_while_the_office_was_closed(
+    pc: Till, tmp_path: Path, gone: bool
+) -> None:
+    """Gespeichert ist nur ihre Sitzung von davor. Erst die erste Runde ordnet die neue zu, und ist
+    sie gegangen, tut das niemand mehr. Der Anteil von davor allein wäre zu klein."""
+    game, shop = worked(pc, "Spiel"), Workshop(tmp_path / "board")
+    pc.look()
+    [person] = pc.people
+    her = Actor(person.id, "Spiel", "Spiel")
+    shop.now = BEGIN - timedelta(minutes=5)
+    number = shop.board.create("spiel", Draft(Texts("Tor"), Column.NEXT, meant_for=FOR_GAME), USER)
+    shop.board.move("spiel", number, Column.RUNNING, her)
+    # Jetzt ist das Büro zu.
+    pc.claude.now = BEGIN + timedelta(minutes=1)
+    game.clears("s-neu")
+    game.answers(TEXT, usage=USAGE)
+    shop.now = BEGIN + timedelta(minutes=5)
+    shop.board.move("spiel", number, Column.CHECKING, her)
+    shop.board.move("spiel", number, Column.DONE, LEAD)
+    if gone:
+        game.quits()
+    pc.claude.now = BEGIN + timedelta(minutes=10)
+    history = LookingBack(HistoryFile(tmp_path / "verlauf"))
+    pc.meter = CardMeter(shop.numbers, history, pc.ledger.doubts, pc.claude.clock)
+    pc.boards = Counting(shop.store).tallies()
+    pc.restart()
+
+    def measured() -> list[int | None]:
+        today = pc.spending.read().value.offices["spiel"].today
+        assert today.sessions.keys() == {"s-Spiel", "s-neu"}
+        with shop.store.reading("spiel") as sheet:
+            return [each.spent for each in sheet.figures().values()]
+
+    # Die Quelle „Team“ war schneller und hat den gespeicherten Stand geladen.
+    pc.staff.arrange(crews_of((GAME,), {"spiel": Team()}))
+    assert (pc.staff.known().keys(), pc.staff.watched()) == ({"s-Spiel"}, frozenset())
+    assert measured() == []
+    pc.look()
+    parts = pc.spending.read().value.offices["spiel"].today.sessions.values()
+    both = sum(part.weighted for part in parts)
+    assert measured() == [None if gone else both]
 
 
 def test_until_somebody_looked_nothing_is_known(pc: Till) -> None:

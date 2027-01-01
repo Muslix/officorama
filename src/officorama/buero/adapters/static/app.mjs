@@ -39,6 +39,7 @@ import { eveningView } from "./panels/evening.mjs";
 import { firstStart } from "./panels/first-start.mjs";
 import { foundingView } from "./panels/founding.mjs";
 import { forYouList } from "./panels/foryou.mjs";
+import { guidelinesView } from "./panels/guidelines.mjs";
 import { ideasView } from "./panels/ideas.mjs";
 import { loadView } from "./panels/load.mjs";
 import { mediaView } from "./panels/media.mjs";
@@ -91,7 +92,7 @@ const server = {
 const ended = new AbortController();
 const place = new Place(remembered({ storage: () => localStorage, key: "buero" }));
 const view = officeView(element("office"), {
-  pick, pickHelper, open: openBoard, start: (role) => starting.open(office, role, state), browse, listen, meeting: showMeeting, middle: element("squads-middle"),
+  pick, pickHelper, open: toggle, start: (role) => starting.open(office, role, state), browse, listen, meeting: showMeeting, middle: element("squads-middle"),
 });
 const building = buildingView(element("building"), enter);
 const tabs = officeTabs(element("tabs"), element("building-tab"), element("edit"), { office: enter, building: () => step() });
@@ -290,7 +291,7 @@ const views = {
   founding: foundingView(element("founding"), server, () => toggle("founding")),
   crew: castingView(element("crew"), {
     server,
-    bringRules: () => toggle("bringing"),
+    openRules: () => toggle("rules"),
     chooseModel: keepModel,
     close: () => toggle("crew"),
     copy: (words) => navigator.clipboard.writeText(words),
@@ -307,10 +308,14 @@ const views = {
       starting.open(office, role, state, "", true);
     },
   }),
+  rules: guidelinesView(element("rules"), { server, bring: () => toggle("bringing"), close: () => toggle("rules") }),
   bringing: bringingView(element("bringing"), {
     server,
     close: () => toggle("bringing"),
-    done: openRules,
+    done(words) {
+      toggle("rules");
+      views.rules.tell(words);
+    },
   }),
   squads: squadsView(element("squads"), server, () => toggle("squads")),
   evening: eveningView(element("evening"), { server, pick, close: () => toggle("evening"), copy: (words) => navigator.clipboard.writeText(words), read: () => toggle("dayend") }),
@@ -558,18 +563,6 @@ function toggle(name) {
   else tabs.focus();
 }
 
-/** Die Ansicht „Team“, gleich bei den Arbeitsregeln. @param {string} [words] was dort steht */
-function openRules(words) {
-  toggle("crew");
-  views.crew.aim(words);
-}
-
-/** Ein Klick im Raum auf eine Tafel oder das Glas mit den Ideen. */
-function openBoard(board) {
-  if (board === "rules") openRules();
-  else toggle(board);
-}
-
 /** Zurück zu einer Ansicht, von der aus der Nutzer nur kurz woanders war: Anders als bei `toggle` fängt sie nicht neu an. */
 function comeBack(name) {
   cover({ name, back: over.back });
@@ -641,7 +634,7 @@ function pick(id) {
 }
 
 /** Führt zu dem, worum es in „Für dich“ geht, und nimmt weg, was davor liegt. */
-function follow({ person, office: place, crew, tasks, ideas, requests, media, numbers, backups, diagnosis }) {
+function follow({ person, office: place, rules, tasks, ideas, requests, media, numbers, backups, diagnosis }) {
   closeList();
   if (diagnosis) return reach("diagnosis");
   if (backups) {
@@ -654,7 +647,7 @@ function follow({ person, office: place, crew, tasks, ideas, requests, media, nu
     cover(null);
     pick(person);
   }
-  if (crew) openRules();
+  if (rules) toggle("rules");
   if (tasks) toggle("tasks");
   if (ideas) toggle("ideas");
   if (numbers) {
