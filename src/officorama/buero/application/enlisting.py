@@ -13,7 +13,9 @@ from officorama.buero.domain.commits import card_of_branch
 from officorama.buero.domain.dispatching import crew_in
 from officorama.buero.domain.enlisting import NotStartableError, branch_for
 from officorama.buero.domain.offers import crew_of
-from officorama.buero.domain.readings import Office, People, Teams
+from officorama.buero.domain.readings import Office
+from officorama.buero.domain.same_files import Obstacles, in_the_way, in_words, work_in
+from officorama.buero.domain.state import Readings
 from officorama.buero.ports.grounds import Grounds
 from officorama.git.domain.ground import Ground
 from officorama.shared.language import sentence, speaking
@@ -28,15 +30,13 @@ class Enlisting:
         starting: Starting,
         delivering: Delivering,
         grounds: Grounds,
-        people: Callable[[], People],
-        teams: Callable[[], Teams],
+        readings: Callable[[], Readings],
         changed: Callable[[], None],
     ) -> None:
         self._starting = starting
         self._delivering = delivering
         self._grounds = grounds
-        self._people = people
-        self._teams = teams
+        self._readings = readings
         self._changed = changed
 
     def start(self, office: str, number: int, *, anyway: bool = False) -> None:
@@ -44,7 +44,7 @@ class Enlisting:
         niemand gestartet, und die Karte ist so frei wie vorher."""
         place = self._starting.place(office)
         card = self._card(office, number)
-        role = self._role(place, card)
+        role, obstacles = self._role(place, card), self._in_the_way(place, card)
         # Vor dem Anlegen: Will der Nutzer es doch nicht, soll nichts davon übrig sein.
         self._starting.ask_first(office, role, anyway=anyway)
         given: list[str] = []
@@ -54,14 +54,13 @@ class Enlisting:
                 def give(person: str, name: str) -> None:
                     # Erst der Eintrag, dann die Nachricht (ADR 0050).
                     me = Actor(person, name, role)
-                    crew = (*crew_in(office, self._people()), me)
+                    crew = (*crew_in(office, self._readings().people), me)
                     if not self._delivering.deliver(office, number, me, crew):
                         raise NotStartableError
                     given.append(person)
 
-                self._starting.start_apart(
-                    office, role, ground.begins, _task(place, card, ground), give, anyway=anyway
-                )
+                task = _task(place, card, ground, obstacles)
+                self._starting.start_apart(office, role, ground.begins, task, give, anyway=anyway)
         except Exception:
             for person in given:
                 with suppress(BoardError):  # Dann holt sie das Zustellen nach zwei Minuten zurück.
@@ -82,9 +81,15 @@ class Enlisting:
         meant = card.meant_for
         if meant is None or meant.person is not None or is_examiner(meant.name):
             raise NotStartableError
-        crew = crew_of(office, self._teams().get(office.id))
+        crew = crew_of(office, self._readings().teams.get(office.id))
         # Ihr Name kann aus einem Büro mit der anderen Sprache sein.
         return as_here(meant.name, [row.role for row in crew.rows]) or meant.name
+
+    def _in_the_way(self, office: Office, card: Ready) -> Obstacles:
+        """Von Hand geht es immer, auch wenn jemand dieselben Dateien ändert (ADR 0091)."""
+        readings = self._readings()
+        work = work_in(office, readings.checkouts.get(office.id), readings.people)
+        return in_the_way(card, None, self._delivering.look(office.id), work)
 
     @contextmanager
     def _ground(self, office: Office, card: Ready) -> Generator[Ground]:
@@ -100,8 +105,9 @@ class Enlisting:
             raise
 
 
-def _task(office: Office, card: Ready, ground: Ground) -> str:
-    say = speaking(office.language)
-    build = sentence("dispatch.to_build", number=str(card.number), title=card.title)
-    apart = sentence("enlist.own_folder", branch=ground.branch)
-    return f"{say(build)}\n\n{say(apart)}"
+def _task(office: Office, card: Ready, ground: Ground, obstacles: Obstacles) -> str:
+    words = [sentence("dispatch.to_build", number=str(card.number), title=card.title)]
+    if obstacles:
+        words.append(sentence("dispatch.beware", who=in_words(obstacles)))
+    words.append(sentence("enlist.own_folder", branch=ground.branch))
+    return "\n\n".join(map(speaking(office.language), words))

@@ -241,6 +241,65 @@ def test_uncommitted_counts_only_while_somebody_is_there(world: Files, present: 
     assert world.out() == ({} if present else {number: "b"})
 
 
+def in_the_main_folder(world: Files, *files: str, who: str = "ab") -> None:
+    world.touched.append(Touched(Strand(None, "D:\\Hafen"), uncommitted=frozenset(files)))
+    for each in who:
+        world.set(each, folder="D:\\Hafen")
+
+
+def test_what_a_colleague_leaves_open_in_the_same_folder_counts(world: Files) -> None:
+    """Beide sitzen im Hauptordner, und an der laufenden Karte steht keine Datei."""
+    world.comes("t", "Tester")
+    first = world.running()
+    in_the_main_folder(world, CRANE)
+    second = world.card(CRANE, role="Industrie")
+    world.tend()
+    assert (world.out(), world.waits()) == ({}, {second: (InTheWay((CRANE,)),)})
+    # Auch zwischen zwei Zügen und beim Prüfen liegt es noch offen da.
+    world.is_free("a")
+    world.board.submit("hafen", first, world.actor("a"))
+    world.later(60)
+    world.tend()
+    assert second not in world.out()
+    world.board.approve("hafen", first, USER)
+    world.tend()
+    assert world.out() == {second: "b"}
+
+
+def test_what_lies_open_in_her_folder_is_hers_if_nobody_else_has_a_card(world: Files) -> None:
+    in_the_main_folder(world, CRANE)
+    world.works("a")
+    number = world.card(CRANE, role="Industrie")
+    world.tend()
+    assert (world.out(), world.waits()) == ({number: "b"}, {})
+
+
+def test_a_colleague_who_left_does_not_count_in_the_same_folder(world: Files) -> None:
+    world.running()
+    in_the_main_folder(world, CRANE)
+    world.set("a", condition=Condition.AWAY)
+    number = world.card(CRANE, role="Industrie")
+    world.tend()
+    assert world.out() == {number: "b"}
+
+
+def test_on_her_own_branch_only_what_others_leave_open_counts(world: Files) -> None:
+    """`a` baut in dem Ordner weiter, in dem `b` ihren Branch abgegeben hat."""
+    first = world.running(who="b")
+    strand = Strand("band", place("band"))
+    world.touched.append(Touched(strand, frozenset({CRANE}), uncommitted=frozenset({QUAY})))
+    world.set("b", folder=place("band"))
+    world.hand_in(first, "band", "b")
+    world.board.approve("hafen", first, USER)
+    world.running(LAMP)
+    world.set("a", folder=place("band"))
+    quay, crane = world.card(QUAY, role="Industrie"), world.card(CRANE, role="Industrie")
+    world.later(60)
+    world.tend()
+    assert world.out() == {crane: "b"}
+    assert world.waits() == {quay: (InTheWay((QUAY,), branch="band"),)}
+
+
 def test_a_folder_without_git_knows_only_the_cards(world: Files) -> None:
     first = world.running(CRANE)
     world.readings = lambda: replace(super(Files, world).readings(), checkouts={"hafen": None})
@@ -275,6 +334,25 @@ def test_two_that_wait_for_each_other_go_one_after_the_other(world: Files) -> No
     assert world.waits() == {second: (InTheWay((CRANE,), card=first),)}
     world.tend(times=3)
     assert world.out() == {first: "c"}
+
+
+def test_a_returned_branch_still_stops_a_card_that_has_none(world: Files) -> None:
+    """Ohne eigenen Branch ist es kein Kreis, auch wenn die zurückgegebene jetzt dahinter liegt."""
+    first = world.running(CRANE)
+    world.on_branch("kran", CRANE, who="a")
+    world.hand_in(first, "kran")
+    second = world.card(CRANE, role="Industrie")
+    world.comes("t", "Tester")
+    world.board.reopen("hafen", first, world.actor("t"), "Kiste fällt.")
+    assert [each.number for each in world.delivering.look("hafen").ready] == [second, first]
+    world.works("a")
+    world.tend(times=2)
+    assert world.out() == {}
+    assert world.waits() == {second: (InTheWay((CRANE,), card=first),)}
+    world.is_free("a")
+    world.later(60)
+    world.tend(times=2)
+    assert world.out() == {first: "a"}
 
 
 def test_whoever_waits_for_this_card_never_stops_it(world: Files) -> None:

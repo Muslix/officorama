@@ -30,6 +30,10 @@ class Ground:
     """`None` im Hauptordner und wo keiner ausgecheckt ist."""
     people: frozenset[str] = frozenset()
     """Kennungen derer, die dort sitzen oder zuletzt saßen."""
+    uncommitted: frozenset[str] = frozenset()
+    """Der Teil von `files`, der dort noch offen liegt."""
+    present: frozenset[str] = frozenset()
+    """Der Teil von `people`, der noch da ist."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,13 +89,11 @@ def work_in(office: Office, checkout: Checkout | None, people: Iterable[Person])
     for touched in checkout.repository.touched:
         place = next((each for each in worktrees if each.folder == touched.strand.worktree), None)
         there = seated(place, worktrees, here) if place else []
-        busy = any(map(is_working_there, there))
-        files = _besides(touched.committed, rules)
-        if busy and touched.uncommitted:
-            files |= _besides(touched.uncommitted, rules)
-        if files:
+        present = frozenset(person.id for person in there if is_working_there(person))
+        uncommitted = _besides(touched.uncommitted, rules) if present else frozenset[str]()
+        if files := _besides(touched.committed, rules) | uncommitted:
             ids = frozenset(person.id for person in there)
-            grounds.append(Ground(files, touched.strand.branch, ids))
+            grounds.append(Ground(files, touched.strand.branch, ids, uncommitted, present))
     return Work(tuple(grounds), rules)
 
 
@@ -114,11 +116,17 @@ def in_the_way(card: Ready, person: str | None, dispatch: Dispatch, work: Work) 
             theirs = _own(stake.files, work.rules)
             files = {*meeting(mine, theirs), *touching(theirs, built)}
             found.setdefault(stake.number, set()).update(files)
-    order = _order(dispatch.ready)
+    # Nur wenn auch von ihr schon ein Branch da ist, können zwei aufeinander warten.
+    order = _order(dispatch.ready) if built else {}
     for ground, owner in owners:
-        if person in ground.people or (owner and not _counts(owner, card, person, order)):
+        changed, others = ground.files, _has_others(ground, card, person, dispatch)
+        if person in ground.people or (owner and _is_hers(owner, card, person)):
+            # Darauf baut sie weiter. Was andere dort offen haben, kommt ihr trotzdem in die Quere,
+            # und wem eine Datei gehört, sieht Git nicht: Darum steht keine Karte dabei.
+            changed, owner = ground.uncommitted if others else frozenset[str](), None
+        elif owner and not _counts(owner, card, order):
             continue
-        files = {*touching(mine, ground.files), *(built & ground.files)}
+        files = {*touching(mine, changed), *built.intersection(changed)}
         found.setdefault(owner.number if owner else ground.branch, set()).update(files)
     return tuple(
         InTheWay(
@@ -186,10 +194,22 @@ def _is_mine(stake: Stake, person: str | None) -> bool:
     return person is not None and stake.worker == person
 
 
-def _counts(owner: Stake, card: Ready, person: str | None, order: dict[int, int]) -> bool:
+def _is_hers(owner: Stake, card: Ready, person: str | None) -> bool:
+    return owner.number == card.number or _is_mine(owner, person)
+
+
+def _has_others(ground: Ground, card: Ready, person: str | None, dispatch: Dispatch) -> bool:
+    """Ob dort noch jemand sitzt, an dessen Karte gerade gearbeitet oder geprüft wird."""
+    return any(
+        stake.at_work and stake.worker in ground.present and not _is_hers(stake, card, person)
+        for stake in dispatch.stakes
+    )
+
+
+def _counts(owner: Stake, card: Ready, order: dict[int, int]) -> bool:
     """Liegen beide Karten noch da, und jede hat schon einen Branch, warteten sie sonst für immer
     aufeinander. Darum hält nur die auf, die zuerst dran ist, und nie eine, die auf diese wartet."""
-    if owner.number == card.number or _is_mine(owner, person) or card.number in owner.behind:
+    if card.number in owner.behind:
         return False
     if owner.at_work or owner.number not in order:
         return True

@@ -676,8 +676,7 @@ class Building:
                 self.starting,
                 sources.delivering,
                 sources.grounds,
-                lambda: self._people.value,
-                lambda: self._teams.value,
+                self._readings,
                 self._board_changed,
             )
             if sources.delivering and sources.grounds
