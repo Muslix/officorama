@@ -41,7 +41,7 @@ from officorama.fassung.domain.updating import (
 from officorama.fassung.ports.shelf import Shelf
 from officorama.fassung.ports.workshop import Workshop
 from officorama.shared.language import sentence
-from officorama.shared.pointer import CHECKOUT, FOLDER, PACKAGES, package_in
+from officorama.shared.pointer import CHECKOUT, FOLDER, PACKAGE
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +108,7 @@ def program(folder: str, *, console: bool, windows: bool = os.name == "nt") -> s
 
 
 def installed_uv() -> str:
-    """Wie „Officorama starten.bat“: Der Explorer kennt den Pfad oft erst nach dem Anmelden."""
+    """Wie `start_officorama.bat`: Der Explorer kennt den Pfad oft erst nach dem Anmelden."""
     local, home = os.environ.get("LOCALAPPDATA", ""), str(Path.home())
     usual = (
         os.path.join(local, "Microsoft", "WinGet", "Links"),
@@ -236,7 +236,7 @@ class Installations(Workshop):
         with closing(socket.socket()) as probe:
             probe.bind(("127.0.0.1", 0))
             port = int(probe.getsockname()[1])
-        command = [self._program(folder, console=True), *_start(str(folder)), "--vorfuehrung"]
+        command = [self._program(folder, console=True), *_START, "--vorfuehrung"]
         with _spoken():
             process = switch.start([*command, "--port", str(port)], str(folder))
             try:
@@ -344,7 +344,7 @@ class Installations(Workshop):
             "version": version,
             "name": Path(folder).name if inside else CHECKOUT,
             "ordner": folder,
-            "befehl": [self._program(Path(folder)), *_start(folder), *how, *port],
+            "befehl": [self._program(Path(folder)), *_START, *how, *port],
         }
 
     def _program(self, folder: Path, *, console: bool = False) -> str:
@@ -397,11 +397,9 @@ class Installations(Workshop):
             switch.note(job, state.model_dump(mode="json"))
 
 
-def _start(folder: str) -> tuple[str, ...]:
-    """Diesen Aufruf mit `--port`, `--fenster`, `--nach-update` und `--vorfuehrung` kennt jede
-    Fassung: Eine ältere startet damit die neue und umgekehrt. Vor der Umbenennung hieß nur das
-    Paket anders (ADR 0088)."""
-    return ("-m", package_in(folder) or PACKAGES[0], "start")
+_START = ("-m", PACKAGE, "start")
+"""Diesen Aufruf mit `--port`, `--fenster`, `--nach-update` und `--vorfuehrung` kennt jede Fassung:
+Eine ältere startet damit die neue und umgekehrt."""
 
 
 def _layouts(folder: Path) -> dict[str, int]:

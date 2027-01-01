@@ -14,7 +14,7 @@ from threading import Thread
 
 import pytest
 
-from officorama.fassung.domain.release import archives_of, checksum_of
+from officorama.fassung.domain.release import archive_of, checksum_of
 from officorama.fassung.domain.version import Version
 from tests.unit.test_changelog import FIVE, git, merge
 
@@ -79,10 +79,9 @@ def project(tmp_path: Path) -> Path:
         "LICENSE",
         "vorfuehrung/tag.json",
         "scripts/verknuepfung.ps1",
-        "scripts/teambuero.ico",
+        "scripts/officorama.ico",
         "scripts/ci.sh",
-        "Officorama starten.bat",
-        "Teambüro starten.bat",
+        "start_officorama.bat",
     ):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(name, encoding="utf-8")
@@ -118,7 +117,7 @@ def test_the_release_becomes_visible_with_all_its_files(project: Path, github: G
     merge(project, *FIVE)
     done = publish(project, github)
     assert done.returncode == 0, done.stderr
-    draft, packed, checksum, packed_before, checksum_before, visible = github.calls
+    draft, packed, checksum, visible = github.calls
     wanted = json.loads(draft[2])
     assert (draft[1], wanted["tag_name"], wanted["draft"]) == (
         "/repos/ich/buero/releases",
@@ -127,26 +126,22 @@ def test_the_release_becomes_visible_with_all_its_files(project: Path, github: G
     )
     version = Version.exactly(VERSION)
     assert version
-    # Dieselben Namen sucht das Büro, den zweiten nur eine Fassung von vor der Umbenennung.
-    pairs = ((packed, checksum), (packed_before, checksum_before))
-    for name, (archive, its_sum) in zip(archives_of(version), pairs, strict=True):
-        assert archive[1] == f"/hoch/7/assets?name={name}"
-        assert its_sum[1] == f"/hoch/7/assets?name={checksum_of(name)}"
-        assert its_sum[2].decode() == f"{hashlib.sha256(archive[2]).hexdigest()}  {name}\n"
-    assert packed[2] == packed_before[2]
-    assert packed_before[1].endswith("name=teambuero-v0.2.0.zip")
+    name = archive_of(version)  # Denselben Namen sucht das Büro.
+    assert packed[1] == f"/hoch/7/assets?name={name}"
+    assert checksum[1] == f"/hoch/7/assets?name={checksum_of(name)}"
+    assert checksum[2].decode() == f"{hashlib.sha256(packed[2]).hexdigest()}  {name}\n"
     assert visible[:2] == ("PATCH", "/repos/ich/buero/releases/7")
     assert json.loads(visible[2]) == {"draft": False}
     with zipfile.ZipFile(io.BytesIO(packed[2])) as archive:
         names = {name for name in archive.namelist() if not name.endswith("/")}
         assert archive.read("VERSION").decode() == VERSION
-    assert {"Officorama starten.bat", "Teambüro starten.bat"} <= names
+    assert "start_officorama.bat" in names
     assert "src/officorama/main.py" in names
     assert "LICENSE" in names  # Ohne sie gäbe es das Programm nicht zum Weitergeben.
     assert not {"tests/test_x.py", "scripts/ci.sh"} & names
 
 
-@pytest.mark.parametrize("refuses", ["name=teambuero-v0.2.0.zip.sha256", "/releases/7"])
+@pytest.mark.parametrize("refuses", ["name=officorama-v0.2.0.zip.sha256", "/releases/7"])
 def test_half_a_release_disappears_again(project: Path, github: GitHub, refuses: str) -> None:
     merge(project, *FIVE)
     github.refuses = refuses
@@ -157,5 +152,5 @@ def test_half_a_release_disappears_again(project: Path, github: GitHub, refuses:
 def test_everything_the_archive_names_is_there() -> None:
     listed = SCRIPT.read_text(encoding="utf-8").partition("CONTENTS = (")[2].partition("\n)")[0]
     names = [line.strip().strip('",') for line in listed.splitlines() if line.strip()]
-    assert len(names) == 10
+    assert len(names) == 9
     assert [name for name in names if not (ROOT / name).exists()] == []

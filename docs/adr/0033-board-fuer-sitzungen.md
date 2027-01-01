@@ -29,7 +29,7 @@ währenddessen erneuert. Jedes Wort, das sie dafür mitbekommen, kostet Tokens, 
 - **Antworten des Nutzers kommen in den Briefkasten** ([ADR 0003](0003-briefkasten.md)). Claude Code liest den Text beim Start nur einmal je Gespräch, das zeigte ein Versuch. Setzt das Büro jemanden fort, legt es darum in den neuen Briefkasten,
   was der Nutzer seit dem letzten Schritt dieses Gesprächs geantwortet hat. Kommt der Server erst beim Fortsetzen dazu, liest sie seinen Text; begann sie an einem leeren Board, sagt ihr der Text von damals, dass ab der ersten Karte nur noch
   das Board gilt. Darum steht in diesem Text nichts, was sich ändert: Das bringt der Einstieg ([ADR 0040](0040-einstieg.md)). Ohne Briefkasten nennt `aufgaben` die Antwort, eine Woche lang.
-- **Freigegeben sind genau diese Werkzeuge,** mit `mcp__officorama__*` (vor der Umbenennung unter dem alten Namen, [ADR 0088](0088-bruecke-vom-alten-namen.md)) in der Datei für `--settings`. Sie ändern nur das Board, und das hält alles im Verlauf fest.
+- **Freigegeben sind genau diese Werkzeuge,** mit `mcp__officorama__*` in der Datei für `--settings`. Sie ändern nur das Board, und das hält alles im Verlauf fest.
 
 ## Gemessen
 

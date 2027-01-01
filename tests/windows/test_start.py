@@ -87,12 +87,10 @@ def press_the_button(port: int) -> int:
     return connection.getresponse().status
 
 
-@pytest.mark.parametrize("name", ["Officorama starten.bat", "Teambüro starten.bat"])
 def test_a_double_click_brings_the_office_and_the_button_leaves_nothing_behind(
-    folder: Path, pc: Path, desktop: WindowsDesktop, port: int, tmp_path: Path, name: str
+    folder: Path, pc: Path, desktop: WindowsDesktop, port: int, tmp_path: Path
 ) -> None:
-    """Auch über den Namen von früher: Dorthin zeigen alte Verknüpfungen (ADR 0085)."""
-    start = folder / name
+    start = folder / "start_officorama.bat"
     output = tmp_path / "ausgabe.txt"
     with output.open("wb") as file:
         first = subprocess.run(
@@ -129,37 +127,33 @@ def test_a_double_click_brings_the_office_and_the_button_leaves_nothing_behind(
     assert "Traceback" not in written, written
 
 
-@pytest.mark.parametrize("name", ["Officorama", "Teambuero"])
 def test_the_starter_opens_the_version_in_force(
-    folder: Path, pc: Path, desktop: WindowsDesktop, port: int, tmp_path: Path, name: str
+    folder: Path, pc: Path, desktop: WindowsDesktop, port: int
 ) -> None:
-    """Wie nach einem Update: Der Ordner des Nutzers hat nicht einmal eine `.venv`. Wer das Programm
-    schon vor der Umbenennung hatte, bleibt in seinem Datenordner (ADR 0085)."""
-    pc = pc.with_name(name)
+    """Wie nach einem Update: Der Ordner des Nutzers hat nicht einmal eine `.venv`."""
     version = pc / "fassungen" / "v0.99.0"
     shutil.copytree(folder, version)
     command = ["uv", "sync", "--locked", "--no-dev"]
     subprocess.run(command, cwd=version, capture_output=True, check=True, timeout=300)
     pointer = f"v0.99.0\r\n{version}\r\n"
     (pc / "fassung.txt").write_text(pointer, encoding="utf-8", newline="")
-    start = folder / "Officorama starten.bat"
+    start = folder / "start_officorama.bat"
     subprocess.run([start, "--port", str(port)], check=True, timeout=60)
     eventually("das Büro antwortet", lambda: is_open(HOST, port))
     assert not (folder / ".venv").exists()
-    assert [each.name for each in pc.parent.iterdir()] == [name]
+    assert [each.name for each in pc.parent.iterdir()] == [pc.name]
     assert press_the_button(port) == 204
     eventually("alle Prozesse sind weg", lambda: not running(version, port), 20)
 
 
-@pytest.mark.parametrize("name", ["Officorama", "Teambuero"])
 @pytest.mark.parametrize(
     ("chosen", "said"),
     [("de", "Es fehlt das Programm uv."), ("en", "The program uv is missing.")],
 )
 def test_without_uv_the_starter_says_so_in_the_chosen_language(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str, said: str, name: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str, said: str
 ) -> None:
-    own = tmp_path / "Lokal" / name
+    own = tmp_path / "Lokal" / "Officorama"
     own.mkdir(parents=True)
     settings = json.dumps({"sprache": chosen})
     (own / "einstellungen.json").write_text(settings, encoding="utf-8", newline="\n")
@@ -169,7 +163,7 @@ def test_without_uv_the_starter_says_so_in_the_chosen_language(
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     folder = tmp_path / "Übung & Spaß"
     folder.mkdir()
-    start = Path(shutil.copy(REPO / "Officorama starten.bat", folder))
+    start = Path(shutil.copy(REPO / "start_officorama.bat", folder))
     ended = subprocess.run([start], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
     assert ended.returncode == 1
     output = ended.stdout.decode("ascii", errors="replace")
@@ -207,17 +201,6 @@ def powershell(*arguments: str) -> str:
     return result.stdout.decode(errors="replace")
 
 
-def link_from_before(path: Path, home: Path, arguments: str = "") -> bytes:
-    """Eine Verknüpfung, wie sie das Skript vor dem neuen Namen anlegte."""
-    powershell(
-        "-Command",
-        f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{path}');"
-        f"$s.TargetPath = '{home / 'Teambüro starten.bat'}'; $s.WorkingDirectory = '{home}';"
-        f"$s.Arguments = '{arguments}'; $s.Save()",
-    )
-    return path.read_bytes()
-
-
 def test_the_shortcut_is_only_where_the_user_wants_it(folder: Path, tmp_path: Path) -> None:
     desk, login = tmp_path / "Schreibtisch für mich", tmp_path / "Autostart"
     desk.mkdir()
@@ -228,8 +211,6 @@ def test_the_shortcut_is_only_where_the_user_wants_it(folder: Path, tmp_path: Pa
         powershell("-File", script, *places)
         assert [path.name for path in desk.iterdir()] == ["Officorama.lnk"]
         assert not list(login.iterdir())
-        # Beim zweiten Mal liegt noch eine von früher daneben: Die neue ersetzt sie.
-        link_from_before(desk / "Teambüro.lnk", folder)
     powershell("-File", script, *places, "-Autostart")
     shortcut = login / "Officorama.lnk"
     assert shortcut.exists()
@@ -238,35 +219,21 @@ def test_the_shortcut_is_only_where_the_user_wants_it(folder: Path, tmp_path: Pa
         f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{shortcut}');"
         "Test-Path -LiteralPath $s.TargetPath; Test-Path -LiteralPath $s.WorkingDirectory;"
         "Test-Path -LiteralPath $s.IconLocation.Split(',')[0];"
-        "(Split-Path -Leaf $s.TargetPath) -eq 'Officorama starten.bat'",
+        "(Split-Path -Leaf $s.TargetPath) -eq 'start_officorama.bat'",
     )
     assert seen.split() == ["True"] * 4
 
 
-def test_a_new_shortcut_keeps_the_port_of_the_old_one(folder: Path, tmp_path: Path) -> None:
-    """Die README rät zu `--port` in der Verknüpfung, wenn 8787 belegt ist."""
+def test_a_shortcut_made_again_keeps_its_port(folder: Path, tmp_path: Path) -> None:
+    """Die Anleitung rät zu `--port` in der Verknüpfung, wenn 8787 belegt ist."""
     desk = tmp_path / "Schreibtisch"
     desk.mkdir()
-    link_from_before(desk / "Teambüro.lnk", folder, "--port 9000")
-    for _ in range(2):  # Beim zweiten Mal gibt es die alte nicht mehr. Der Port bleibt trotzdem.
-        powershell("-File", str(folder / "scripts" / "verknuepfung.ps1"), "-Desktop", str(desk))
-        assert [path.name for path in desk.iterdir()] == ["Officorama.lnk"]
-        seen = powershell(
-            "-Command",
-            "(New-Object -ComObject WScript.Shell)"
-            f".CreateShortcut('{desk / 'Officorama.lnk'}').Arguments",
-        )
-        assert seen.strip() == "--port 9000"
-
-
-@pytest.mark.parametrize("arguments", ["", "--port 9000"])
-def test_a_shortcut_with_the_old_name_to_somewhere_else_stays(
-    folder: Path, tmp_path: Path, arguments: str
-) -> None:
-    desk = tmp_path / "Schreibtisch"
-    desk.mkdir()
-    old = desk / "Teambüro.lnk"
-    mine = link_from_before(old, tmp_path, arguments)
-    powershell("-File", str(folder / "scripts" / "verknuepfung.ps1"), "-Desktop", str(desk))
-    assert old.read_bytes() == mine
-    assert (desk / "Officorama.lnk").exists()
+    script = ("-File", str(folder / "scripts" / "verknuepfung.ps1"), "-Desktop", str(desk))
+    link = (
+        f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{desk / 'Officorama.lnk'}');"
+    )
+    powershell(*script)
+    powershell("-Command", f"{link} $s.Arguments = '--port 9000'; $s.Save()")
+    powershell(*script)
+    assert [path.name for path in desk.iterdir()] == ["Officorama.lnk"]
+    assert powershell("-Command", f"{link} $s.Arguments").strip() == "--port 9000"

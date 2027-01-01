@@ -118,8 +118,10 @@ dessen Tisch. Ist der Empfänger nicht da, legt sie einen Zettel auf den Tisch. 
   niemand gelesen hat, mit „Zum Prüfen zeigen“. An jedem Zettel kann der Nutzer ihn ersetzen oder für überholt erklären, an ungelesenen und an Vorschlägen auch „Gilt noch“ sagen.
 - **Aufgefallen** steht zwischen Suche und Wissen: alles Offene mit Art, Beleg, für wen, wem es auch auffiel und was daraus wurde, dazu wie viele es sind. „Auch Erledigtes“ zeigt Verteiltes und Geschlossenes, „Etwas dazulegen“ nimmt auf, was dem Nutzer auffiel, und „Schließen“ fragt nach dem Grund.
 - **Kasten am Brett:** Unter dem Brett hängt ein Kasten mit Schlitz. Je offenem Beitrag schaut ein Zettel heraus, höchstens so viele, wie hineinpassen. Ein Klick darauf öffnet das Brett.
-- **Arbeitsregeln:** Zwischen Brett und Tür hängt eine Tafel „Regeln“. Je geltender Arbeitsregel (6) steht dort ein Strich, höchstens 30, je Vorschlag der Leitung hängt ein bernsteinfarbener Zettel daran, höchstens drei, bis der Nutzer entschieden hat.
-  Text steht dort keiner. Ein Klick öffnet die Ansicht „Team“ gleich bei den Arbeitsregeln, auch wenn es noch keine gibt.
+- **Arbeitsregeln:** Zwischen Brett und Tür hängt eine Tafel „Regeln“. Je geltender Arbeitsregel (6) steht dort ein Strich, höchstens 30, je Vorschlag der Leitung hängt ein bernsteinfarbener Zettel daran, höchstens drei, bis der Nutzer entschieden hat. Neben den Zetteln stehen nur so viele Striche, wie noch Platz haben.
+  Text steht dort keiner. Ein Klick legt die **Ansicht „Arbeitsregeln“** über den Raum, auch wenn es noch keine gibt. Ganz oben stehen die Vorschläge der Leitung, mit „So machen“, „Ändern“ und „Nicht“, darunter, was gilt, geordnet danach, für wen: zuerst „Für alle“, dann je Rolle, dann für mehrere („Leitung und Prüfer“). Jede Regel steht genau einmal da, mit Text, von wem und seit wann, und Verlauf. Am Ende steht, was nicht mehr gilt.
+  „Neue Regel“ steht oben neben der Überschrift. ↑ und ↓ verschieben innerhalb der Gruppe; was in anderen Gruppen steht, behält seinen Platz in der Reihenfolge (6). Passen für eine Rolle nicht alle in den Einstieg, steht das über den Gruppen.
+  Stehen in den Dateien des Teams noch Regeln, sagt es ein Kasten: „Noch gilt auch docs/team/ABLAUF.md …“, mit „Aufs Board holen …“ (3.13). Nach dem Übernehmen steht der Nutzer wieder hier.
 - **Glas mit Zetteln:** Gibt es neue Ideen, steht auf dem Besprechungstisch ein Glas, je Idee mit einem Zettel, höchstens sieben. Darüber steht, wie viele es sind. Ein Klick öffnet sie. Sind alle entschieden, ist es weg.
 - **Aufhängen** ist ein Gang wie der zu einem Kollegen und zählt zu den dreien. Der Zettel hängt, sobald die Person ihn loslässt. Ist sie nicht da, fällt der Gang weg oder ist „Bewegung“ aus, hängt er
   sofort. In der großen Ansicht steht er in jedem Fall gleich. Neu ist ein Zettel nur, wenn mehr dastehen als vorher: Ein verbessertes Wort schickt niemanden los.
@@ -175,8 +177,7 @@ Meeting, „Feierabend“ (8) und die Feierabend-Ampel, Schalter für Bewegung, 
   entsteht und woran das Büro es erkannt hat, darunter die vorgeschlagenen Rollen zum Anhaken, jede mit einem Satz, was sie macht. Rechts stehen die Regeln zum Anfangen, jede mit Haken und änderbar, und für wen sie gilt, wenn nicht für alle. Im Projekt entsteht nichts. Danach steht dort, dass Rollen und Regeln am Board sind und mit welchem Satz eine Sitzung anfängt.
 - **Ansicht „Team“** öffnet der Knopf unten links im Raum, zwischen „Tagesverlauf“ und „Schlanke Sitzungen“. Links steht jede Rolle des Büros mit ihrer Aufgabe, wer sie gerade hat oder seit wann niemand mehr, womit sie startet (Modell und Aufwand oder „Wie für alle“, 8), bei einer eigenen, was auf ihrem Tisch steht, beides zum Auswählen, und das Häkchen „Prüft Karten mit, wenn der Tester nicht kann“ (8), das beim Prüfer fest aus ist und beim Tester fehlt; darunter die
   ausgeblendeten. „Neue Rolle“ oben neben der Überschrift öffnet darunter das Formular für eine neue (10). Rechts steht, dass jede Änderung sofort gilt, oder was mit einer Tabelle der Rollen in `ABLAUF.md` zu tun ist (10).
-  Unter den Rollen stehen die **Arbeitsregeln** (6), „Arbeitsregeln“ oben führt gleich dorthin: was gilt, in der Reihenfolge des Nutzers, für wen, von wem und seit wann, mit Verlauf; darüber, was die Leitung vorschlägt, darunter, was nicht mehr gilt.
-  Stehen in den Dateien des Teams noch Regeln, sagt es ein Kasten darüber: „Noch gilt auch docs/team/ABLAUF.md …“, mit „Aufs Board holen …“ (3.13).
+  Unter den Rollen sagt eine Zeile, wie viele Arbeitsregeln (6) gelten, und „Zur Tafel“ öffnet sie.
 - **Ansicht „Team starten“** (8): In einem leeren Büro öffnet sie ein großer Knopf mitten im Raum, sonst „Team starten“ in der Leiste oben. Links stehen die festen Teams, rechts wer kommt, jeder mit Haken, womit er beginnt
   und was er braucht, darunter der Knopf zum Starten. Kommt gerade eines, steht dort und in der Leiste, wie weit es ist.
 - **Ansicht „Feierabend“** (8) öffnet der Knopf „Feierabend“ in der Leiste oben. Er steht dort, solange jemand da ist, und sagt danach, wie viele fertig sind. Vorher steht links, wer Bescheid bekommt, jeder mit Haken und dem, was er gerade tut,
@@ -192,7 +193,7 @@ Meeting, „Feierabend“ (8) und die Feierabend-Ampel, Schalter für Bewegung, 
 - **Sprache:** `DE` und `EN` in der Leiste oben wirken sofort, ohne Neuladen: Offene Karte, Ansicht und Entwürfe bleiben. Die Wahl gilt für diesen PC, auch nach einem Neustart. Beim ersten Start gilt die
   Sprache von Windows, und wenn das nicht Deutsch ist, Englisch. Zahlen, Uhrzeiten und Datum folgen der Sprache, Englisch in britischer Schreibweise. Was Menschen und Sitzungen geschrieben haben, wird nie
   übersetzt. Die ganze Oberfläche gibt es in beiden Sprachen, samt Schildern im Raum, Tooltips und dem, was Bildschirmleser hören. Ihr folgen auch der Titel des
-  Ordnerdialogs, die Befehle in der Konsole samt Hilfe, der Bericht von `officorama pruefen` (7) und die Meldungen von `Officorama starten.bat`. Namen der Befehle und Schalter, Felder und feste Werte in JSON bleiben. **Was in ein Projekt oder an eine Sitzung geht, folgt nicht der Oberfläche,** sondern der Sprache des Büros (4). Welches Wort wie heißt, steht in DESIGN.md, warum so, in [ADR 0024](adr/0024-zwei-sprachen.md).
+  Ordnerdialogs, die Befehle in der Konsole samt Hilfe, der Bericht von `officorama pruefen` (7) und die Meldungen von `start_officorama.bat`. Namen der Befehle und Schalter, Felder und feste Werte in JSON bleiben. **Was in ein Projekt oder an eine Sitzung geht, folgt nicht der Oberfläche,** sondern der Sprache des Büros (4). Welches Wort wie heißt, steht in DESIGN.md, warum so, in [ADR 0024](adr/0024-zwei-sprachen.md).
 - **Leiste unten:** CPU, GPU und RAM als Balken mit Zahl, gemessen am ganzen Rechner. Die Spalten sind der Rechner, jede Person des Büros mit ihrer Taste, jedes andere Büro und was sonst läuft.
   Zusammen ergeben sie den Rechner. Rechts daneben stehen der Verbrauch des Teams heute (vor dem Gebäude der aller Büros) und der Stand beider Limits; ein Klick öffnet die Ansicht „Verbrauch“.
 - **Ansicht „Verbrauch“** (`V`), liegt über dem Raum, auch über einer großen Ansicht, und geht mit `V` oder `Esc` wieder zu: oben Woche und 5 Stunden mit Stand, Vorhersage und Neubeginn. Darunter je Büro und über alle Büros der Verbrauch
@@ -795,7 +796,7 @@ Das Büro arbeitet am Board und zeigt aus den beiden Dateien nichts an (3.9). Wa
   Abschicken muss sie der Nutzer, das Büro löscht nichts. Ist eine Datei laut ihrer Uhrzeit neuer als die Übergabe ihrer Rolle am Board, nennt die Nachricht sie zuerst. Mehr folgt daraus nicht, denn nach dem Wechsel eines Branches ist jede Datei neu. Eine Datei, die sich nicht lesen lässt, steht als nicht lesbar da und nicht zum Wegräumen.
 - **Was danach noch jemand an Aufgaben oder Zetteln in `AUFGABEN.md` oder `BRETT.md` schreibt,** gilt nicht, und das Büro meldet es nicht. Dass das Board gilt, hören Sitzungen beim Start (8).
 
-**Arbeitsregeln** aus `ABLAUF.md`, `LEITUNG.md` und aus `AUFGABEN.md` die Abschnitte „Regeln …“ und „Absprachen“ und was sich darüber im Kopf selbst eine Regel nennt („Für alle: …“, „Gilt weiter: …“), holt der Nutzer auf eigenen Knopfdruck, in der Ansicht „Team“ (2). Warum so: [ADR 0079](adr/0079-regeln-aus-den-dateien.md).
+**Arbeitsregeln** aus `ABLAUF.md`, `LEITUNG.md` und aus `AUFGABEN.md` die Abschnitte „Regeln …“ und „Absprachen“ und was sich darüber im Kopf selbst eine Regel nennt („Für alle: …“, „Gilt weiter: …“), holt der Nutzer auf eigenen Knopfdruck, an der Tafel „Arbeitsregeln“ (2). Warum so: [ADR 0079](adr/0079-regeln-aus-den-dateien.md).
 
 - **Bis dahin gelten die Dateien weiter,** und das Büro sagt es an dieser einen Stelle deutlich.
 - **Vorschau:** links jeder Absatz, jeder Punkt und jede Zeile einer Tabelle unter ihrer Überschrift, mit Haken, Text und „für wen“, beides änderbar. Unterpunkte bleiben bei ihrem Punkt, ein Satz mit Doppelpunkt steht vor jedem Punkt seiner Liste. Steht dasselbe an zwei Stellen, kommt es einmal. Mehr als 1.000 Zeichen werden zwischen zwei Sätzen geteilt.
@@ -870,7 +871,7 @@ Neben der Frage nach neuen Versionen (12.1) und dem Zusammenführen (3.4) die ei
 
 - **Welcher Dienst,** sagt die Adresse von `origin`: `github.com` ist GitHub, jeder andere Server gilt als Forgejo. Bevor der Nutzer verbindet, steht da, wohin gefragt und was dabei geschickt wird. **Nur mit diesem Server** wird verbunden. Nennt `origin` ihn über SSH, steht dort nur der Rechner; Schema und Anschluss der
   Webseite kann der Nutzer dann ändern, etwa `http://forgejo:3000`, den Rechner nicht. Bei einer Adresse ohne Verschlüsselung warnt es. Zeigt `origin` später auf einen anderen Server oder auf keinen, fragt das Büro niemanden, bis er neu bestätigt, und „Für dich“ sagt nichts mehr vom alten. Trennen lässt sich die alte Verbindung auch dann.
-- **Anmeldung:** Bei GitHub gilt, was `gh` auf dem PC schon hat; das Büro fragt `gh` jedes Mal und merkt es sich nicht. Für Forgejo legt der Nutzer ein Token an, das nur lesen darf (`repository` und `user`). Es liegt in der Windows-Anmeldeinformationsverwaltung unter `Officorama:<Server>`, nie in einer Datei, einem Protokoll oder der Seite. Eines von vor der Umbenennung unter `Teambuero:<Server>` gilt weiter, bis es ein neues gibt, und Trennen löscht beide ([ADR 0085](adr/0085-name-officorama.md)).
+- **Anmeldung:** Bei GitHub gilt, was `gh` auf dem PC schon hat; das Büro fragt `gh` jedes Mal und merkt es sich nicht. Für Forgejo legt der Nutzer ein Token an, das nur lesen darf (`repository` und `user`). Es liegt in der Windows-Anmeldeinformationsverwaltung unter `Officorama:<Server>`, nie in einer Datei, einem Protokoll oder der Seite.
   „Verbindung trennen“ löscht es, wenn kein anderes Büro diesen Server benutzt; wird ein Büro geschlossen, bleibt es.
 - **Offene Pull Requests,** bei GitHub die neuesten 50, bei Forgejo 20, der Rest als Zahl mit Link: Titel, Branch, Person (wer hier im Worktree dieses Branches sitzt, sonst der Name beim Dienst), Alter, Prüfungen (laufen, grün, rot mit Namen, abgebrochen, keine), Konflikt, Freigabe, Entwurf. Dazu die letzten zehn Commits auf dem Hauptbranch mit ihren Prüfungen. Ein Klick öffnet die Seite dort.
   Gab es noch nie einen, steht da „Hier wird direkt zusammengeführt“.
@@ -1295,25 +1296,25 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
   "karten": [{
     "nummer": 12, "titel": "Der Kran hält die Kiste", "fertig_wenn": "…", "spalte": "ideen | als_naechstes | in_arbeit | pruefen | fertig", "platz": 0,
     "prioritaet": "dringend | hoch | normal | niedrig", "fuer": {"name": "Spiel", "person": null},
-    "hat": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}],
+    "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
     "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
     "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
     "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
   }],
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
     "fassung": 1, "bisher": "F1", "ausgeblendet": false, "dateien": ["art/kran.webp"],
     "fuer": "Grafik", "geht_an": "Grafik", "zustellung": {"stand": "wartet | unterwegs | zugestellt | nicht_zustellbar | nur_am_board", "an": "Grafik", "zeit": "…"},
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
   }],
   "wissen": [{
     "nummer": 13, "art": "entscheidung | technik | stolperfalle", "titel": "Bei Sturm offen?", "text": "Ja", "grund": "…", "beleg": "…", "fuer": ["Spiel"],
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "zeit": "…", "frage": 11, "vorschlag": false, "ueberholt": false, "ersetzt_durch": 14, "pruefen_ab": "…", "ausgeblendet": false
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "zeit": "…", "frage": 11, "vorschlag": false, "ueberholt": false, "ersetzt_durch": 14, "pruefen_ab": "…", "ausgeblendet": false
   }],
   "beitraege": [{
     "nummer": 5, "art": "jetzt | technik | stolperfalle | ablauf", "text": "…", "beleg": "…", "fuer": ["Grafik"],
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "zeit": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "zeit": "…",
     "auch": [{"wer": {"id": "…", "name": "Kai", "rolle": "Industrie"}, "zeit": "…", "text": "…", "beleg": "…"}],
     "ausgang": "wartet | vorgemerkt | beschlossen | verteilt | geschlossen", "bekamen": [{"wer": {"id": "…", "name": "Grafik", "rolle": "Grafik"}, "zeit": "…"}],
     "wissen": 13, "geschlossen": {"wer": {"id": "…", "name": "Leitung", "rolle": "Leitung"}, "zeit": "…", "grund": "…"}
@@ -1343,7 +1344,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
 {
   "nummer": 12, "titel": "Der Kran hält die Kiste", "fertig_wenn": "…", "spalte": "ideen | als_naechstes | in_arbeit | pruefen | fertig", "platz": 0,
   "prioritaet": "dringend | hoch | normal | niedrig", "fuer": {"name": "Spiel", "person": null},
-  "hat": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}],
+  "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
   "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
   "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
   "nachweis": {
@@ -1355,7 +1356,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
   "beschreibung": "…", "dateien": ["game/hafen/kran.gd"], "nutzen": "…", "aufwand": "klein | mittel | gross", "erster_schritt": "…",
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
     "fassung": 1, "bisher": "F1", "ausgeblendet": false, "dateien": ["art/kran.webp"],
     "fuer": "Grafik", "geht_an": "Grafik", "zustellung": {"stand": "wartet | unterwegs | zugestellt | nicht_zustellbar | nur_am_board", "an": "Grafik", "zeit": "…"},
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
@@ -1825,7 +1826,7 @@ Jede Antwort auf die folgenden ist wieder das Ganze, wie es danach dasteht:
   "nicht_committet": 21,
   "branches": [{
     "name": "kran", "letzter": {"id": "…", "titel": "Greifer des Krans umgebaut", "zeit": "…"}, "vor": 2, "hinter": 5, "ungepusht": 1, "hinter_origin": 0,
-    "person": "…", "wer": "Kräne steuern", "stand": "arbeit | wartet | fertig", "da": true, "uebernommen": "ganz | inhaltlich",
+    "person": "…", "wer": "Kevin", "stand": "arbeit | wartet | fertig", "da": true, "uebernommen": "ganz | inhaltlich",
     "worktree": {"name": "kran", "hauptordner": false, "fehlt": false}, "nicht_committet": 3,
     "zusammenfuehren": {"stand": "glatt | konflikt | unverwandt | unbekannt", "dateien": ["game/hafen/wasser.gd"], "weitere": 0},
     "aufholen": "moeglich | noetig", "karte": 12
@@ -2010,7 +2011,7 @@ Vorführung gilt es, bis das Programm endet.
 
 409: Es geht gerade nicht, `detail` nennt den Grund als ganzen Satz. Ab dem Umschalten sagt auch jeder Start einer Sitzung mit 409 ab.
 
-`POST /api/beenden` beendet das Programm (12), Antwort 204. `GET /health` antwortet `{"status": "ok", "programm": "teambuero"}`, sobald das Büro offen ist; der alte Name bleibt, weil ältere Versionen ihn vergleichen ([ADR 0088](adr/0088-bruecke-vom-alten-namen.md)).
+`POST /api/beenden` beendet das Programm (12), Antwort 204. `GET /health` antwortet `{"status": "ok", "programm": "officorama"}`, sobald das Büro offen ist.
 
 **Steuern** (Abschnitt 8), alles `POST`, im Stand nach höchstens zwei Sekunden:
 
@@ -2081,7 +2082,7 @@ Was er nicht braucht, bleibt vorgemerkt, oder er schließt es mit Grund. Alles z
 - **Er kann es der Leitung überlassen,** je Büro (3.15), voreingestellt ist es aus. Dann liest sie den Vorschlag mit `regel_entscheiden` (8) und bestätigt, ändert oder lehnt mit Grund ab. In „Für dich“ und „Zahlen“ steht er weiter, mit dem Zusatz, dass die Leitung entscheidet. Der Nutzer kann ihr zuvorkommen; entscheiden beide zugleich, gilt die erste Entscheidung. Hat die Leitung das Meeting selbst geleitet, entscheidet er. Stellt er es um, während ein Vorschlag wartet, gilt das sofort. Beenden kann sie keine Regel.
 - **An der Änderung steht,** wer zuletzt über sie entschieden hat und wann.
 - **Danach sagt es das Büro weiter:** Die Regel steht im Einstieg jeder Rolle, für die sie gilt, und kommt laufenden Sitzungen leise in den Briefkasten, ohne sie zu wecken. Hat sie dort unter den Arbeitsregeln keinen Platz, kommt sie auch dann in den Briefkasten. Zieht der Nutzer den Hinweis zurück, kommt er nicht wieder. An der Änderung steht, wer sie kennt, und gemessen wird ab dem Ersten. Gilt sie nicht mehr, hören es genau die, die sie kannten. Vorgaben des Nutzers und Berechtigungen ändert sie nie, egal, wer sie bestätigt hat: Verlangt ein Vorschlag das, lehnt die Leitung ihn ab und fragt den Nutzer.
-- **Beenden** kann er jede geltende Regel in „Zahlen“ (7.1) und in der Ansicht „Team“.
+- **Beenden** kann er jede geltende Regel in „Zahlen“ (7.1) und an der Tafel „Arbeitsregeln“ (2).
 
 **Ob es sich lohnt,** steht hinter „Meeting …“ oben, sobald drei Meetings am Board gehalten sind, und danach nach je drei weiteren neu:
 
@@ -2095,10 +2096,10 @@ Warum so: [ADR 0077](adr/0077-meeting-mit-moderator.md).
 
 **Arbeitsregeln** sagen, wie das Team arbeitet. Sie stehen am Board (3.9), eine Datei im Projekt braucht es dafür nicht. Was in einer steht, holt der Nutzer einmal herüber (3.13). `CLAUDE.md` und `.claude/rules` bleiben Dateien, sie gelten für den Code.
 
-- **Der Nutzer** legt in der Ansicht „Team“ (2) Regeln an, ändert, ordnet und beendet sie, für alle oder für bestimmte Rollen. Das gilt sofort. Beendete bleiben mit Verlauf stehen.
-- **Die Leitung** kann eine vorschlagen. Sie steht in „Für dich“ (11) und in der Ansicht „Team“ und gilt erst mit seinem Ja; er kann sie dabei ändern.
+- **Der Nutzer** legt an der Tafel „Arbeitsregeln“ (2) Regeln an, ändert, ordnet und beendet sie, für alle oder für bestimmte Rollen. Das gilt sofort. Beendete bleiben mit Verlauf stehen.
+- **Die Leitung** kann eine vorschlagen. Sie steht in „Für dich“ (11) und an der Tafel und gilt erst mit seinem Ja; er kann sie dabei ändern.
 - **Es ist eine Liste** mit denen aus einem Meeting. Die behalten Messung und Urteil (7.1) und stehen, bis der Nutzer sie einordnet, am Ende. Dieselbe Regel gilt nie zweimal.
-- **Ändert sich eine, während er sie ändert,** etwa in einem zweiten Fenster, wird nicht gespeichert. Er erfährt es, sieht den neuen Text, und seiner bleibt im Feld stehen.
+- **Ändert sich eine, während er sie ändert,** etwa in einem zweiten Fenster, wird nicht gespeichert. Er erfährt es, sieht den neuen Text, und seiner bleibt im Feld stehen, auch wenn die Regel jetzt für andere gilt. Gibt es sie oder den Vorschlag nicht mehr, steht sein Text danach unter „Neue Regel“.
 - **Jede Sitzung liest ihre** im Einstieg (8), ganz und in dieser Reihenfolge. Passen nicht alle hinein, steht dort, wie viele fehlen, und die Ansicht nennt die Rollen, bei denen es so ist.
 - **Laufende Sitzungen erfahren jede Änderung** als stillen Hinweis (8): was neu ist, was jetzt anders lautet und was nicht mehr gilt, mehrere auf einmal in einem. Eine andere Reihenfolge oder ein neuer Name einer Rolle ist keine Nachricht wert.
 - **Sie ist Markdown** und steht im Büro auch so da, hier und in „Für dich“: Fettes, Kursives, Code und Listen, nie HTML ([ADR 0031](adr/0031-gespraech.md)). Nur im Feld zum Ändern steht sie mit ihren Zeichen, genau wie gespeichert, und so bekommen sie auch die Sitzungen.
@@ -2409,7 +2410,7 @@ das Protokoll, ist es weg.
   - **Dazunehmen:** Name und Aufgabe nach denselben Regeln wie oben. Die Rolle lässt sich sofort starten. Im Projekt ändert das nichts.
   - **Name und Aufgabe ändern** geht auch, während jemand mit der Rolle arbeitet: Platz, Karten, Wissen, Übergaben und Gespräch bleiben ihre. Die Leitung behält ihren Namen, denn daran erkennt sie das Büro.
   - **Wer es wissen muss, erfährt es** mit seinem nächsten Schritt, als stiller Hinweis, der niemanden weckt (8), in der Sprache des Büros: einen neuen Namen und eine neue Rolle alle im Büro, eine neue Aufgabe nur, wer die Rolle hat. Wer neu startet, liest das Team im Einstieg (8). Nur was mit der einmaligen Übernahme gilt (unten), sagt dem Team niemand eigens: Wer den alten Namen nennt, meint schon die Rolle von heute, und der nächste Einstieg nennt den neuen.
-  - **Arbeitsregeln** ändert der Nutzer an derselben Stelle (6). Heißt eine Rolle anders, gelten ihre weiter für sie.
+  - **Arbeitsregeln** ändert der Nutzer an ihrer Tafel (6). Heißt eine Rolle anders, gelten ihre weiter für sie.
   - **Ausstattung:** Bei jeder eigenen Rolle, auch beim Dazunehmen, wählt der Nutzer aus derselben Liste wie oben, was auf ihrem Tisch steht (2). Es gilt sofort und nur auf diesem PC. Eine Rolle,
     die das Büro kennt, bringt ihre Ausstattung mit. Heißt eine Rolle anders, behält sie Tisch und Ausstattung; wer gerade mit ihr arbeitet, bleibt sitzen (4).
   - **Einmal übernommen** werden beim ersten Blick nach dem Update die Tabelle aus `ABLAUF.md` und was der Nutzer an ihr geändert hatte und noch nicht darin stand; ohne die Datei die eigene Liste. Die Ansicht sagt, wann und welche. Ein Name, den das Büro nicht annimmt, wird genannt. Ist die Datei nicht zu lesen, wartet das Büro,
@@ -2437,7 +2438,7 @@ das Protokoll, ist es weg.
   - **Der Browser muss zustimmen.** Er fragt beim Einschalten. Darf er noch nicht oder nicht mehr, steht das in den Einstellungen an der Zeile. Darf er, steht dort, dass auch Windows sie blockieren kann und wo das zu ändern ist: Der Browser meldet sie auch dann als gezeigt.
   - **Das Fenster muss offen sein,** auch verkleinert. Ist es zu, meldet niemand etwas.
 - **Neue Ideen** (3.9) sind je Büro eine Zeile, „7 neue Ideen“, unter den Fragen und über den Warnungen. Ein Klick öffnet sie zum Durchgehen. Sie eilen nicht: kein Ton, und im Fenstertitel zählen sie nicht mit.
-- **Eine Arbeitsregel, die die Leitung vorschlägt** (6), steht ebenfalls unter den Fragen, mit denselben drei Knöpfen. Ein Klick darauf führt in die Ansicht „Team“. Auch sie eilt nicht.
+- **Eine Arbeitsregel, die die Leitung vorschlägt** (6), steht ebenfalls unter den Fragen, mit denselben drei Knöpfen. Ein Klick darauf öffnet die Tafel „Arbeitsregeln“. Auch sie eilt nicht.
 - **Eine Änderung aus einem Meeting** (6) steht unter den Fragen, mit dem Satz, für wen er gilt und wie es bisher ist: „So machen“, „Ändern“ und „Nicht“. Entscheidet die Leitung (6), steht das dabei, und die Knöpfe bleiben. Ist wieder ein Meeting **fällig**, steht das hier mit „Meeting einberufen“, außer wenn es zum Feierabend ohnehin kommt. Beides eilt nicht: kein Ton, und im Fenstertitel zählt es nicht mit.
 - **Pull Requests** (3.16), die auf den Nutzer warten, sind je Büro eine Zeile über den Ideen, mit dem Titel oder ihrer Zahl. Ein Klick zeigt sie in der Git-Ansicht. Auch sie zählen im Fenstertitel nicht mit. Je Büro lässt sich das unter „Einstellungen“ abschalten, zusammen mit der Warnung, dass der Hauptbranch rot ist.
 - **Neues in der Mediathek** (3.11) ist je Büro eine Zeile, „4 neue Bilder zum Ansehen“ oder, wenn auch anderes dabei ist, „4 neue Einträge in der Mediathek“, unter den Ideen und so leise wie sie. Ein Klick öffnet die Mediathek mit dem Filter „Neu“. In den Einstellungen lässt sie sich je Büro abschalten.
@@ -2489,22 +2490,22 @@ Warum die Warnungen so sind: [ADR 0023](adr/0023-warnungen.md) und [ADR 0030](ad
 
 ## 12. Starten und beenden
 
-- **`Officorama starten.bat`** ist der eine Weg für den Alltag: Doppelklick, und das Büro ist da. Die Datei richtet beim ersten Mal ein und startet das Programm ohne Konsole, nach einem Update immer die Version, die gilt. `Teambüro starten.bat` heißt sie von früher her auch noch und tut dasselbe ([ADR 0085](adr/0085-name-officorama.md)).
+- **`start_officorama.bat`** ist der eine Weg für den Alltag: Doppelklick, und das Büro ist da. Die Datei richtet beim ersten Mal ein und startet das Programm ohne Konsole, nach einem Update immer die Version, die gilt.
 - **Eigenes Fenster** ohne Adresszeile, in Edge, oder in Brave oder Chrome, wenn das der Standard-Browser ist. Fehlen alle drei, öffnet sich ein Reiter im Standard-Browser.
 - **Nie zwei Büros:** Läuft es schon, kommt nur das offene Fenster nach vorn, oder ein neues, wenn es zu war. Das gilt auch für zwei schnelle Klicks.
 - **„Büro schließen“** in der Leiste oben beendet das Programm und schließt das Fenster. Die Sitzungen laufen weiter; sind Terminals versteckt, fragt es vorher (8). Geht das Fenster nicht von selbst zu, steht darin, dass Schluss ist. Wer nur das
   Fenster schließt, lässt das Programm laufen: Der Verlauf (3.8) schreibt weiter mit.
-- **Verknüpfung** auf dem Desktop und Start bei der Anmeldung gibt es nur, wenn der Nutzer es will: beides mit `scripts/verknuepfung.ps1`, den Start bei der Anmeldung auch in den Einstellungen (3.15). Beide Wege legen dieselbe Verknüpfung an; löscht er sie, ist der Schalter aus. Eine von früher, „Teambüro“, zählt ebenso, und eine neue ersetzt sie samt ihren Angaben, etwa `--port 8790`: Es gibt nie zwei. Startet sie etwas anderes, bleibt sie, wie sie ist.
+- **Verknüpfung** auf dem Desktop und Start bei der Anmeldung gibt es nur, wenn der Nutzer es will: beides mit `scripts/verknuepfung.ps1`, den Start bei der Anmeldung auch in den Einstellungen (3.15). Beide Wege legen dieselbe Verknüpfung an; löscht er sie, ist der Schalter aus. Legt er sie noch einmal an, behält sie ihre Angaben, etwa `--port 8790`.
 - **Geht etwas schief,** sagt es eine Meldung von Windows, denn eine Konsole gibt es nicht. Einzelheiten stehen in `%LOCALAPPDATA%\Officorama\programm.log`, höchstens 5 MB.
   Stürzt es ab, steht es beim nächsten Start in „Für dich“ (3.14).
 
-- **Ein Datenordner:** Alles Eigene liegt in `%LOCALAPPDATA%\Officorama`. Wer das Programm schon vor der Umbenennung hatte, behält `%LOCALAPPDATA%\Teambuero`; er gilt überall, wo hier `Officorama` steht, und nichts zieht um ([ADR 0085](adr/0085-name-officorama.md)).
+- **Ein Datenordner:** Alles Eigene liegt in `%LOCALAPPDATA%\Officorama`.
 
 Warum so: [ADR 0014](adr/0014-starten-und-beenden.md).
 
 ### 12.1 Neue Versionen
 
-- **Von selbst nur nachsehen:** Solange die Seite offen ist, fragt das Büro alle sechs Stunden, ob es im eigenen Repo ein neueres Release gibt, zuerst unter `Muslix/officorama`, und wenn es das nicht gibt, unter dem alten Namen `Muslix/teambuero`, über das Programm `gh` und die Anmeldung, die der Nutzer dort schon hat. Mehr geht nicht hinaus. Der Schalter dafür steht unter „Über“ (3.15), dort steht auch „Jetzt nachsehen“.
+- **Von selbst nur nachsehen:** Solange die Seite offen ist, fragt das Büro alle sechs Stunden, ob es im eigenen Repo `Muslix/officorama` ein neueres Release gibt, über das Programm `gh` und die Anmeldung, die der Nutzer dort schon hat. Mehr geht nicht hinaus. Der Schalter dafür steht unter „Über“ (3.15), dort steht auch „Jetzt nachsehen“.
 - **Gibt es eines,** steht über dem Raum eine ruhige Zeile: die Version, die erste Neuerung und wie viele noch, „Was ist neu?“, „Später“ und „Jetzt aktualisieren“. „Was ist neu?“ zeigt alles seit der laufenden Version. Nach „Später“ kommt sie für diese Version nicht wieder; unter „Über“ steht sie weiter.
 - **Aktualisieren geschieht nur auf Knopfdruck** und nie, während jemand startet: Kommt noch jemand oder ein festes Team, fängt es nicht an, und kurz vor dem Umschalten wartet es bis zu einer Minute. Ab da startet niemand mehr, bis das Büro wieder da ist.
 - **In dieser Reihenfolge:** laden und mit der veröffentlichten Prüfsumme vergleichen, in einem eigenen Ordner einrichten, mit der Vorführung ausprobieren, Daten sichern, umschalten, neu starten. Bis zum Umschalten läuft das Büro, als wäre nichts. Danach lädt sich jede offene Seite neu, sobald sie wieder verbunden ist, und sagt, wie es ausging.

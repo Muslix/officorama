@@ -47,11 +47,11 @@ test("eine Änderung aus dem Meeting bringt alles für ein Ja oder Nein mit und 
   assert.deepEqual([entry.kind, entry.urgent, entry.target.numbers, entry.convene], ["Änderung aus dem Meeting", false, 4, null]);
 });
 
-test("eine vorgeschlagene Arbeitsregel eilt nicht und führt ins Team", () => {
+test("eine vorgeschlagene Arbeitsregel eilt nicht und führt zur Tafel", () => {
   const regel = { meeting: null, was: "Erst fragen.", fuer: [], gemessen: null };
   const place = { ...office("x"), rollen: [{ name: "Leitung" }], kanban: { fragen: [{ nummer: 4, frage: "Eine andere", antwort: null }] } };
   const [entry] = only(stand([notice("1", "arbeitsregel", { text: regel.was, nummer: 4, regel })], [place]));
-  assert.deepEqual([entry.kind, entry.urgent, entry.guideline, entry.onBoard, entry.target.crew], ["Arbeitsregel, vorgeschlagen", false, true, null, true]);
+  assert.deepEqual([entry.kind, entry.urgent, entry.guideline, entry.onBoard, entry.target.rules], ["Arbeitsregel, vorgeschlagen", false, true, null, true]);
   assert.deepEqual([entry.ruling.number, entry.ruling.measured], [4, null]);
 });
 

@@ -33,10 +33,10 @@ Officorama runs on Windows. An installer is planned; until then:
    ```powershell
    git clone https://github.com/Muslix/officorama.git
    cd officorama
-   & ".\Officorama starten.bat"
+   .\start_officorama.bat
    ```
 
-The first start loads what it needs and takes about a minute. Then the office opens in a window of its own, or as a browser tab if you have neither Edge, Brave nor Chrome. From then on, double-click `Officorama starten.bat`.
+The first start loads what it needs and takes about a minute. Then the office opens in a window of its own, or as a browser tab if you have neither Edge, Brave nor Chrome. From then on, double-click `start_officorama.bat`.
 
 At the first start, the office tells you whether Claude Code is there and you are signed in, what it reads and where it keeps its own things. If something is missing, it shows the command for it. "See the demo" opens a made-up day beside it.
 
@@ -124,7 +124,7 @@ When there is a new version, a line above the room says what is new. **Update no
 
 - **Nothing appears:** look for a console window in the taskbar, it says what went wrong. Then read `%LOCALAPPDATA%\Officorama\programm.log`, the latest entries are at the bottom.
 - **A browser tab instead of a window of its own:** the window needs Edge, Brave or Chrome.
-- **"Port 8787 is in use":** either an old office hangs; then end `pythonw.exe` in the Task Manager under "Details". Or another program has the port; then start with `& ".\Officorama starten.bat" --port 8790`.
+- **"Port 8787 is in use":** either an old office hangs; then end `pythonw.exe` in the Task Manager under "Details". Or another program has the port; then start with `.\start_officorama.bat --port 8790`.
 - **A message does not arrive:** the person's card says why. Most often the session was started in a terminal and not by the office.
 - **A session stands still and says something is selected in the terminal:** press "Clear selection" on the card. To copy from a terminal the office opened, right-click the title bar, "Edit", "Mark".
 - **A session runs hidden and the office does not start:** `uv run officorama fenster` shows all terminals again. `uv run officorama weiter` resolves every "Hold".

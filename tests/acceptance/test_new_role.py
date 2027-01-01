@@ -298,7 +298,7 @@ def test_before_a_running_session_changes_its_role_the_card_says_who_will_be_mis
     awake(page)
     page.keyboard.press("3")
     card = page.locator("#card")
-    expect(card.get_by_role("heading", name="Grafik", level=2)).to_be_visible()
+    expect(card.get_by_role("heading", name="Greta", level=2)).to_be_visible()
     card.get_by_role("button", name="Rolle ändern").click()
     expect(card).to_contain_text("Wechselt sie die Rolle, hat „Grafik“ danach niemand mehr.")
     card.get_by_role("button", name="Neue Sitzung starten …").click()

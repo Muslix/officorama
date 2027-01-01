@@ -117,33 +117,19 @@ class DemoDays(Daybook):
         )
 
     def search(self, offices: Offices, words: str) -> Findings:
-        folders = {office.folder for office in offices}
-        entries: list[Said | Mark] = []
-        for number in self._numbers():
-            entries += (each for each in self._record(number).said if each.project in folders)
-        entries += self._commits(folders)
-        return matching(entries, words, FOUND, self._names())
+        folders, records = {office.folder for office in offices}, self._records()
+        entries: list[Said | Mark] = [
+            each for record in records for each in record.said if each.project in folders
+        ]
+        entries += _commits(records, folders)
+        return matching(entries, words, FOUND, _names(records))
 
     def commits(self, offices: Offices, card: int) -> Findings:
-        commits = self._commits({office.folder for office in offices})
+        records = self._records()
+        commits = _commits(records, {office.folder for office in offices})
         found = [each for each in commits if names_card(each.text, card)]
         found.sort(key=lambda mark: mark.at, reverse=True)
-        return Findings(tuple(found), names=self._names())
-
-    def _commits(self, folders: Collection[str]) -> list[Mark]:
-        return [
-            each
-            for number in self._numbers()
-            for each in self._record(number).marks.values()
-            if each.project in folders and each.kind is MarkKind.COMMIT
-        ]
-
-    def _names(self) -> dict[str, str]:
-        return {
-            person: name
-            for number in self._numbers()
-            for person, name in self._record(number).names.items()
-        }
+        return Findings(tuple(found), names=_names(records))
 
     def message(self, offices: Offices, message: str) -> Said | None:
         folders = {office.folder for office in offices}
@@ -206,6 +192,11 @@ class DemoDays(Daybook):
         yield from sorted(-each.days_ago for each in self._script.past)
         yield from range(int(self._elapsed() // self._script.duration) + 1)
 
+    def _records(self) -> list[_Record]:
+        """Je Frage nur einmal: Der heutige Durchlauf entsteht jedes Mal neu, und das kostet rund
+        150 Millisekunden, auf einem überlasteten Rechner Sekunden."""
+        return [self._record(number) for number in self._numbers()]
+
     def _record(self, number: int) -> _Record:
         if number not in self._numbers():
             return _Record()
@@ -264,6 +255,19 @@ class DemoDays(Daybook):
             fit=self._fit(elapsed),
         )
         return assemble(script.time(elapsed), readings, ())
+
+
+def _commits(records: Iterable[_Record], folders: Collection[str]) -> list[Mark]:
+    return [
+        each
+        for record in records
+        for each in record.marks.values()
+        if each.project in folders and each.kind is MarkKind.COMMIT
+    ]
+
+
+def _names(records: Iterable[_Record]) -> dict[str, str]:
+    return {person: name for record in records for person, name in record.names.items()}
 
 
 def _last(elapsed: float) -> tuple[float, float]:

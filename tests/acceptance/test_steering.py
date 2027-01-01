@@ -1,7 +1,7 @@
 """Der Nutzer schreibt, zieht zurück, hält an und lässt weiterlaufen, einer Person und allen.
 
-Die Zeit steht bei Sekunde 62: „Leitung“ ist frei und nimmt alles sofort an, „Kräne steuern“
-arbeitet und wird mit dem Schritt nie fertig, den „Tester“ hat das Büro nicht gestartet.
+Die Zeit steht bei Sekunde 62: „Sophie“ ist frei und nimmt alles sofort an, „Kevin“
+arbeitet und wird mit dem Schritt nie fertig, „Walter“ hat das Büro nicht gestartet.
 """
 
 import re
@@ -82,9 +82,7 @@ def test_a_delivered_message_says_when_and_the_user_walks_in_with_it(
     expect(letters.get_by_role("button")).to_be_hidden()
     heard = page.locator("#card .body").get_by_role("listitem").filter(has_text="von dir")
     expect(heard).to_contain_text("Der Hafen hat heute Vorrang")
-    expect(page.locator("#event")).to_have_text(
-        "15:02 Du an Leitung: „Der Hafen hat heute Vorrang“"
-    )
+    expect(page.locator("#event")).to_have_text("15:02 Du an Sophie: „Der Hafen hat heute Vorrang“")
     # Er kommt zur Tür herein und spricht erst am Tisch.
     bubble = you.locator(".speech")
     expect(you).to_be_visible()
@@ -95,7 +93,7 @@ def test_a_delivered_message_says_when_and_the_user_walks_in_with_it(
     own, other = you.locator(".tag").bounding_box(), sign(page, LEADER).bounding_box()
     assert own
     assert other
-    assert abs(own["y"] - other["y"]) < 60, "steht nicht am Tisch der Leitung"
+    assert abs(own["y"] - other["y"]) < 60, "steht nicht am Tisch von Sophie"
     expect(you).to_be_hidden(timeout=20_000)
     assert errors == []
 
@@ -139,7 +137,7 @@ def test_hold_and_continue_for_the_office_and_for_everybody(
     in_all(page, "Hold für alle").click()
     expect(go).to_have_text("Weiter für alle (6)")  # Fünf hier, eine auf der Vereinsseite.
     in_all(page, "An alle im Büro").click()
-    expect(everyone).to_contain_text("Erreicht 5 von 6, nicht Tester.")
+    expect(everyone).to_contain_text("Erreicht 5 von 6, nicht Walter.")
     release = everyone.get_by_role("button", name="Weiter")
     expect(release).to_have_text("Weiter (5)")
     expect(everyone.get_by_role("button", name="Büro anhalten")).to_be_disabled()
@@ -306,7 +304,7 @@ def test_closing_asks_first_while_somebody_is_on_hold(
     end = page.get_by_role("button", name="Büro schließen")
     question = page.get_by_role("group", name="Büro schließen")
     end.click()
-    expect(question).to_contain_text("Leitung steht auf Hold.")
+    expect(question).to_contain_text("Sophie steht auf Hold.")
     question.get_by_role("button", name="Nicht schließen").click()
     expect(question).to_be_hidden()
     assert asked == []
@@ -374,7 +372,7 @@ def test_the_office_stays_open_when_somebody_cannot_be_released(
     page.get_by_role("button", name="Büro schließen").click()
     question = page.get_by_role("group", name="Büro schließen")
     question.get_by_role("button", name="Weiterlaufen lassen").click()
-    expect(question).to_contain_text("Nicht erreicht: Leitung. Darum ist das Büro noch offen.")
+    expect(question).to_contain_text("Nicht erreicht: Sophie. Darum ist das Büro noch offen.")
     expect(sign(page, LEADER)).to_be_visible()
     assert errors == []
 

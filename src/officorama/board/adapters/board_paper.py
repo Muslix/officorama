@@ -6,7 +6,6 @@ import hashlib
 import os
 import re
 import secrets
-from dataclasses import dataclass
 from pathlib import Path
 
 from officorama.board.domain.refusals import BoardError
@@ -14,9 +13,7 @@ from officorama.board.ports.paper import Paper
 from officorama.shared.language import sentence
 
 PLACE = "docs/team/BOARD.md"
-_NAMES = ("officorama", "teambuero")
-"""Womit die erste Zeile beginnt, und womit sie vor der Umbenennung begann (ADR 0085)."""
-_FIRST_LINE = re.compile(rf"<!-- ({'|'.join(_NAMES)}) ([0-9a-f]{{16}}): .* -->")
+_FIRST_LINE = re.compile(r"<!-- officorama ([0-9a-f]{16}): .* -->")
 
 
 class BoardPaper(Paper):
@@ -29,14 +26,12 @@ class BoardPaper(Paper):
             if not Path(folder).is_dir():  # Sonst entstünde das Projekt selbst neu.
                 raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT))
             if not os.path.lexists(path):  # Ein Verweis ohne Ziel ist auch schon jemandes Datei.
-                _create(path, _signed(_NAMES[0], text, hint))
+                _create(path, _signed(text, hint))
                 return
             if path.is_symlink() or (before := _ours(path.read_bytes())) is None:
                 raise BoardError(sentence("copy.foreign", file=PLACE))
-            # Eine von früher behält ihren Namen: Den neuen hielte die vorige Fassung für fremd,
-            # und zu ihr kann der Nutzer zurück.
-            data = _signed(before.name, text, hint)
-            if before.text.encode() != data:
+            data = _signed(text, hint)
+            if before.encode() != data:
                 if empty:
                     raise BoardError(sentence("copy.empty", file=PLACE))
                 _replace(path, data)
@@ -51,18 +46,11 @@ def _sum(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def _signed(name: str, text: str, hint: str) -> bytes:
-    return f"<!-- {name} {_sum(text)}: {hint} -->\n{text}".encode()
+def _signed(text: str, hint: str) -> bytes:
+    return f"<!-- officorama {_sum(text)}: {hint} -->\n{text}".encode()
 
 
-@dataclass(frozen=True, slots=True)
-class _Own:
-    name: str
-    """Unter welchem Namen des Programms sie entstand."""
-    text: str
-
-
-def _ours(data: bytes) -> _Own | None:
+def _ours(data: bytes) -> str | None:
     """Was darin steht, wenn wir es geschrieben haben. Git setzt unter Windows gern andere
     Zeilenenden, das zählt nicht als Änderung."""
     try:
@@ -71,7 +59,7 @@ def _ours(data: bytes) -> _Own | None:
         return None
     first, _, rest = text.partition("\n")
     found = _FIRST_LINE.fullmatch(first)
-    return _Own(found[1], text) if found and found[2] == _sum(rest) else None
+    return text if found and found[1] == _sum(rest) else None
 
 
 def _create(path: Path, data: bytes) -> None:

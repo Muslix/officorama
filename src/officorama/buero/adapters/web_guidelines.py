@@ -1,4 +1,4 @@
-"""`…/regeln`: die Arbeitsregeln in der Ansicht „Team“. Jede Antwort ist alles, wie es danach
+"""`…/regeln`: die Arbeitsregeln an ihrer Tafel. Jede Antwort ist alles, wie es danach
 dasteht (docs/adr/0078-arbeitsregeln-am-board.md)."""
 
 from collections.abc import Callable

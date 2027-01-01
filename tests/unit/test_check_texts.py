@@ -101,8 +101,6 @@ def test_nothing_to_complain_about(tree: Tree) -> None:
         ),
         ({}, {"bar.open": " "}, "bar.open: leer"),
         ({"bar.old": "Alt"}, {"bar.old": "Old"}, "bar.old ist unbenutzt"),
-        ({"bar.open": "Teambüro öffnen"}, {}, "bar.open: Teambüro heißt jetzt Officorama"),
-        ({}, {"bar.open": "Open Teambüro"}, "bar.open: Teambüro heißt jetzt Officorama"),
     ],
 )
 def test_both_catalogues_have_to_match(
