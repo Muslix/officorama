@@ -18,6 +18,16 @@ const KINDS = {
   arbeitsregel: { kind: "foryou.guideline", empty: null },
   meeting: { kind: "foryou.meeting", empty: null },
   warnung: { kind: "foryou.warning", empty: null },
+  fund: { kind: "foryou.finding", empty: null },
+};
+/** Was der Knopf an einem Fund der Wachrunde tut (Spec 11). */
+const FIXES = {
+  schon_im_hauptbranch: "foryou.fix_merged",
+  ohne_session: "foryou.fix_gone",
+  liegt: "foryou.fix_idle",
+  antwort_unterwegs: "foryou.fix_undelivered",
+  wartet_auf_ausgeblendetes: "foryou.fix_hidden",
+  uebergabe_alt: "foryou.fix_outdated",
 };
 /** So beginnt die Kennung der Warnung, dass eine gute Sicherung fehlt. */
 const BACKUP = "sicherung:";
@@ -31,8 +41,10 @@ const RULE = "regel";
 /** Eine Arbeitsregel, die die Leitung vorschlägt. */
 const GUIDELINE = "arbeitsregel";
 const MEETING = "meeting";
-/** Neue Ideen, Bilder, Pull Requests und alles um ein Meeting eilen nicht, niemand steht deshalb still: kein Ton, kein Bernstein. */
-const LEISURE = [IDEAS, REQUESTS, MEDIA, RULE, GUIDELINE, MEETING];
+/** Was am Board nicht zusammenpasst. */
+const FINDING = "fund";
+/** Neue Ideen, Bilder, Pull Requests, alles um ein Meeting und was am Board nicht zusammenpasst eilen nicht, niemand steht deshalb still: kein Ton, kein Bernstein. */
+const LEISURE = [IDEAS, REQUESTS, MEDIA, RULE, GUIDELINE, MEETING, FINDING];
 /** So beginnt die Kennung der Meldung, dass das Büro beim vorigen Mal abstürzte. */
 const CRASH = "absturz:";
 /** So lange nach dem Öffnen lernt die Seite erst, was schon da ist: Die Quellen melden sich nacheinander. */
@@ -43,7 +55,7 @@ export function forYou(state) {
   return state.fuer_dich.map((notice) => entry(notice, state));
 }
 
-function entry({ id, art, buero, person, text, seit, vorschlag, an, einzeln = [], nummer = null, regel = null }, state) {
+function entry({ id, art, buero, person, text, seit, vorschlag, an, einzeln = [], nummer = null, regel = null, fund = null }, state) {
   const found = person && find(state, person);
   const office = state.bueros.find((each) => each.id === buero);
   const { kind, empty } = KINDS[art];
@@ -66,7 +78,11 @@ function entry({ id, art, buero, person, text, seit, vorschlag, an, einzeln = []
     /** Steht eine Warnung für mehrere, je eine Zeile. */
     parts: einzeln,
     /** Was auf dem Knopf steht, der sie aufklappt. */
-    unfold: said(art === REQUESTS ? "foryou.each" : "foryou.pairs"),
+    unfold: said(art === REQUESTS || art === FINDING ? "foryou.each" : "foryou.pairs"),
+    /** Was auf dem Knopf steht, der einen Fund richtet. */
+    fix: fund?.knopf ? said(FIXES[fund.art]) : "",
+    /** Der Knopf, der ihn für erledigt erklärt; leer, wo es nichts zu verstehen gibt. */
+    dismiss: art === "warnung" ? said("foryou.understood") : art === FINDING ? said("foryou.fine") : "",
     /** Eine Frage am Board. Ein Klick genügt. */
     onBoard: onBoard && { office: buero, question: onBoard },
     /** Eine Änderung zum Entscheiden, siehe `ruling.mjs`. */
@@ -74,7 +90,7 @@ function entry({ id, art, buero, person, text, seit, vorschlag, an, einzeln = []
     guideline: art === GUIDELINE,
     /** In welchem Büro ein Meeting fällig ist. */
     convene: art === MEETING && office ? buero : null,
-    target: found ? { person } : office ? { office: buero, tasks: art === "aufgabe", ideas: art === IDEAS, media: art === MEDIA, ...((art === REQUESTS || id.startsWith(BROKEN)) && { requests: true }), ...(art === RULE && { numbers: nummer }), ...(art === GUIDELINE && { rules: true }) } : id.startsWith(BACKUP) && state.bueros.length ? { backups: true } : id.startsWith(CRASH) ? { diagnosis: true } : null,
+    target: found ? { person } : office ? { office: buero, tasks: art === "aufgabe" || art === FINDING, ideas: art === IDEAS, media: art === MEDIA, ...((art === REQUESTS || id.startsWith(BROKEN)) && { requests: true }), ...(art === RULE && { numbers: nummer }), ...(art === GUIDELINE && { rules: true }) } : id.startsWith(BACKUP) && state.bueros.length ? { backups: true } : id.startsWith(CRASH) ? { diagnosis: true } : null,
     /** Der Knopf zum Terminal, wenn sie dort wartet. */
     look: found && art !== "warnung" ? lookThere(found.person) : "",
     suggestion: ((found || toLead) && vorschlag) || null,

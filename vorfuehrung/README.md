@@ -19,7 +19,7 @@ Morgens (`--zeit 1`) hängen die Karten in Arbeit noch bei den Sitzungen von ges
 `antwort` sagt jeder, dem der Nutzer aus dem Büro schreibt, drei Sekunden später.
 `ueberschneidungen` nennt, wer von `ab` bis `bis` mit wem dieselben Dateien ändert. Eine davon ist `docs/STATUS.md`: Die ändern alle, also steht sie nicht in der Warnung.
 Mit `branches` statt `wer` sind es zwei Branches, an denen niemand sitzt und die beim Zusammenführen zusammenstoßen. Fünf solche Paare auf einmal werden ein Eintrag.
-`branches` eines Büros sind die Branches von früher für die Git-Ansicht, je mit ihren `commits`; die von heute ergeben sich aus dem `ablauf`. `uebernommen` heißt `ganz` oder `inhaltlich` (nach einem Squash), und `zusammengefuehrt` ist der Commit dazu in `main`.
+`branches` eines Büros sind die Branches von früher für die Git-Ansicht, je mit ihren `commits`; die von heute ergeben sich aus dem `ablauf`. `uebernommen` heißt `ganz` oder `inhaltlich` (nach einem Squash), und `zusammengefuehrt` ist der Commit dazu in `main`. Mit `ab` gibt es einen Branch erst ab dieser Sekunde.
 `forgejo` ist, was auf dem erfundenen Server eines Büros liegt: `origin`, offene `pull_requests` und die letzten `laeufe` auf dem Hauptbranch, `vor_stunden` wie oben. Zu sehen ist es erst, wenn man das Büro in der Git-Ansicht verbindet; dabei gilt jedes Token, und ins Netz geht nichts.
 `einblicke` sagen je Titel eines Commits (`satz`), was er ändert. Ohne `aenderung` ist eine Datei kein Text; `bild` nennt dann, welche Datei unter `medien` sie zeigt.
 `hilfsprogramme` in `last` sind die Shells, aus denen Godot gestartet ist. Sie laufen, solange jemand Godot hat.

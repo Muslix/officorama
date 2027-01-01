@@ -36,6 +36,7 @@ from officorama.buero.ports.grounds import Grounds
 from officorama.buero.ports.language import LanguageMemory
 from officorama.buero.ports.merging import Merger
 from officorama.buero.ports.moving import Sheets
+from officorama.buero.ports.patrol import PatrolMemory
 from officorama.buero.ports.places import Floor
 from officorama.buero.ports.reliefs import Reliefs
 from officorama.buero.ports.roles import Roles
@@ -142,6 +143,8 @@ class Sources:
     """Öffnet das Büro mit Windows; `None`, wo das nicht geht."""
     acknowledgements: Acknowledgements | None = None
     """Nimmt „Verstanden“ entgegen; `None`, solange es keine Warnungen gibt."""
+    patrol: PatrolMemory | None = None
+    """Wen das Büro von selbst anstupste; `None`: Das tut es hier nicht."""
     grounds: Grounds | None = None
     """Gibt einer Sitzung einen eigenen Ordner; `None`, wo das nicht geht."""
     merger: Merger | None = None

@@ -33,6 +33,7 @@ from officorama.buero.adapters.web_diagnosis import diagnosis_routes
 from officorama.buero.adapters.web_dispatch import RoleName, dispatch_routes
 from officorama.buero.adapters.web_evening import evening_routes, meeting_routes
 from officorama.buero.adapters.web_exhibits import exhibit_routes
+from officorama.buero.adapters.web_findings import finding_routes
 from officorama.buero.adapters.web_first_start import first_start_routes
 from officorama.buero.adapters.web_fresh import fresh_routes
 from officorama.buero.adapters.web_git import git_routes
@@ -405,6 +406,8 @@ def _on_board(building: Building) -> Iterator[APIRouter]:
         yield queue_routes(building.queueing, building.speech.say)
     if building.rehoming:
         yield orphan_routes(building.rehoming, building.dispatch_changed, building.speech.say)
+    if building.mending:
+        yield finding_routes(building.mending, building.dispatch_changed, building.speech.say)
     if building.boards:
         yield board_routes(building.boards, building.speech.say, building.exhibiting)
         yield guideline_routes(building.boards, building.speech.say)

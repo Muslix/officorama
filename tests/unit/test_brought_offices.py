@@ -316,6 +316,7 @@ OTHERWISE: dict[str, object] = {
     "mediathek.in_ordnung": ["unbenutzt:logo.svg"],
     "neue_medien": False,
     "macht_weiter": False,
+    "stupst_an": True,
     "zusammenfuehren.pruefbefehl": "make",
     "zusammenfuehren.minuten": 20,
     "zusammenfuehren.von_selbst": True,

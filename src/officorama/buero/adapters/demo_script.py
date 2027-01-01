@@ -173,6 +173,8 @@ class ScriptBranch(_Entry):
     entstehen aus dem Ablauf."""
 
     name: str
+    since: float = Field(alias="ab", default=0)
+    """Ab dieser Sekunde gibt es ihn, samt dem, was von ihm im Hauptbranch ist."""
     commits: tuple[ScriptEarlierCommit, ...] = Field(min_length=1)
     """Das Neueste zuerst."""
     unrelated: bool = Field(alias="unverwandt", default=False)

@@ -87,7 +87,9 @@ Click a person or press their number. Their card shows what they are doing, your
 - **To everyone here:** one message for the whole office. It tells you beforehand who can be reached.
 - **Hand over and continue fresh:** when a conversation has grown long, the session writes its handover and a fresh one takes its place.
 
-**For you** (key `F`) lists everything that is waiting for you, in all offices.
+**For you** (key `F`) lists everything that is waiting for you, in all offices. It also says what does not add up on the board, for example a card that is still open although its branch is already in main, and each of these lines has a button that puts it right. "Fine as it is" makes the line go away for good.
+
+**Nudge by itself** is a switch in the settings of an office, off until you turn it on. When a session hangs, goes round in circles or broke off, the office sends it the prepared message once. When nobody works any more although a card is in progress, it wakes whoever has the card, or the lead if there are several. Only if nothing has changed ten minutes later does it show up under "For you". It never writes to anyone who is waiting for you or on hold, and not while a usage limit is reached.
 
 ## End the day
 

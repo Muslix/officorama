@@ -293,7 +293,7 @@ Hat er Pull Requests eingeschaltet (3.16), steht beim Büro `"verbindung": {"ser
 
 Hat er seine Mediathek geordnet (3.11), steht beim Büro `"mediathek": {"ausgeblendet": ["output"], "namen": {"assets/units": "Einheiten"}, "dazu": ["build", "D:/Filme"], "in_ordnung": ["unbenutzt:assets/logo.svg"]}`. Unter `in_ordnung` stehen Funde vom Aufräumen, Art und Dateien. Ordner im Projekt stehen ohne dessen Pfad da, alle mit `/`, und ein leerer Name meint ganz oben im Projekt.
 
-`"neue_medien": false` beim Büro heißt: Neues in seiner Mediathek steht nicht unter „Für dich“ (11). `"macht_weiter": false` heißt: Wer startet, übernimmt nichts von der Sitzung davor und wartet ohne eigenen Auftrag auf ihn (8).
+`"neue_medien": false` beim Büro heißt: Neues in seiner Mediathek steht nicht unter „Für dich“ (11). `"macht_weiter": false` heißt: Wer startet, übernimmt nichts von der Sitzung davor und wartet ohne eigenen Auftrag auf ihn (8). `"stupst_an": true` heißt: Das Büro stupst von selbst an, wer hängt (11).
 
 Hat er einen Prüfbefehl eingetragen (3.4), steht beim Büro `"zusammenfuehren": {"pruefbefehl": "scripts\\pruefen.cmd", "minuten": 10}`, höchstens 500 Zeichen und 1 bis 120 Minuten. Führt das Büro Geprüftes von selbst zusammen, steht `"von_selbst": true` dabei, und solange das anhält, bis er „Weiter“ drückt, `"haelt"` mit dem Grund (wie `halt` in 5) und `"haelt_bei"` mit der Karte.
 
@@ -1050,9 +1050,10 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
              "fuenf_stunden": {"prozent": 30, "neu_um": "…", "je_stunde": 8, "aufgebraucht_um": "…"}, "stand": "…"},
   "codex_limits": {"woche": {"prozent": 23, "neu_um": "…", "je_stunde": null, "aufgebraucht_um": null},
                    "fuenf_stunden": {"prozent": 6, "neu_um": "…", "je_stunde": null, "aufgebraucht_um": null}, "stand": "…"},
-  "fuer_dich": [{"id": "…", "art": "frage | freigabe | terminal | aufgabe | ideen | pull_requests | mediathek | regel | arbeitsregel | meeting | warnung", "buero": "…", "person": "…", "text": "…", "seit": "…", "vorschlag": "…",
+  "fuer_dich": [{"id": "…", "art": "frage | freigabe | terminal | aufgabe | ideen | pull_requests | mediathek | regel | arbeitsregel | meeting | warnung | fund", "buero": "…", "person": "…", "text": "…", "seit": "…", "vorschlag": "…",
                  "an": "person | leitung", "einzeln": ["der Branch nebel und der Branch werft: game/hafen/kai.gd"], "nummer": 11,
-                 "regel": {"meeting": 3, "was": "…", "fuer": ["Grafik"], "gemessen": "Gemessen an: Rückfragen, je Lieferung. Bisher im Schnitt 5, aus 2 Fällen.", "entscheidet": "nutzer | leitung"}}],
+                 "regel": {"meeting": 3, "was": "…", "fuer": ["Grafik"], "gemessen": "Gemessen an: Rückfragen, je Lieferung. Bisher im Schnitt 5, aus 2 Fällen.", "entscheidet": "nutzer | leitung"},
+                 "fund": {"art": "schon_im_hauptbranch | ohne_session | liegt | antwort_unterwegs | wartet_auf_ausgeblendetes | uebergabe_alt", "knopf": true}}],
   "feierabend": {"bereit": false, "offen": [{"buero": "…", "person": "…", "grund": "Grafik hat im Worktree leuchtturm 2 Änderungen noch nicht committet."}]},
   "quellen": [{"name": "Protokolle", "ok": true, "hinweis": "…", "zuletzt": "…"}],
   "einstellungen": {"aenderung": 3, "sprache": "de | en", "helligkeit": "system | hell | dunkel", "bewegung": true, "ton": false, "lautstaerke": 70, "mitteilungen": false}
@@ -1092,7 +1093,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
   `commits_seitdem` zählt, was die Rolle danach committet hat, bei `keine` alles seit gestern, denn weiter zurück liest das Büro nicht (3.4). Ist das mehr als 0, steht die fehlende Übergabe auch in `feierabend`.
   `keine` heißt, am Board steht noch keine. Bei `keine_rolle`, `ohne_git` und `nicht_gelesen` sind `zeit` und `commits_seitdem` `null`. Ganz
   `null` ist `uebergabe`, wenn das Büro keine Rollen kennt und die Person keine hat. Wer eine hat, schuldet eine Übergabe, auch wenn die Rolle nicht zu denen des Büros gehört.
-- **`einzeln`** in `fuer_dich` nennt je Zeile ein Paar, wenn eine Warnung für mehrere steht (11), sonst ist es leer.
+- **`einzeln`** in `fuer_dich` nennt je Zeile ein Paar oder eine Karte, wenn der Eintrag für mehrere steht (11), sonst ist es leer. **`fund`** ist `null`, außer bei dem, was am Board nicht zusammenpasst (11); `knopf` ist `false`, wenn gerade niemand da ist, dem er schreiben könnte.
 - **`ueberschneidungen`** sagt, mit wem die Person zusammenstößt oder dieselben Dateien ändert (3.4): `mit` ist die andere Seite in Worten, `dateien` sind höchstens fünf, `weitere` zählt den Rest. Leer, wenn es keine gibt oder Git noch nicht gelesen ist.
 - **`helfer`** einer Person sind die, die für sie arbeiten (3.12), wer am längsten arbeitet, zuerst, dahinter höchstens fünf von heute, die aufgehört haben, der letzte zuerst. **`gaeste`** eines Büros sind die, von denen niemand weiß, wer sie geschickt hat, oder deren Sitzung in keinem Büro sitzt.
   `name` ist „Codex“ oder die Art des Unteragenten, leer, wenn sie nirgends steht. `auftrag` ist ein Satz, `satz`, was er gerade tut, leer, wenn er aufgehört hat; `beendet` ist `null`, solange er arbeitet. `tokens` sind bei Codex alle des Auftrags.
@@ -1974,6 +1975,8 @@ oder die eigene Datei ist gerade nicht zu verstehen. Geändert ist dann nichts.
 
 `POST /api/sprache` mit `{"sprache": "de"}` oder `"en"` stellt um, was der Server sagt, Antwort `{"aenderung": 4}` wie bei den Einstellungen; der Stand kommt gleich in der neuen Sprache. 422: eine andere. 503: Sie gilt, ließ sich aber nicht merken.
 
+`POST /api/funde/<id>/richten` ist der Knopf an einem Fund (11), Antwort 204, auch wenn sich ein Teil davon inzwischen selbst erledigt hat. 404: Der Fund gilt nicht mehr. 409: Die Nachricht erreichte niemanden, der Fund bleibt stehen. 503: Das Board lässt sich gerade nicht ändern, oder es ließ sich nicht speichern.
+
 `POST /api/warnungen/<id>/verstanden` nimmt eine Warnung aus „Für dich“ (11), Antwort 204, auch wenn sie es schon war. 404: Sie gilt nicht mehr. 503: nicht gespeichert, sie bleibt stehen. In der
 Vorführung gilt es, bis das Programm endet.
 
@@ -2187,7 +2190,7 @@ Zur Kontrolle, am 28.12.2026 kurz nach Mitternacht von Hand gezählt, Zeitraum a
 
 ## 8. Steuerung
 
-Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Zwei Ausnahmen gibt es: „Nächste Aufgabe von selbst“ schaltet er selbst ein, und stille Hinweise wecken niemanden (beide unten). Wie es technisch geht und was am PC geprüft ist: [ADR 0003](adr/0003-briefkasten.md).
+Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Drei Ausnahmen gibt es: „Nächste Aufgabe von selbst“ (unten) und „Von selbst anstupsen“ (11) schaltet er selbst ein, und stille Hinweise wecken niemanden (unten). Wie es technisch geht und was am PC geprüft ist: [ADR 0003](adr/0003-briefkasten.md).
 
 - **Sitzung starten:** leeren Tisch anklicken, Rolle wählen (die des Teams, siehe 4; vorgeschlagen ist, wer hier sitzt, an einem Tisch ohne Rolle zuerst eine aus dem Team ohne eigenen Platz, etwa der Prüfer, sonst die erste, die noch niemand hat, oder mit „Neue Rolle …“ eine neue, die dann gleich gewählt ist, 10), neu beginnen oder eine der fünf neuesten beendeten Sitzungen dieser Rolle fortsetzen, in dem Ordner, in dem sie zuletzt lief. Wer heute schon da war und
   ging, lässt sich auch über die Karte fortsetzen. Läuft mit der Rolle schon jemand, fragt das Büro nach; ein gescheiterter Start zählt dabei nicht. Eine laufende Sitzung setzt es nie ein zweites Mal fort; ist unklar, welche laufen, setzt es keine fort und sagt
@@ -2476,6 +2479,20 @@ das Protokoll, ist es weg.
 - **Handeln statt nur lesen:** Bei „im Kreis“, „hängt“, „abgerissen“ und einer Übergabe, die nur in der Datei steht, gibt es neben „Verstanden“ den Knopf „Anstupsen“, eine vorbereitete Nachricht, die der Nutzer vor dem Abschicken sieht.
   Sie steht dann im Nachrichtenfeld der Person, hinter einem Entwurf, wenn es dort einen gibt. Ist die Sitzung nicht steuerbar (8), heißt der Knopf „Text kopieren und Fenster nach vorn“. Ist ihr Fenster nicht zu finden, ist der Text trotzdem kopiert.
   Bei Branches, die zusammenstoßen, und bei zu großen Dateien heißt der Knopf „Leitung fragen“: Die Karte der Leitung geht auf, die Nachricht steht im Feld, bei Branches fragt sie, wer zuerst fertig wird. Stehen mehrere Paare in einem Eintrag, nennt sie bis zu zehn davon. Läuft keine Leitung, bietet das Büro an, sie zu starten.
+- **Von selbst anstupsen** ([ADR 0090](adr/0090-wachrunde.md)) ist ein Schalter je Büro, ab Werk aus. Ist er an:
+  - Bei „im Kreis“, „hängt“ und „abgerissen“ schickt das Büro die vorbereitete Nachricht **einmal** selbst, und die Warnung fehlt so lange unter „Für dich“. Ist nach zehn Minuten noch dasselbe los, steht sie da, mit dem Satz, wann das Büro schon schrieb. Reißt jemand in diesen zehn Minuten noch einmal ab, ist es derselbe Vorfall.
+  - **Alle warten aufeinander:** Eine Karte ist in Arbeit, und seit einer Minute arbeitet im Büro niemand. Dann schreibt es einmal der Person, die sie hat, bei mehreren Karten der Leitung: welche offen sind und wer dort zuletzt etwas schrieb. Läuft keine Leitung oder kann das Büro ihr nicht schreiben, bekommt es, wer die erste hat. Eine lange Denkpause, ein laufender Befehl und Helfer zählen als Arbeit, eine Karte, zu der eine Frage an den Nutzer offen ist, zählt nicht. Nach zehn Minuten steht auch das unter „Für dich“.
+  - Ein **neuer Vorfall** ist es, sobald wieder jemand gearbeitet hat: jemand anderes, der Angestupste mindestens zwei Minuten am Stück, oder eine Karte kam dazu oder ist weg. Antwortet er nur kurz, bleibt es derselbe, sonst weckte ihn das Büro immer wieder.
+  - **Je Vorfall höchstens eine Nachricht,** auch nach einem Neustart und wenn der Nutzer sie zurückzieht. Zwei Vorfälle bei derselben Person liegen mindestens zehn Minuten auseinander. Nie geht eine an jemanden, der auf den Nutzer wartet, angehalten ist oder gerade abgelöst wird, und keine nach Feierabend. Ist ein Limit erreicht, wartet das Büro bis zum Zurücksetzen.
+  - Wo das Büro nicht anstupsen kann, etwa bei einer Sitzung, die es nicht steuert, steht die Warnung gleich da wie ohne den Schalter.
+- **Was nicht zusammenpasst** ([ADR 0090](adr/0090-wachrunde.md)), findet das Büro ohne KI, auch ohne den Schalter. Je Büro und Art ist es eine Zeile unter den Warnungen, auch bei zehn Karten; „Alle zeigen“ klappt sie auf. Sie eilt nicht: kein Ton, und im Fenstertitel zählt sie nicht mit. Von selbst ändert das Büro dabei nichts. An jeder steht ein Knopf:
+  - Der Branch einer Karte ist **schon im Hauptbranch**, die Karte aber noch unter „Als Nächstes“, „In Arbeit“ oder „Prüfen“. „Abschließen“ legt sie unter „Fertig“. Ein Branch ohne eigenen Commit zählt nicht, und nicht, was vor dem letzten Zurückkommen der Karte entstand. Arbeitet jemand daran oder prüft sie gerade, steht nichts da.
+  - Eine Karte ist **in Arbeit, aber ihre Sitzung ist seit zehn Minuten weg** (8). „Neu vergeben“ gibt sie jemandem mit derselben Rolle, sonst kommt sie zurück unter „Als Nächstes“.
+  - Wer eine Karte hat, ist **seit einer Stunde frei**. „Nachfragen“ schreibt ihm.
+  - Eine **Antwort des Nutzers** ist seit zehn Minuten bei niemandem angekommen. „Leitung schreiben“ schickt sie der Leitung.
+  - Eine Karte **wartet auf eine Frage, die ausgeblendet ist** (3.9). „Nicht mehr warten“ nimmt diese Voraussetzung heraus.
+  - Die **Übergabe an einer Karte ist älter** als der letzte Commit dessen, der sie hat und seit zehn Minuten frei ist. „Um neue bitten“ schreibt ihm.
+  - Nach einem Knopf, der jemandem schreibt, ist der Fund eine Stunde still. **„In Ordnung so“** merkt er sich wie „Verstanden“, je Karte. Stimmt es wieder, geht die Zeile von selbst. Passt an einer Karte mehreres nicht, steht nur das Erste da. Ist niemand da oder Feierabend, stehen nur der erste und der fünfte da, und Karten und Antworten von gestern erst, wenn seit zehn Minuten wieder jemand da ist.
 - **„Verstanden“** gilt für diesen Anlass, auch nach einem Neustart, und wird 30 Tage lang gemerkt, bei gemeinsamen Dateien so lange, wie es sie gibt. Bei mehreren Paaren in einem Eintrag gilt es für jedes davon; kommt danach eines dazu, steht nur dieses da. Ist der Anlass vorbei, geht die Warnung auch ohne den Knopf. Ein neuer Anlass ist eine neue Warnung: eine
   neue Reihe gescheiterter Aufrufe, eine neue Stille, ein neuer Abriss, ein neuer Zeitraum des Limits, eine weitere gemeinsame Datei, eine weitere zu große Datei, eine neue letzte gute Sicherung, oder mehr als vier zugleich, nachdem es zehn Minuten lang weniger waren
   oder das Büro so lange zu war.

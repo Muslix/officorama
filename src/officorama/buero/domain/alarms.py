@@ -209,6 +209,30 @@ def _blocked_until(broken: Broken, limits: Limits) -> datetime | None:
     return max(blocking, default=None)
 
 
+def limit_holds(broken: Broken, limits: Limits | None, now: datetime) -> bool:
+    """Ob das Limit, an dem ihr Zug abriss, noch gilt. Im Zweifel ja: Wer zu früh weitermacht, reißt
+    gleich noch einmal ab. Nach einer vollen Spanne ist es auf jeden Fall vorbei."""
+    weekly = _WEEKLY_LIMIT.search(broken.reason)
+    some = _SOME_LIMIT.search(broken.reason) if broken.reason else broken.code == "rate_limit"
+    if not (weekly or some or _SESSION_LIMIT.search(broken.reason)):
+        return False
+    if limits and limits.measured > broken.at:
+        return used_up(limits, now)
+    length, known = _FIVE_HOURS, limits.five_hours if limits else None
+    if weekly:
+        length, known = _WEEK, limits.week if limits else None
+    over = known.resets_at if known and _covers(known, length, broken.at) else broken.at + length
+    return now < over
+
+
+def used_up(limits: Limits | None, now: datetime) -> bool:
+    """Ob gerade ein Limit erreicht ist. Wer jetzt geweckt wird, kann nichts tun."""
+    here = limits.at(now) if limits else None
+    return here is not None and any(
+        limit is not None and limit.percent >= _FULL for limit in (here.week, here.five_hours)
+    )
+
+
 def _covers(limit: Limit, length: timedelta, moment: datetime) -> bool:
     """Ob der Stand noch aus demselben Zeitraum ist. Sonst ist seitdem zurückgesetzt."""
     return moment >= limit.resets_at - length
@@ -477,6 +501,7 @@ def _about(
         text=text,
         since=since,
         suggestion=suggestion,
+        can_nudge=True,
     )
 
 

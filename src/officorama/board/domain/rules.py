@@ -386,6 +386,13 @@ def approved(card: Card, actor: Actor, _contents: Contents) -> Card:
     return replace(card, column=Column.DONE)
 
 
+def finished(card: Card, actor: Actor, _contents: Contents) -> Card:
+    """Der Nutzer schließt ab, was schon im Hauptbranch ist, auch wenn es noch niemand nahm oder
+    prüfte (docs/adr/0090-wachrunde.md)."""
+    _user_decides(actor)
+    return replace(_from(card, Column.NEXT, Column.CHECKING), column=Column.DONE)
+
+
 def reopened(card: Card, actor: Actor, _contents: Contents) -> Card:
     """Auch Fertiges: Ein Fehler fällt oft erst später auf."""
     _from(card, Column.CHECKING, Column.DONE)

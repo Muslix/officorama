@@ -76,6 +76,7 @@ from officorama.board.domain.rules import (
     created,
     decided,
     edited,
+    finished,
     freed_by,
     given_back,
     needing,
@@ -398,6 +399,17 @@ class Board:
 
     def approve(self, office: str, number: int, actor: Actor, remark: str = "") -> None:
         self._step(office, number, actor, approved, What.APPROVED, remark)
+
+    def finish(self, office: str, number: int, actor: Actor) -> None:
+        """Gleich unter „Fertig“, auch aus „Als Nächstes“ und „In Arbeit“. Alles oder nichts."""
+        with self._store.changing(office) as sheet:
+            contents = sheet.contents()
+            card = card_of(contents, number)
+            if card.column is Column.RUNNING:
+                self._carry_out(sheet, contents, card, actor, submitted, What.SUBMITTED, "")
+                contents = sheet.contents()
+                card = card_of(contents, number)
+            self._carry_out(sheet, contents, card, actor, finished, What.APPROVED, "")
 
     def reopen(self, office: str, number: int, actor: Actor, reason: str) -> None:
         self._step(office, number, actor, reopened, What.REOPENED, reason)

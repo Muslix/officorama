@@ -52,6 +52,7 @@ from officorama.buero.adapters.own_files import LAYOUT as SETTINGS_LAYOUT
 from officorama.buero.adapters.own_files import (
     AlertsFile,
     DayEndsFile,
+    PatrolFile,
     PeopleFile,
     PlacesFile,
     Settings,
@@ -614,6 +615,7 @@ def connected(
         limits=limits,
         alerts=alerts(lambda: None),
         acknowledgements=lookout,
+        patrol=PatrolFile(own_folder()),
         day_ends=DayEndsFile(own_folder()),
         checkouts=checkouts,
         helpers=open_helpers(offices, staff),

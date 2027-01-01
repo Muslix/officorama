@@ -273,11 +273,59 @@
   "entry.refused": "Achtung, der Nutzer gibt sie gerade nicht frei: {needs}. Halte an und kläre es zuerst.",
   "enlist.not_now": "Für diese Karte lässt sich gerade niemand starten. Sie muss unter „Als Nächstes“ liegen, für eine Rolle außer dem Prüfer bestimmt sein und darf auf nichts warten oder schon zu jemandem unterwegs sein.",
   "enlist.own_folder": "Du arbeitest dafür in einem eigenen Ordner mit dem Branch {branch}. Bleib in diesem Ordner, und committe und pushe für diese Karte nur diesen Branch. Was Git nicht kennt, etwa installierte Pakete, fehlt hier: Richte es zuerst ein, wenn du es brauchst. Bekommst du danach eine andere Karte, leg hier vorher einen neuen Branch vom neuesten Hauptbranch an, mit ihrer Nummer im Namen.",
+  "finding.gone": "Karte {number} „{title}“ ist in Arbeit, aber {who} ist nicht mehr da. {heir} hat dieselbe Rolle und kann sie übernehmen.",
+  "finding.gone_back": "Karte {number} „{title}“ ist in Arbeit, aber {who} ist nicht mehr da, und niemand hier hat diese Rolle. Sie kann zurück unter „Als Nächstes“.",
+  "finding.gone_by_now": "Das hat sich inzwischen erledigt.",
+  "finding.gone_many": {
+    "one": "{count} Karte ist in Arbeit bei jemandem, der nicht mehr da ist.",
+    "other": "{count} Karten sind in Arbeit bei jemandem, der nicht mehr da ist."
+  },
+  "finding.hidden": "Karte {number} „{title}“ wartet auf {needs}, und das ist ausgeblendet. So kommt sie nie dran.",
+  "finding.hidden_many": {
+    "one": "{count} Karte wartet auf etwas, das ausgeblendet ist.",
+    "other": "{count} Karten warten auf etwas, das ausgeblendet ist. So kommen sie nie dran."
+  },
+  "finding.idle": "Karte {number} „{title}“ ist in Arbeit, aber {who} tut seit {time} Uhr nichts mehr.",
+  "finding.idle_many": {
+    "one": "{count} Karte ist in Arbeit, und seit über einer Stunde tut niemand etwas daran.",
+    "other": "{count} Karten sind in Arbeit, und seit über einer Stunde tut niemand etwas daran."
+  },
+  "finding.idle_to_session": "Karte {number} „{title}“ hast du noch in Arbeit, seit {time} Uhr geschieht daran aber nichts. Ist sie fertig, gib sie mit `abgeben` ab. Sonst mach weiter, und brauchst du dafür etwas vom Nutzer, stell deine Frage am Board.",
+  "finding.merged": "Karte {number} „{title}“ ist noch offen, ihr Branch ist aber schon im Hauptbranch.",
+  "finding.merged_many": {
+    "one": "{count} Karte ist noch offen, ihr Branch ist aber schon im Hauptbranch.",
+    "other": "{count} Karten sind noch offen, ihre Branches sind aber schon im Hauptbranch."
+  },
+  "finding.nobody_there": "Die Nachricht hat gerade niemanden erreicht.",
+  "finding.not_remembered": "Das ließ sich nicht speichern, darum ging nichts hinaus.",
+  "finding.outdated": "An Karte {number} „{title}“ hat {who} nach der letzten Übergabe noch etwas committet. Die Übergabe stimmt vielleicht nicht mehr.",
+  "finding.outdated_many": {
+    "one": "Bei {count} Karte ist die Übergabe älter als der letzte Commit.",
+    "other": "Bei {count} Karten ist die Übergabe älter als der letzte Commit."
+  },
+  "finding.outdated_to_session": "Deine Übergabe an Karte {number} „{title}“ ist älter als dein letzter Commit. Schreib sie mit `uebergabe` neu: was fertig ist, was noch fehlt und was der nächste Schritt ist.",
+  "finding.undelivered": "Deine Antwort auf Frage {number} „{question}“ ist noch bei niemandem angekommen. Sie ist für {who}.",
+  "finding.undelivered_many": {
+    "one": "{count} Antwort von dir ist noch bei niemandem angekommen.",
+    "other": "{count} Antworten von dir sind noch bei niemandem angekommen."
+  },
+  "finding.undelivered_to_lead": "Diese Antwort des Nutzers ist für {who} und dort noch nicht angekommen. Sorg bitte dafür, dass damit weitergearbeitet wird.\n\n{letter}",
   "ground.elsewhere": "Der Ordner .claude/worktrees führt aus dem Projekt hinaus. Dort legt das Büro nichts an.",
   "ground.exists": "Zu dieser Karte gibt es schon den Branch {branch}. Mach dort weiter, oder räum ihn zuerst auf.",
   "ground.left": "Das Anlegen brach ab, und der angefangene Ordner {folder} ließ sich nicht löschen. Er und sein Branch bleiben stehen, räum sie von Hand auf. Git sagt: {why}",
   "ground.no_folder": "In .claude/worktrees lässt sich kein Ordner anlegen: {why}",
   "ground.no_main": "Hier gibt es keinen Hauptbranch main oder master, von dem ein neuer Branch abgehen könnte.",
+  "patrol.card": "Karte {number} „{title}“",
+  "patrol.card_last": "Karte {number} „{title}“ (zuletzt schrieb dort {who}, {time} Uhr)",
+  "patrol.carry_on": "Hier arbeitet gerade niemand, obwohl noch etwas in Arbeit ist. Sieh am Board nach, woran es liegt, und mach weiter.",
+  "patrol.list": "{one}, {other}",
+  "patrol.standstill": {
+    "one": "Seit {time} Uhr arbeitet hier niemand, obwohl noch etwas in Arbeit ist: {cards}.",
+    "other": "Seit {time} Uhr arbeitet hier niemand, obwohl noch {count} Karten in Arbeit sind: {cards}."
+  },
+  "patrol.tried": "{text} Das Büro hat um {time} Uhr schon eine Nachricht geschickt, geändert hat sich seitdem nichts.",
+  "patrol.wake_lead": "Vom Büro: Seit {time} Uhr arbeitet hier niemand mehr, obwohl noch Karten in Arbeit sind: {cards}. Vielleicht warten alle aufeinander. Lies sie mit `karte`, oft steht die Antwort schon da, und schreib denen, die weitermachen können. Fehlt etwas vom Nutzer, stell die Frage am Board.",
+  "patrol.wake_one": "Vom Büro: Seit {time} Uhr arbeitet hier niemand mehr, und du hast noch etwas in Arbeit: {cards}. Lies sie mit `karte`, vielleicht steht die Antwort schon da, und mach weiter. Ist sie fertig, gib sie mit `abgeben` ab. Fehlt etwas vom Nutzer, stell die Frage am Board.",
   "recurring.day": "Diesen Tag gibt es nicht. Nimm einen Wochentag von 1 bis 7 oder einen Tag im Monat von 1 bis 31.",
   "recurring.full": "Mehr als {limit} wiederkehrende Karten hat ein Büro nicht. Entferne erst eine.",
   "recurring.known": "Diese wiederkehrende Karte gibt es schon.",
@@ -946,6 +994,8 @@
   "setting.not_ours": "Das ist keine Datei mit Einstellungen von Officorama. Geändert hat sich nichts.",
   "setting.notices": "Mitteilungen von Windows",
   "setting.notices_does": "Windows meldet sich, sobald jemand auf dich wartet und du gerade in einem anderen Fenster bist. Beim Einschalten fragt der Browser einmal, ob er darf.",
+  "setting.nudges": "Von selbst anstupsen",
+  "setting.nudges_does": "Hängt eine Session, dreht sie sich im Kreis oder ist sie abgerissen, schickt ihr das Büro einmal die vorbereitete Nachricht. Arbeitet niemand mehr, obwohl eine Karte in Arbeit ist, weckt es einmal, wer sie hat, bei mehreren die Leitung. Unter „Für dich“ steht es erst, wenn das nach zehn Minuten nichts geändert hat.",
   "setting.out_of_bounds": "Es geht jede ganze Zahl von {least} bis {most}.",
   "setting.outfit": "Auf dem Tisch",
   "setting.own_models": "Eigene Wahl: {who}. Ändern kannst du sie beim Starten, in der Ansicht „Team“ und in der Karte der Person.",

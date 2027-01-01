@@ -96,6 +96,8 @@ def state_as_json(state: State, say: Say) -> Json:
                 "einzeln": [in_words(part, say) for part in notice.parts],
                 "nummer": notice.number,
                 "regel": notice.proposal and _proposal(notice.proposal, say),
+                "fund": notice.finding
+                and {"art": notice.finding.value, "knopf": notice.can_be_fixed},
             }
             for notice in state.for_you
         ],
