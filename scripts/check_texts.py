@@ -26,8 +26,6 @@ STATIC = f"{SOURCES}/buero/adapters/static"
 LIST = "scripts/feste_texte.txt"
 PRAGMA = re.compile(r"kein Text: \S")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
-OLD_NAME = "Teambüro"
-"""So hieß das Programm bis zum 31.12.2026 (ADR 0085). In keinem Text steht es mehr."""
 
 LETTERS = re.compile(r"[äöüÄÖÜß„]")
 # Häufige deutsche Wörter, die es im Englischen so nicht gibt. Ein einzelnes Hauptwort, das hier
@@ -242,8 +240,6 @@ def compare_catalogues(german: dict[str, object], english: dict[str, object]) ->
                 yield f"{key}: verschiedene Platzhalter, {sorted(wanted)} und {sorted(given)}"
             if not one[form].strip() or not other[form].strip():
                 yield f"{key}: leer"
-            if OLD_NAME in one[form] + other[form]:
-                yield f"{key}: {OLD_NAME} heißt jetzt Officorama"
 
 
 def compare_use(keys: set[str], code: str) -> Iterator[str]:

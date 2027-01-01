@@ -3,8 +3,6 @@ braucht (docs/adr/0058-fassungen.md).
 
     officorama-v0.23.0.zip          das Programm und `VERSION`, ohne Tests und Doku
     officorama-v0.23.0.zip.sha256   seine Prüfsumme, wie `sha256sum` sie schreibt
-    teambuero-v0.23.0.zip           dasselbe noch einmal: Eine Version von vor der Umbenennung
-    teambuero-v0.23.0.zip.sha256    sucht nur diesen Namen (docs/adr/0085-name-officorama.md)
 
 Erst wenn alles oben ist, wird das Release sichtbar: Bis dahin ist es ein Entwurf ohne Tag. Geht
 etwas schief, verschwindet der Entwurf wieder, und der nächste Merge versucht es noch einmal.
@@ -30,9 +28,8 @@ CONTENTS = (
     "LICENSE",
     "vorfuehrung",
     "scripts/verknuepfung.ps1",
-    "scripts/teambuero.ico",
-    "Officorama starten.bat",
-    "Teambüro starten.bat",
+    "scripts/officorama.ico",
+    "start_officorama.bat",
 )
 
 
@@ -77,10 +74,8 @@ def main() -> None:
     version = wanted["tag_name"]
     data = archive(version)
     checksum = hashlib.sha256(data).hexdigest()
-    files: dict[str, bytes] = {}
-    for name in (f"officorama-{version}.zip", f"teambuero-{version}.zip"):
-        files |= {name: data, f"{name}.sha256": f"{checksum}  {name}\n".encode()}
-    publish(wanted, files)
+    name = f"officorama-{version}.zip"
+    publish(wanted, {name: data, f"{name}.sha256": f"{checksum}  {name}\n".encode()})
     print(f"{version}: {len(data) // 1000} kB\n\n{wanted['body']}")
 
 

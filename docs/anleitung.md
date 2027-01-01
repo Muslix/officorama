@@ -33,10 +33,10 @@ Officorama läuft auf Windows. Ein Installationsprogramm ist geplant, bis dahin 
    ```powershell
    git clone https://github.com/Muslix/officorama.git
    cd officorama
-   & ".\Officorama starten.bat"
+   .\start_officorama.bat
    ```
 
-Beim ersten Mal lädt es, was es braucht, das dauert etwa eine Minute. Danach öffnet sich das Büro in einem eigenen Fenster, ohne Edge, Brave und Chrome als Reiter im Browser. Von da an genügt ein Doppelklick auf `Officorama starten.bat`.
+Beim ersten Mal lädt es, was es braucht, das dauert etwa eine Minute. Danach öffnet sich das Büro in einem eigenen Fenster, ohne Edge, Brave und Chrome als Reiter im Browser. Von da an genügt ein Doppelklick auf `start_officorama.bat`.
 
 Beim ersten Start sagt das Büro, ob Claude Code da ist und du angemeldet bist, was es liest und wo es seine eigenen Sachen ablegt. Fehlt etwas, zeigt es den Befehl dafür. „Vorführung ansehen“ öffnet daneben einen erfundenen Tag.
 
@@ -123,7 +123,7 @@ Gibt es eine neue Version, steht über dem Raum eine Zeile mit dem, was neu ist,
 
 - **Es erscheint nichts:** Sieh in der Taskleiste nach einem Konsolenfenster, dort steht, was nicht klappte. Dann lies `%LOCALAPPDATA%\Officorama\programm.log`, das Neueste steht unten.
 - **Ein Reiter statt eines eigenen Fensters:** Das eigene Fenster gibt es nur mit Edge, Brave oder Chrome.
-- **„Port 8787 ist belegt“:** Entweder hängt ein altes Büro, dann im Task-Manager unter „Details“ `pythonw.exe` beenden. Oder ein anderes Programm hat den Port, dann mit `& ".\Officorama starten.bat" --port 8790` starten. In einer Verknüpfung gehört `--port 8790` hinter das „Ziel“.
+- **„Port 8787 ist belegt“:** Entweder hängt ein altes Büro, dann im Task-Manager unter „Details“ `pythonw.exe` beenden. Oder ein anderes Programm hat den Port, dann mit `.\start_officorama.bat --port 8790` starten. In einer Verknüpfung gehört `--port 8790` hinter das „Ziel“.
 - **Eine Nachricht kommt nicht an:** In der Karte der Person steht, warum. Meist wurde die Sitzung in einem Terminal gestartet und nicht vom Büro.
 - **Eine Sitzung steht still, weil im Terminal etwas markiert ist:** Drück in der Karte auf „Markierung aufheben“. Um aus einem Terminal des Büros zu kopieren: Rechtsklick auf die Titelleiste, „Bearbeiten“, „Markieren“.
 - **Eine Sitzung läuft versteckt, und das Büro startet nicht:** `uv run officorama fenster` zeigt alle Terminals wieder. `uv run officorama weiter` löst jedes „Hold“.
@@ -131,8 +131,6 @@ Gibt es eine neue Version, steht über dem Raum eine Zeile mit dem, was neu ist,
 - **Alles andere:** Öffne unten links „Diagnose“. Der Bericht enthält keine Gespräche; kopier ihn in ein [Issue](https://github.com/Muslix/officorama/issues/new/choose).
 
 Projekte in WSL gehen nicht. Was auf anderen PCs getestet und was nur angenommen ist, steht in [fremde-pcs.md](fremde-pcs.md).
-
-**Hattest du das Programm schon, als es noch „Teambüro“ hieß?** Dann liegt hier und überall sonst alles weiter in `%LOCALAPPDATA%\Teambuero`, und deine alte Verknüpfung geht weiter.
 
 ## Tasten und Befehle
 

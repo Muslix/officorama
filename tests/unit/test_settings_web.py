@@ -561,7 +561,7 @@ def test_taking_everything_to_a_new_pc(desktop: Desktop, tmp_path: Path) -> None
     assert "geheim" not in answer.text
     assert "kopie_ins_projekt" not in answer.text
     assert "wiederherstellen" not in taken["allgemein"]
-    assert (taken["officorama"], "teambuero" in taken) == ("einstellungen", False)
+    assert taken["officorama"] == "einstellungen"
     assert (taken["allgemein"]["ton"], taken["allgemein"]["autostart"]) == (True, False)
 
     other = tmp_path / "neuer PC"
@@ -587,14 +587,6 @@ def test_taking_everything_to_a_new_pc(desktop: Desktop, tmp_path: Path) -> None
         # Zweimal ist wie einmal.
         assert view.read_in(taken) == (200, {"ausgelassen": []})
         assert new.saved() == saved
-        assert view.first["ton"] is True
-
-
-def test_a_file_from_before_the_renaming_is_still_read(desktop: Desktop) -> None:
-    old = {("teambuero" if key == "officorama" else key): each for key, each in FILE.items()}
-    old |= {"allgemein": {"ton": True}}
-    with view_of(desktop.sources()) as view:
-        assert view.read_in(old) == (200, {"ausgelassen": []})
         assert view.first["ton"] is True
 
 

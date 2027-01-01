@@ -15,9 +15,8 @@ HEADS = "refs/heads/"
 REMOTES = "refs/remotes/"
 MAIN = (f"{HEADS}main", f"{HEADS}master")
 """So heißt der Hauptbranch, der erste, den es gibt."""
-OURS = ("officorama-merge-", "teambuero-merge-")
-"""So beginnt der Ordner, in dem das Büro selbst zusammenführt, und so begann er vor der
-Umbenennung. Er gehört nicht zum Team."""
+OURS = "officorama-merge-"
+"""So beginnt der Ordner, in dem das Büro selbst zusammenführt. Er gehört nicht zum Team."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -39,8 +39,8 @@ from officorama.buero.ports.sources import SourceError
 from officorama.shared.language import Say, Sentence, in_words, sentence
 
 FILE = "officorama-einstellungen.json"
-_MARK, _MARK_BEFORE = "officorama", "teambuero"
-"""Daran erkennt das Büro seine Datei, auch eine von vor der Umbenennung (ADR 0085)."""
+_MARK = "officorama"
+"""Daran erkennt das Büro seine Datei."""
 _KINDS: dict[type[Kind], str] = {
     Switch: "schalter",
     Choice: "auswahl",
@@ -133,8 +133,7 @@ def look_in_page(preferences: Preferences | None) -> str:
 def _contents(content: Mapping[str, object], say: Say) -> tuple[Mapping[str, object], object]:
     """Eine andere Datei ändert nichts, auch keine von einem neueren Officorama."""
     layout, values = content.get("fassung"), content.get("allgemein")
-    marks = (content.get(_MARK), content.get(_MARK_BEFORE))
-    if "einstellungen" not in marks or not isinstance(values, dict):
+    if content.get(_MARK) != "einstellungen" or not isinstance(values, dict):
         raise HTTPException(422, say(sentence("setting.not_ours")))
     if not isinstance(layout, int) or layout > LAYOUT:
         raise HTTPException(422, say(sentence("setting.newer")))

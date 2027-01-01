@@ -43,7 +43,7 @@ Verworfen: ein Einstieg, den eine KI zusammenfasst (kostet jedes Mal und kann fa
 
 ## Folgen
 
-- **Eine laufende Sitzung kennt den Befehl des Hooks von ihrem Start.** `officorama.board.adapters.entry_call` und seine drei Angaben bleiben darum, wie sie sind; wer vor der Umbenennung begann, kommt über `teambuero.board.adapters.entry_call` ([ADR 0088](0088-bruecke-vom-alten-namen.md)). Sitzungen von vor diesem Update haben den Hook erst nach dem Fortsetzen.
+- **Eine laufende Sitzung kennt den Befehl des Hooks von ihrem Start.** `officorama.board.adapters.entry_call` und seine drei Angaben bleiben darum, wie sie sind. Sitzungen von vor diesem Update haben den Hook erst nach dem Fortsetzen.
 - Eine Übergabe ohne Karte nimmt auch ein leeres Board an ([ADR 0072](0072-uebergaben-nur-am-board.md)).
 - Das Büro kann auch Rollen ablösen, die nicht zu denen des Büros gehören.
 - Bricht das Programm genau zwischen „Karten weitergeben“ und „Starten“ ab, hat die Karten jemand, der nie kam. Leitung oder Nutzer legen sie dann zurück.

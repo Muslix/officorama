@@ -52,8 +52,6 @@ The project began in German, and around 90 decision records stay that way. Issue
 
 Each feature is a package under `src/officorama`, with `domain/`, `ports/`, `application/` and `adapters/` inside. A feature uses another one only through its `application` or `domain` types. The contracts are in `pyproject.toml` and are checked; new packages have to be added there.
 
-`src/teambuero` only bridges calls from before the rename ([ADR 0088](adr/0088-bruecke-vom-alten-namen.md)). Nothing new belongs there.
-
 The page is in `src/officorama/buero/adapters/static/`. Pure logic is kept apart from drawing and tested with `node --test` in `tests/browser/*.test.mjs`.
 
 ## Language and texts

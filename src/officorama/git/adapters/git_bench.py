@@ -237,10 +237,9 @@ class GitBench(Bench):
         return sentence("merge.behind_apart", main=name) if said.code else None
 
     def note(self, project: Path, landing: Landing | None) -> None:
-        file, before = (folder.with_suffix(".json") for folder in self._folders(project))
+        file = self._note(project)
         try:
             if landing is None:
-                before.unlink(missing_ok=True)  # Zuerst: Sonst gälte nach einem Abbruch er wieder.
                 file.unlink(missing_ok=True)
                 return
             fresh = file.with_suffix(".neu")
@@ -264,19 +263,17 @@ class GitBench(Bench):
         return False
 
     def tidy(self, project: Path) -> None:
-        folders = self._folders(project)
-        for folder in folders:
-            self._remove(folder)
-            with contextlib.suppress(OSError):
-                folder.with_suffix(".log").unlink(missing_ok=True)
+        folder = self._folder(project)
+        self._remove(folder)
+        with contextlib.suppress(OSError):
+            folder.with_suffix(".log").unlink(missing_ok=True)
         # Den Eintrag im Repo löschen wir selbst: `git worktree prune` nähme auch die Einträge des
         # Teams mit, deren Ordner fehlt.
         with contextlib.suppress(GitError):
             where = ("rev-parse", "--path-format=absolute", "--git-common-dir")
             entries = Path(_read(project, *where).strip()) / "worktrees"
-            for folder in folders:
-                for entry in entries.glob(f"{folder.name}*"):
-                    self._remove(entry)
+            for entry in entries.glob(f"{folder.name}*"):
+                self._remove(entry)
             with contextlib.suppress(OSError):
                 entries.rmdir()  # Nur, wenn er leer ist, genau wie Git.
 
@@ -289,16 +286,11 @@ class GitBench(Bench):
 
     def _folder(self, project: Path) -> Path:
         """Immer derselbe je Projekt: So findet ihn das Büro auch nach einem Absturz."""
-        return self._folders(project)[0]
-
-    def _folders(self, project: Path) -> list[Path]:
-        """Den von heute und den von vor der Umbenennung: Dort kann noch etwas liegen."""
         key = hashlib.sha256(str(project).casefold().encode()).hexdigest()[:10]
-        return [self._own / f"{name}{key}" for name in OURS]
+        return self._own / f"{OURS}{key}"
 
     def _note(self, project: Path) -> Path:
-        file, before = (folder.with_suffix(".json") for folder in self._folders(project))
-        return file if file.exists() else before
+        return self._folder(project).with_suffix(".json")
 
     def _git(self, folder: Path, patience: float, stopped: Event | None, *arguments: str) -> Said:
         command = (git_program(), *_WRITING, "-C", str(folder), *arguments)

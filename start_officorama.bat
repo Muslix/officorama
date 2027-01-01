@@ -4,10 +4,8 @@ rem Nur ASCII in dieser Datei: cmd liest sie in der Zeichentabelle des PCs. Der 
 setlocal
 cd /d "%~dp0"
 
-rem Den Ordner von frueher gibt es nur, wo das Programm schon vor der Umbenennung lief. Dort bleibt es
-rem (docs/adr/0085-name-officorama.md). Dieselbe Regel hat own_folder() in src/officorama/__main__.py.
+rem Denselben Ordner nennt own_folder() in src/officorama/__main__.py.
 set "DATEN=%LOCALAPPDATA%\Officorama"
-if exist "%LOCALAPPDATA%\Teambuero\" set "DATEN=%LOCALAPPDATA%\Teambuero"
 
 rem Welche Fassung gilt, steht nach einem Update in fassung.txt (docs/adr/0058-fassungen.md). Ein Strich ist dieser Ordner.
 set "FASSUNG="
@@ -15,10 +13,7 @@ if exist "%DATEN%\fassung.txt" set /p FASSUNG=<"%DATEN%\fassung.txt"
 if not defined FASSUNG goto hier
 set "ORDNER=%DATEN%\fassungen\%FASSUNG%"
 if not exist "%ORDNER%\.venv\Scripts\pythonw.exe" goto hier
-rem Eine Fassung von vor der Umbenennung kennt nur den alten Namen (docs/adr/0088-bruecke-vom-alten-namen.md).
-set "PAKET=officorama"
-if not exist "%ORDNER%\src\officorama\main.py" set "PAKET=teambuero"
-start "" /d "%ORDNER%" "%ORDNER%\.venv\Scripts\pythonw.exe" -m %PAKET% start --fenster %*
+start "" /d "%ORDNER%" "%ORDNER%\.venv\Scripts\pythonw.exe" -m officorama start --fenster %*
 exit /b 0
 
 :hier

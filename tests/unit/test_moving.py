@@ -59,7 +59,6 @@ from officorama.buero.domain.returning import (
     staying,
 )
 from officorama.buero.domain.strays import only_in_file
-from officorama.shared.language import Language
 from officorama.steuerung.domain.background import Terminal, Trouble
 from officorama.team.domain.inventory import Passage, take_stock
 from officorama.team.domain.team import Review
@@ -1032,19 +1031,6 @@ def test_only_our_own_note_is_left_out() -> None:
     assert [each.text for each in found.stays] == [own, f"- {rule}"]
     assert as_reference(()) == f"# Aufgaben\n\n{REFERENCE}\n"
     assert stamp_of(REFERENCE) is None
-
-
-@pytest.mark.parametrize(
-    "before",
-    [
-        "Aufgaben und Fragen dieses Projekts stehen am Board im Teambüro, nicht hier.",
-        "The tasks and questions of this project are on the board in Teambüro, not here.",
-    ],
-)
-def test_our_own_note_from_before_the_new_name_is_left_out_too(before: str) -> None:
-    """So steht er in Projekten, die vor der Umbenennung aufs Board umzogen (ADR 0085)."""
-    assert moved(f"# Aufgaben\n\n{before}\n").stays == ()
-    assert "Teambüro" not in "".join(as_reference((), each) for each in Language)
 
 
 def test_what_is_done_counts_from_the_last_review() -> None:

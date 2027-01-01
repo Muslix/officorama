@@ -707,7 +707,7 @@
   "enclosure.too_large": "“{name}” is {size}. The limit is {most}.",
   "enclosure.too_many": "A message can carry at most {most} attachments.",
   "enclosure.unreachable": "You can only attach something if the office started the session. Paste the picture into its window.",
-  "end.again": "To open it again, double-click the shortcut or “Officorama starten”.",
+  "end.again": "To open it again, double-click the shortcut or “start_officorama.bat”.",
   "end.closed": "The office is closed",
   "end.go_on": "Your sessions keep running. You can close this window.",
   "end.title": "Office closed",

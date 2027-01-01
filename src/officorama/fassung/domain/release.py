@@ -40,10 +40,8 @@ class News:
     fixed: tuple[str, ...]
 
 
-def archives_of(version: Version) -> tuple[str, str]:
-    """Dasselbe Zip unter zwei Namen, der neue zuerst. Eine Fassung von vor der Umbenennung sucht
-    nur den alten (ADR 0085)."""
-    return f"officorama-{version}.zip", f"teambuero-{version}.zip"
+def archive_of(version: Version) -> str:
+    return f"officorama-{version}.zip"
 
 
 def checksum_of(archive: str) -> str:
