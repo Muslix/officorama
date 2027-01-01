@@ -1,9 +1,6 @@
 name: windows
-# Die Tests auf Windows, auf dem PC des Nutzers und erst nach dem Merge (ADR 0001). Nicht im Pull Request: Ist der PC
-# aus, warteten sonst alle auf ihn. Hier wartet nur der jüngste Stand von main, bis der PC wieder läuft. Ein roter Lauf
-# wird in werkbuch von selbst ein Item. Solange das Repo privat ist, läuft ohne die Variable RUNS_ON_WINDOWS nichts.
-# Der Runner dort nimmt nur main an: Er läuft mit den Rechten des Nutzers.
-# Ist das Repo öffentlich, laufen sie auf einem Rechner von GitHub, nie auf dem PC (ADR 0078).
+# Die Tests auf Windows, auf einem Rechner von GitHub und erst nach dem Merge (ADR 0001): Im Pull Request hielten sie
+# jeden auf, und meistens ändert er nichts, was nur Windows betrifft.
 on:
   push:
     branches: [main]
@@ -16,10 +13,8 @@ jobs:
   windows:
     name: Windows
     # Jeder Merge kommt zweimal an, geprüft wird nur der zweite Commit (siehe ci.yml).
-    if: >-
-      (vars.RUNS_ON_WINDOWS || !github.event.repository.private)
-      && github.event.head_commit.committer.username != 'web-flow'
-    runs-on: ${{ fromJSON(github.event.repository.private && vars.RUNS_ON_WINDOWS || '"windows-latest"') }}
+    if: github.event.head_commit.committer.username != 'web-flow'
+    runs-on: windows-latest
     timeout-minutes: 15
     permissions:
       contents: read

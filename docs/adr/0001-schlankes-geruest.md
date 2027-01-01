@@ -13,10 +13,10 @@ Dieses Programm läuft für einen Nutzer auf einem Windows-PC.
 - Eigenes Gerüst mit denselben Regeln: ein Prüfbefehl, strenge Typen, Import-Contracts, 100 % Abdeckung, Abnahme im Browser.
 - Weggelassen: Datenbankserver, Docker, Zahlungen, Telefonansicht. Der Verlauf liegt in SQLite aus der Standardbibliothek.
 - Die zweite Sprache war anfangs auch weggelassen. Seit [ADR 0024](0024-zwei-sprachen.md) gibt es Deutsch und Englisch, ohne Paket und ohne Build-Schritt.
-- **Seit das Repo öffentlich ist** (01.01.2027, [ADR 0078](0078-offenes-repo.md)), läuft die ganze CI bei GitHub, und eigene Runner gibt es nicht. Was hier über sie steht, galt davor und erklärt, warum der Workflow ist, wie er ist.
+- **Seit das Repo öffentlich ist** (01.01.2027, [ADR 0078](0078-offenes-repo.md)), läuft die ganze CI bei GitHub, und eigene Runner gibt es nicht. Was hier über sie und den PC steht, galt davor und erklärt, warum die Tests sind, wie sie sind.
 - Die CI lief auf dem eigenen Runner. Bis zum 28.12.2026 mittags lief alles bei GitHub, damit andere Projekte ihre Kapazität behalten; am
   selben Abend waren rund 8 von 12 freien $ im Monat verbraucht. Ist das Repo öffentlich, läuft alles bei GitHub, dort dann kostenlos
-  ([ADR 0078](0078-offenes-repo.md)). Ohne die Repo-Variablen `RUNS_ON` und `RUNS_ON_KLEIN` gilt das auch schon vorher.
+  ([ADR 0078](0078-offenes-repo.md)). Die Repo-Variablen dafür gibt es nicht mehr.
   Die Abnahme läuft auf dem eigenen Runner in einem eigenen Netz, weil dort nebenan startende Container sonst den Browser stören.
   Sie verteilt die Tests auf mehrere Browser: Nacheinander brauchten 190 Tests 15 Minuten, genau das Zeitlimit.
 - Die Rechenzeit ist die Grenze, nicht die Zahl der Runner. Am 29.12.2026 brauchte die Abnahme mit 467 Tests bis zu 12 Minuten, weil vier Jobs mit je
@@ -27,7 +27,7 @@ Dieses Programm läuft für einen Nutzer auf einem Windows-PC.
 - In der Abnahme ist das Abfangen von Anfragen von Anfang an eingeschaltet (Fixture `page` in `tests/acceptance/conftest.py`). Erst auf der laufenden
   Seite eingeschaltet, verpasst es unter Last manchmal die nächste Anfrage, und der Test ist zufällig rot. Wer in einem Test einen eigenen Browser-Kontext
   öffnet, ruft `route` deshalb vor `goto` auf.
-- Wie viele Tests zugleich laufen, steht in der Repo-Variable `WORKERS`, nicht im Code: Sie hängt am Rechner und an der Zahl seiner Runner. Am
+- Wie viele Tests zugleich laufen, sagt `WORKERS`, ohne Angabe vier: Sie hängt am Rechner und an der Zahl seiner Runner. Am
   29.12.2026 waren drei Jobs mit je acht Browsern zu viel. Die Last stieg auf 70 bei 14 Kernen, und rund 30 Prüfungen je Lauf rissen ihre Frist von fünf
   Sekunden, obwohl nichts kaputt war. Sind viele Tests auf einmal rot, zuerst die Last ansehen, nicht die Fristen verlängern.
 - Windows läuft auf dem PC des Nutzers, nach jedem Merge auf `main` (`windows.yml`). Bei GitHub kostet jede Minute Geld: Am Abend des 28.12.2026 waren
