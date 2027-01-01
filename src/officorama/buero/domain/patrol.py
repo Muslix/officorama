@@ -56,6 +56,8 @@ class Patrol:
     """Zu welchen Funden jemand auf seinen Knopfdruck eine Nachricht bekam und wann."""
     unheard: Collection[str] = frozenset()
     """Vorfälle, zu denen sich eben nicht schreiben ließ."""
+    opened: Mapping[str, datetime] = field(default_factory=dict[str, datetime])
+    """Je Büro, in dem jemand ist, seit wann die Wachrunde das sieht. Nicht gespeichert."""
 
 
 class Stand(Enum):

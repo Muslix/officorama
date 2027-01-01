@@ -13,6 +13,7 @@ from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.tally import CardInBrief
 from officorama.buero.application.commands import Commands
 from officorama.buero.domain.findings import ASKED, FINDING
+from officorama.buero.domain.orphans import present
 from officorama.buero.domain.patrol import (
     STANDSTILL,
     Nudge,
@@ -63,11 +64,13 @@ class Patrolling:
         """Zu welchen Vorfällen sich eben nicht schreiben ließ und wann."""
         self._busy: dict[str, datetime] = {}
         """Je Stillstand, seit wann der Angestupste wieder am Stück arbeitet."""
+        self._opened: dict[str, datetime] = {}
+        """Je Büro, in dem jemand ist, seit wann."""
 
     def shown(self) -> Patrol | None:
         """Was schon versucht ist; `None`, solange das niemand weiß. Dann steht jede Warnung da."""
         known = self._known
-        return known and replace(known, unheard=frozenset(self._unheard))
+        return known and replace(known, unheard=frozenset(self._unheard), opened=self._opened)
 
     def tend(self) -> bool:
         """Eine Runde. Am Board ändert sie nie etwas. Wirft `OSError`, wenn sich nicht lesen oder
@@ -76,6 +79,8 @@ class Patrolling:
         with self._lock:
             self._load()
             self._unheard = {key: at for key, at in self._unheard.items() if now - at < TRY_AGAIN}
+            there = {each.office for each in readings.people if present((each,))}
+            self._opened = {office: self._opened.get(office, now) for office in there}
             for office in readings.offices:
                 if office.nudges:
                     self._after_standstill(office, readings, now)

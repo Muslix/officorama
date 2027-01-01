@@ -1309,7 +1309,7 @@ class Day:
         if not office.git:  # Nur für die Überschneidungen gefragt.
             return Checkout(repository, makers)
         branches = DemoRepository(
-            office,
+            _by_now(office, second),
             self.time(start),
             repository,
             self.merged.get(office.id, {}),
@@ -1330,7 +1330,8 @@ class Day:
             if script.id == office and script.git:
                 found = self._checkout(script, scene, elapsed).repository
                 merged, caught = self.merged.get(script.id, {}), self._catching.of(script.id)
-                return DemoRepository(script, start, found, merged, caught)
+                known = _by_now(script, elapsed % self.duration)
+                return DemoRepository(known, start, found, merged, caught)
         return None
 
     def _scenes(self, elapsed: float) -> Iterable[tuple[ScriptOffice, _Scene]]:
@@ -1449,6 +1450,11 @@ def _starts(office: ScriptOffice, scene: _Scene) -> tuple[Start, ...]:
 
 def _has(person: Person, office: ScriptOffice, role: str) -> bool:
     return (person.office, person.role) == (office.id, role)
+
+
+def _by_now(office: ScriptOffice, second: float) -> ScriptOffice:
+    branches = tuple(each for each in office.branches if each.since <= second)
+    return office.model_copy(update={"branches": branches})
 
 
 def _overlap(office: ScriptOffice, row: ScriptOverlap) -> Overlap:

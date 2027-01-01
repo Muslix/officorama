@@ -123,9 +123,11 @@ def findings_in(
     orphans: Iterable[Orphan],
     coming: Collection[str],
     helpers: Helpers,
+    opened: datetime | None,
     now: datetime,
 ) -> Iterator[Finding]:
-    """`people` sind die aller Büros, `coming` die Rollen, mit denen eben jemand startete."""
+    """`people` sind die aller Büros, `coming` die Rollen, mit denen eben jemand startete, `opened`,
+    seit wann hier wieder jemand ist."""
     mine = [each for each in people if each.office == office.id]
     found: dict[Kind, Iterable[Part]] = {
         Kind.MERGED: _merged(board, mine, checkout, now),
@@ -134,11 +136,15 @@ def findings_in(
     # Ist niemand da oder Feierabend, ist das hier kein Fund: So endet jeder Tag.
     if present(mine) and not after_hours(office):
         found |= {
-            Kind.GONE: _gone(board, mine, orphans, coming, now),
             Kind.IDLE: _idle(board, mine, helpers, now),
-            Kind.UNDELIVERED: _undelivered(board, mine, now),
             Kind.OUTDATED: _outdated(board, mine, checkout, now),
         }
+        # Morgens kommen die anderen vielleicht gleich und nehmen sich Karte und Antwort selbst.
+        if opened and now - opened >= SOON:
+            found |= {
+                Kind.GONE: _gone(board, mine, orphans, coming, now),
+                Kind.UNDELIVERED: _undelivered(board, mine, now),
+            }
     for kind in Kind:
         parts = tuple(
             Part(

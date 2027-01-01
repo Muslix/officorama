@@ -41,13 +41,19 @@ class App:
         self._log = log
         self.home: Path | None = None
         """Steht hier ein Ordner, hält die App ihn für den des Nutzers."""
+        self.begins = 0.0
+        """Mit dieser Sekunde beginnt die Vorführung, wenn sie läuft."""
         self.watchful = False
         """Damit kein Test eine Minute wartet, bis sie eine geänderte Datei bemerkt."""
 
     def start(self, *arguments: str) -> str:
         own = {"HOME": str(self.home), "LOCALAPPDATA": str(self.home)} if self.home else {}
         self._process = launch(
-            ["start", "--port", str(self._port), *arguments], own, self._log, watchful=self.watchful
+            ["start", "--port", str(self._port), *arguments],
+            own,
+            self._log,
+            watchful=self.watchful,
+            begins=self.begins,
         )
         for _ in range(1500):
             try:
@@ -59,6 +65,11 @@ class App:
 
     def demo_at(self, second: int) -> str:
         return self.start("--vorfuehrung", "--zeit", str(second))
+
+    def demo_from(self, second: float) -> str:
+        """Sie läuft von hier an weiter, eine Minute je Sekunde."""
+        self.begins = second
+        return self.start("--vorfuehrung")
 
     def with_task_file(self, second: int) -> str:
         """Ein leeres Board, die Aufgaben stehen noch in `AUFGABEN.md`. Das Angebot öffnet sich."""

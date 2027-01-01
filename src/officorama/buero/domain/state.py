@@ -383,6 +383,7 @@ class Readings:
             self.orphans(office.id),
             self.coming.get(office.id, ()),
             self.helpers,
+            self.patrol.opened.get(office.id),
             now,
         )
         return tuple(still_open(found, self.patrol.fine, self.patrol.asked, now))

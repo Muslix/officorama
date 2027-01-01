@@ -17,6 +17,7 @@ from officorama.board.domain.refusals import BoardError
 from officorama.buero.adapters.own_files import PatrolFile
 from officorama.buero.application.mending import Mending
 from officorama.buero.application.rehoming import Rehoming
+from officorama.buero.domain import findings
 from officorama.buero.domain.readings import Alert, Checkout, Condition
 from officorama.buero.ports.sources import SourceError, Sources
 from officorama.git.domain.repository import Branch, Commit, Repository, Taken
@@ -177,6 +178,7 @@ def test_what_did_not_work_is_said(
 def test_who_left_gives_the_card_on_with_one_click(
     harbour: Harbour, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(findings, "SOON", timedelta())  # Die Uhr steht hier.
     number = harbour.add()
     gone = Actor("weg", "Boje", "Spiel")
     harbour.board.take(harbour.id, number, gone)

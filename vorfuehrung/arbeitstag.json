@@ -431,7 +431,8 @@
         {"name": "webseite", "commits": [{"vor_stunden": 140, "satz": "Seite zum Spiel, erster Entwurf"}], "unverwandt": true, "hinter_origin": 0},
         {"name": "moewen", "commits": [{"vor_stunden": 30, "satz": "Möwen kreisen über dem Kai", "docs": ["grafik/MOEWEN.md"]}], "uebernommen": "ganz", "zusammengefuehrt": {"vor_stunden": 27, "satz": "Möwen übernommen"}, "hinter_origin": 0},
         {"name": "ladezeit", "commits": [{"vor_stunden": 44, "satz": "Karten laden erst, wenn man sie braucht", "docs": ["performance/LADEN.md"]}, {"vor_stunden": 46, "satz": "Ladezeit gemessen", "docs": ["performance/LADEN.md"]}], "uebernommen": "inhaltlich", "zusammengefuehrt": {"vor_stunden": 42, "satz": "Laden dauert 2 statt 9 Sekunden", "docs": ["performance/LADEN.md"]}, "hinter_origin": 0},
-        {"name": "poller", "commits": [{"vor_stunden": 66, "satz": "Poller am Kai", "docs": ["industrie/POLLER.md"]}], "uebernommen": "ganz", "zusammengefuehrt": {"vor_stunden": 60, "satz": "Kai mit Pollern übernommen"}, "worktree": "poller", "hinter_origin": 0}
+        {"name": "poller", "commits": [{"vor_stunden": 66, "satz": "Poller am Kai", "docs": ["industrie/POLLER.md"]}], "uebernommen": "ganz", "zusammengefuehrt": {"vor_stunden": 60, "satz": "Kai mit Pollern übernommen"}, "worktree": "poller", "hinter_origin": 0},
+        {"name": "karte-26-stapler", "ab": 165, "commits": [{"vor_stunden": 1, "satz": "Stapler haben vorn und hinten Licht", "docs": ["industrie/STAPLER.md"]}], "uebernommen": "inhaltlich", "zusammengefuehrt": {"vor_stunden": -2.75, "satz": "Stapler mit Licht übernommen", "docs": ["industrie/STAPLER.md"]}, "hinter_origin": 0}
       ],
       "einblicke": [
         {"satz": "Aufgaben für heute verteilt", "dateien": [{"datei": "docs/AUFGABEN.md", "aenderung": "@@ -8,2 +8,2 @@\n-| 12 | offen |\n-| 13 | offen |\n+| 12 | Coder |\n+| 13 | Grafik |\n"}]},

@@ -228,9 +228,25 @@ def test_without_an_heir_the_card_goes_back(world: Findings) -> None:
     number = world.at_work()
     world.comes("g", "Grafik")
     del world.staff["a"]
+    assert world.found() == [], "morgens kommen die anderen vielleicht gleich"
+    world.later(SOON.total_seconds())
     assert "niemand hier hat diese Rolle" in world.texts(NoticeKind.FINDING)[0]
     world.fix()
     assert world.column(number) is Column.NEXT
+
+
+def test_the_ten_minutes_begin_anew_each_morning(world: Findings) -> None:
+    world.at_work()
+    world.later(3600)
+    world.set("a", condition=Condition.AWAY, since=world.now)
+    world.patrol()
+    world.later(3600)
+    world.comes("g", "Grafik")
+    world.patrol()
+    assert world.found() == []
+    world.later(SOON.total_seconds())
+    world.patrol()
+    assert world.kinds() == [Kind.GONE]
 
 
 def test_while_somebody_comes_for_the_role_nothing_is_missing(world: Findings) -> None:
@@ -238,6 +254,7 @@ def test_while_somebody_comes_for_the_role_nothing_is_missing(world: Findings) -
     world.comes("g", "Grafik")
     del world.staff["a"]
     world.extra["coming"] = {"hafen": ("spiel",)}
+    world.later(SOON.total_seconds())
     assert world.found() == []
 
 
