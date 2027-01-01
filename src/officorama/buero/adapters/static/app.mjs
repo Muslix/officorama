@@ -1,7 +1,7 @@
 // Die Seite: verbindet Server, Büro, Karte und Leisten.
 
 import { Presence } from "./absence.mjs";
-import { acknowledge, adjustDispatch, answerInquiry, askForHandover, beginning, boardCommand, boardOf, callOffMeeting, cancelHandover, carryOn, chooseAfterCard, chooseLanguage, chooseModel, chooseSetting, chooseSettingFor, clearMarking, conveneMeeting, decideGuideline, decideReform, deskOf, earlierSessions, endProgram, giveNextCard, giveRole, goOn, hideWindow, keepMeetingPace, lookVersions, mediaShelf, mergeOf, queueOf, relieve, removeTemplate, reopenTalk, resumeDispatch, resumePerson, saveTemplate, sendHome, showWindow, startInBackground, startSession, steer, talkWith, terminals, turnTerminals, wholeMessage, wholeText, withdraw, worthOfMeetings, writeTo, writeToOffice } from "./actions.mjs";
+import { acknowledge, adjustDispatch, answerInquiry, askForHandover, beginning, boardCommand, boardOf, callOffMeeting, cancelHandover, carryOn, chooseAfterCard, chooseLanguage, chooseModel, chooseSetting, chooseSettingFor, clearMarking, conveneMeeting, decideGuideline, decideReform, deskOf, earlierSessions, endProgram, fixFinding, giveNextCard, giveRole, goOn, hideWindow, keepMeetingPace, lookVersions, mediaShelf, mergeOf, queueOf, relieve, removeTemplate, reopenTalk, resumeDispatch, resumePerson, saveTemplate, sendHome, showWindow, startInBackground, startSession, steer, talkWith, terminals, turnTerminals, wholeMessage, wholeText, withdraw, worthOfMeetings, writeTo, writeToOffice } from "./actions.mjs";
 import { chime, chimeOnce } from "./chime.mjs";
 import { ChosenModels } from "./chosen-models.mjs";
 import { remembered } from "./choice.mjs";
@@ -226,6 +226,7 @@ const showForYou = forYouList(element, {
   },
   toFront: bring,
   acknowledge: (id) => acknowledge(server, id),
+  fix: (id) => fixFinding(server, id),
   answering,
   boardQuestions,
   decide: (id, number, wanted, guideline) => (guideline ? decideGuideline : decideReform)(server, id, number, wanted),

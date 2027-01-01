@@ -13,6 +13,7 @@ from collections.abc import (
     Iterable,
     Iterator,
     Mapping,
+    Sequence,
 )
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
@@ -51,9 +52,11 @@ from officorama.buero.application.guiding import Guiding
 from officorama.buero.application.heralding import Heralding
 from officorama.buero.application.joining import Joining
 from officorama.buero.application.judging import Judging
+from officorama.buero.application.mending import Mending
 from officorama.buero.application.moving import Moving
 from officorama.buero.application.mustering import Mustering
 from officorama.buero.application.numbering import Numbering
+from officorama.buero.application.patrolling import Patrolling
 from officorama.buero.application.preferences import Preferences
 from officorama.buero.application.queueing import Queueing
 from officorama.buero.application.regating import Regating
@@ -81,6 +84,7 @@ from officorama.buero.domain.freshness import Mode
 from officorama.buero.domain.helpers import Helper, Helpers
 from officorama.buero.domain.load_hour import LoadHour, SharedMoment, shared
 from officorama.buero.domain.orphans import present
+from officorama.buero.domain.patrol import Patrol
 from officorama.buero.domain.readings import Checkout, Office, Safety, Usage
 from officorama.buero.domain.source_names import source_name
 from officorama.buero.domain.spending import Spending
@@ -344,9 +348,7 @@ class Building:
             else None
         )
         self.dispatching, self.enlisting = self._handing_out(sources, now)
-        self.rehoming = (
-            Rehoming(sources.board, self.commands, self._readings) if sources.board else None
-        )
+        self.rehoming, self.patrolling, self.mending = self._looking_after(sources, now)
         self.distributing = (
             Distributing(sources.board, self.commands, self._readings, now)
             if sources.board
@@ -600,6 +602,23 @@ class Building:
             self._helpers,
         )
 
+    async def _patrol(self, patrolling: Patrolling) -> None:
+        """Erst, wenn das Limit einmal gefragt ist: Ist es erreicht, weckt das Büro niemanden."""
+        await self._limits.answered.wait()
+        await self._distribute(patrolling.tend, self._needed_for_patrol)
+
+    @property
+    def _needed_for_patrol(self) -> tuple[_Feed[Any], ...]:
+        """Auch die Helfer: Wer auf einen wartet, tut etwas."""
+        return (self._offices, self._people, self._tallies, self._alerts, self._helpers)
+
+    def _patrolled(self) -> Patrol | None:
+        """`None`, solange die Wachrunde nicht sieht, was los ist. Dann stupst sie auch niemanden
+        an, und der Nutzer soll jede Warnung selbst lesen."""
+        if not self.patrolling or not all(feed.current for feed in self._needed_for_patrol):
+            return None
+        return self.patrolling.shown()
+
     @property
     def _needed_for_closing(self) -> tuple[_Feed[Any], ...]:
         return (self._offices, self._people, self._usage, self._teams, self._checkouts)
@@ -685,6 +704,24 @@ class Building:
         )
         return dispatching, enlisting
 
+    def _looking_after(
+        self, sources: Sources, now: Callable[[], datetime]
+    ) -> tuple[Rehoming | None, Patrolling | None, Mending | None]:
+        """Damit nichts still liegen bleibt."""
+        board = sources.board
+        rehoming = Rehoming(board, self.commands, self._readings) if board else None
+        patrolling = (
+            Patrolling(sources.patrol, board, self.commands, self._readings, now)
+            if sources.patrol and board
+            else None
+        )
+        mending = (
+            Mending(board, rehoming, self.commands, patrolling, self._readings, now)
+            if board and rehoming and patrolling
+            else None
+        )
+        return rehoming, patrolling, mending
+
     def _before(self, person: str, number: int) -> Sentence | None:
         return self.trailing.before(person, number) if self.trailing else None
 
@@ -762,6 +799,7 @@ class Building:
             )
             if it
         )
+        yield from (self._patrol(it) for it in (self.patrolling,) if it)
         if self.arriving:
             yield self._distribute(self.arriving.look)
         if self.trailing:
@@ -807,6 +845,7 @@ class Building:
             catching_up=self.catching_up.shown() if self.catching_up else {},
             day_ends=self.day_ending.latest() if self.day_ending else {},
             coming=self._coming(),
+            patrol=self._patrolled(),
         )
 
     def _coming(self) -> Mapping[str, Collection[str]]:
@@ -868,6 +907,7 @@ class Building:
             self.replying,
             self.heralding,
             self.catching_up,
+            self.patrolling,
         ):
             if writer:
                 writer.withdrawn(person, letter)
@@ -875,11 +915,13 @@ class Building:
     async def acknowledge(self, alert: str) -> None:
         """Siehe `Acknowledgements`. Im Stand fehlt die Warnung nach der nächsten Lesung. Bei einer
         Antwort, die sich nicht zustellen lässt, merkt es sich das Board, und dass jemand nicht nach
-        Hause geht, der Feierabend."""
+        Hause geht, der Feierabend. Was die Wachrunde fand, merkt sie sich selbst."""
         if self.replying and await asyncio.to_thread(self.replying.let_go, alert):
             self._tallies.wanted.set()
             return
         if self.evenings and await asyncio.to_thread(self.evenings.let_go, alert):
+            return
+        if self.patrolling and await asyncio.to_thread(self.patrolling.let_go, alert):
             return
         if self._acknowledgements is None:
             raise UnknownAlertError
@@ -1115,12 +1157,15 @@ class Building:
             else:
                 failure = None
 
-    async def _distribute(self, tend: Callable[[], bool]) -> None:
+    async def _distribute(
+        self, tend: Callable[[], bool], needed: Sequence[_Feed[Any]] = ()
+    ) -> None:
         """Wie `_dispatch`: Wer nach alten Angaben da ist, ist vielleicht längst gegangen."""
         failure: str | None = None
+        needed = needed or (self._offices, self._people, self._tallies)
         while True:
             await asyncio.sleep(self._pace.dispatch)
-            if not all(feed.current for feed in (self._offices, self._people, self._tallies)):
+            if not all(feed.current for feed in needed):
                 continue
             try:
                 if await asyncio.to_thread(tend):

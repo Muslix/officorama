@@ -25,6 +25,8 @@ from officorama.buero.domain.dispatching import (
     is_free,
     next_for,
 )
+from officorama.buero.domain.findings import Finding, findings_in, still_open
+from officorama.buero.domain.findings import Kind as FindingKind
 from officorama.buero.domain.freshening import Freshness, freshness_of
 from officorama.buero.domain.handovers import Handover, by_role, handover_of
 from officorama.buero.domain.held_meeting import with_last_meeting
@@ -37,6 +39,17 @@ from officorama.buero.domain.offers import Crew, Offer, crew_of
 from officorama.buero.domain.orphans import Orphan, holding_up, orphans_of
 from officorama.buero.domain.outfits import Outfit, outfit_of
 from officorama.buero.domain.overlaps import SharedWork, clashes, shared_work
+from officorama.buero.domain.patrol import (
+    Patrol,
+    Stand,
+    Standstill,
+    about,
+    is_reachable,
+    stand_of,
+    stand_of_standstill,
+    standstill_in,
+    standstill_nudge,
+)
 from officorama.buero.domain.queue import Queue
 from officorama.buero.domain.readings import (
     Addressee,
@@ -84,7 +97,7 @@ from officorama.buero.domain.unknown import masked, trusted
 from officorama.git.domain.repository import Commit
 from officorama.git.domain.requests import PullRequest
 from officorama.mediathek.domain.verdicts import Waiting
-from officorama.shared.language import Sentence, sentence
+from officorama.shared.language import Sentence, sentence, together
 from officorama.sitzungen.domain.fit import Doubt, Fit
 from officorama.sitzungen.domain.helper import Stage as HelperStage
 from officorama.team.domain.team import Team
@@ -239,6 +252,9 @@ class NoticeKind(StrEnum):
     MEETING = "meeting"
     """Es ist wieder eines fällig."""
     WARNING = "warnung"
+    FINDING = "fund"
+    """Eine Zeile für alles in einem Büro, was am Board auf dieselbe Art nicht zusammenpasst. Auch
+    sie eilt nicht."""
 
 
 _NOT_URGENT = (
@@ -249,6 +265,7 @@ _NOT_URGENT = (
     NoticeKind.IDEAS,
     NoticeKind.MEDIA,
     NoticeKind.WARNING,
+    NoticeKind.FINDING,
 )
 
 
@@ -273,6 +290,13 @@ class Notice:
     number: int | None = None
     """Nur bei einer Frage vom Board und einer Änderung: ihre Nummer dort."""
     proposal: Proposal | None = None
+    finding: FindingKind | None = None
+    """Was nicht zusammenpasst."""
+    can_be_fixed: bool = False
+    """Ob es dafür einen Knopf gibt."""
+    keys: tuple[str, ...] = ()
+    """Was sich das Büro merkt, wenn der Nutzer es so in Ordnung findet; leer, wenn das nicht die
+    Wachrunde tut."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -328,6 +352,32 @@ class Readings:
     """Je Büro, welche Branches der Reihe nach aufholen."""
     coming: Mapping[str, Collection[str]] = field(default_factory=dict[str, Collection[str]])
     """Je Büro die Rollen, mit denen eben jemand startete."""
+    patrol: Patrol | None = None
+    """Wen das Büro schon anstupste. `None`, solange das niemand weiß: Dann steht jede Warnung da,
+    und von Funden ist keine Rede."""
+
+    def standstill(self, office: Office) -> Standstill | None:
+        board = self.at_board.get(office.id)
+        if board is None or not office.nudges or office.id in self.musters:
+            return None
+        return standstill_in(office, board, self.people, self.helpers)
+
+    def findings(self, office: Office, now: datetime) -> tuple[Finding, ...]:
+        """Nur, was der Nutzer noch wissen muss."""
+        board = self.at_board.get(office.id)
+        if board is None or self.patrol is None:
+            return ()
+        found = findings_in(
+            office,
+            board,
+            self.people,
+            self.checkouts.get(office.id),
+            self.orphans(office.id),
+            self.coming.get(office.id, ()),
+            self.helpers,
+            now,
+        )
+        return tuple(still_open(found, self.patrol.fine, self.patrol.asked, now))
 
     def orphans(self, office: str) -> tuple[Orphan, ...]:
         board = self.at_board.get(office)
@@ -342,7 +392,7 @@ class Readings:
         return {office.id: self.boards.get(office.id, EMPTY) for office in self.offices}
 
 
-def _without_doubtful(readings: Readings) -> Readings:
+def without_doubtful(readings: Readings) -> Readings:
     people = masked(readings.people, readings.fit)
     if people == readings.people:
         return readings
@@ -351,7 +401,7 @@ def _without_doubtful(readings: Readings) -> Readings:
 
 
 def assemble(at: datetime, readings: Readings, sources: tuple[SourceStatus, ...]) -> State:
-    readings = _without_doubtful(readings)
+    readings = without_doubtful(readings)
     boards = readings.at_board
     handed = None if readings.boards is None else handed_in(readings.boards)
     known = {office.id for office in readings.offices}
@@ -390,6 +440,8 @@ def assemble(at: datetime, readings: Readings, sources: tuple[SourceStatus, ...]
                     notice
                     for notice in (
                         *_notices(readings, boards),
+                        *_warnings(readings, at),
+                        *notices_of(readings, at),
                         *_media_notices(readings.media),
                         *_due_meetings(places, at),
                         *_staying(places, readings.leavings),
@@ -812,15 +864,89 @@ def _notices(readings: Readings, boards: Boards) -> Iterable[Notice]:
         for wanted in guidelines_in(board):
             yield _to_decide(NoticeKind.GUIDELINE, office, wanted)
     yield from _pull_requests(readings)
+
+
+def _warnings(readings: Readings, now: datetime) -> Iterable[Notice]:
+    """Ohne die, um die sich das Büro gerade selbst kümmert. Half sein Anstupsen nicht, steht dabei,
+    was es schon versucht hat."""
+    offices = {each.id: each for each in readings.offices}
+    people = {each.id: each for each in readings.people}
     for alert in readings.alerts:
+        office, text, patrol = offices.get(alert.office or ""), alert.text, readings.patrol
+        if office and patrol:
+            person = people.get(alert.person or "")
+            stand = stand_of(alert, office, person, patrol, readings.limits, now)
+            if stand in (Stand.DUE, Stand.QUIET):
+                continue
+            if stand is Stand.TRIED and (nudge := about(alert, patrol)):
+                time = _clock(nudge.at, now)
+                text = sentence("patrol.tried", text=alert.text, time=time)
         yield Notice(
             id=alert.id,
             kind=NoticeKind.WARNING,
             office=alert.office,
             person=alert.person,
-            text=alert.text,
+            text=text,
             since=alert.since,
             suggestion=alert.suggestion,
             addressee=alert.addressee,
             parts=tuple(part.text for part in alert.parts),
         )
+
+
+def notices_of(readings: Readings, now: datetime) -> Iterable[Notice]:
+    """Was die Wachrunde selbst findet: dass alle aufeinander warten und was nicht zusammenpasst.
+    „In Ordnung so“ merkt sie sich unter `keys`."""
+    for office in readings.offices:
+        found = readings.standstill(office)
+        if found and readings.patrol:
+            yield from _standing(found, office, readings.patrol, readings.limits, now)
+        for each in readings.findings(office, now):
+            yield Notice(
+                id=each.id,
+                kind=NoticeKind.FINDING,
+                office=office.id,
+                person=None,
+                text=each.text,
+                since=each.since,
+                parts=tuple(part.text for part in each.parts) if len(each.parts) > 1 else (),
+                finding=each.kind,
+                can_be_fixed=each.can_be_fixed,
+                keys=each.keys,
+            )
+
+
+def _standing(
+    found: Standstill, office: Office, patrol: Patrol, limits: Limits | None, now: datetime
+) -> Iterable[Notice]:
+    stand = stand_of_standstill(found, office, patrol, limits, now)
+    if stand not in (Stand.OPEN, Stand.TRIED):
+        return
+    known = standstill_nudge(office.id, patrol)
+    key, since = (known[0], min(found.since, known[1].at)) if known else (found.id, found.since)
+    cards = together(
+        (
+            sentence("patrol.card", number=str(each.number), title=each.title)
+            for each in found.cards
+        ),
+        "cards.need_and",
+    )
+    text = sentence(
+        "patrol.standstill", count=len(found.cards), time=_clock(since, now), cards=cards or ""
+    )
+    if stand is Stand.TRIED and known:
+        text = sentence("patrol.tried", text=text, time=_clock(known[1].at, now))
+    yield Notice(
+        id=key,
+        kind=NoticeKind.WARNING,
+        office=office.id,
+        person=found.person.id,
+        text=text,
+        since=since,
+        suggestion=sentence("patrol.carry_on") if is_reachable(found.person) else None,
+        keys=(key,),
+    )
+
+
+def _clock(moment: datetime, now: datetime) -> str:
+    return f"{moment.astimezone(now.tzinfo):%H:%M}"

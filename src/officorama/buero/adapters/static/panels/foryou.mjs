@@ -18,12 +18,13 @@ import { rulingForm } from "./ruling.mjs";
  * @param {(office: string, text: string) => void} actions.ask legt ihn in das Nachrichtenfeld der Leitung dieses Büros
  * @param {(person: string, text: string) => Promise<{trouble?: string, said?: string}>} actions.toFront holt das Fenster und kopiert vorher den Text
  * @param {(id: string) => Promise<{trouble: string | null}>} actions.acknowledge
+ * @param {(id: string) => Promise<{trouble: string | null}>} actions.fix richtet einen Fund der Wachrunde
  * @param {object} actions.answering siehe `answeringForm`
  * @param {object} actions.boardQuestions siehe `boardQuestion`
  * @param {(office: string, number: number, wanted: object) => Promise<{trouble: string | null}>} actions.decide siehe `rulingForm`; das vierte sagt, ob es eine Arbeitsregel ist
  * @param {(office: string) => Promise<{trouble: string | null}>} actions.convene beruft ein Meeting ein
  */
-export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answering, boardQuestions, decide, convene }) {
+export function forYouList(element, { go, nudge, ask, toFront, acknowledge, fix, answering, boardQuestions, decide, convene }) {
   /** Was gerade gilt, je Kennung: Ein Knopf bleibt derselbe, auch wenn sich sein Eintrag ändert. */
   let current = new Map();
   const forms = new WeakMap();
@@ -31,7 +32,7 @@ export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answ
   /** In welchen Büros die Paare aufgeklappt sind: Kommt eines dazu, ist es ein neuer Eintrag und soll offen bleiben. */
   const unfolded = new Set();
 
-  function make({ id, warning, urgent, target, parts, guideline }) {
+  function make({ id, urgent, target, parts, guideline }) {
     const row = create("li", "", urgent ? "entry urgent" : "entry");
     const about = target ? button("", "go", () => go(current.get(id).target)) : create("div", "", "go");
     const names = create("span", "", "names");
@@ -49,15 +50,15 @@ export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answ
       else if (steerable) nudge(person, suggestion);
       else once(offer, async () => tell(await toFront(person, suggestion)));
     });
-    const understood = say(button("", "choice", () => once(understood, async () => {
+    const mend = button("", "choice", () => once(mend, async () => tell(await fix(id))));
+    const understood = button("", "choice", () => once(understood, async () => {
       const { trouble } = await acknowledge(id);
       tell({ trouble });
-    })), { text: "foryou.understood" });
+    }));
     const reveal = button("", "choice", () => once(reveal, async () => tell(await toFront(current.get(id).target.person, ""))));
     const call = sayingButton("everyone.meeting", "choice", () => once(call, async () => tell({ trouble: (await convene(current.get(id).convene)).trouble ?? undefined })));
     const tools = create("div", "", "row");
-    tools.append(offer, understood, reveal, call);
-    understood.hidden = !warning;
+    tools.append(mend, offer, understood, reveal, call);
     const pairs = create("details", "", "pairs");
     pairs.append(create("summary"), create("ul"));
     pairs.hidden = !parts.length;
@@ -71,11 +72,11 @@ export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answ
     const byLead = say(create("p", "", "measured by-lead"), { text: "ruling.lead_decides" });
     const ruling = rulingForm((...wanted) => decide(...wanted, guideline), { own: guideline });
     row.append(about, form.root, pairs, measured, byLead, ruling.root, tools, said, onBoard.root);
-    forms.set(row, { pairs, tools, offer, understood, reveal, call, form, onBoard, measured, byLead, ruling });
+    forms.set(row, { pairs, tools, mend, offer, understood, reveal, call, form, onBoard, measured, byLead, ruling });
     return row;
   }
 
-  function update(row, { kind, name, office, since, text, inquiry, onBoard, target, look, suggestion, toLead, steerable, parts, unfold, ruling: rule, convene: due }) {
+  function update(row, { kind, name, office, since, text, inquiry, onBoard, target, look, suggestion, toLead, steerable, parts, unfold, fix: mends, dismiss, ruling: rule, convene: due }) {
     const [about] = row.children;
     const [names, when, what] = about.children;
     write(names.firstChild, name);
@@ -86,7 +87,7 @@ export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answ
     if (rule) refill(what, text, (each) => drawn(each));
     else write(what, named(text, onBoard?.question.medien));
     what.hidden = !text;
-    const { pairs, tools, offer, understood, reveal, call, form, onBoard: answers, measured, byLead, ruling } = forms.get(row);
+    const { pairs, tools, mend, offer, understood, reveal, call, form, onBoard: answers, measured, byLead, ruling } = forms.get(row);
     write(pairs.firstChild, unfold);
     keyed(pairs.lastChild, parts.map((part, index) => ({ id: String(index), part })), () => create("li"), (line, { part }) => write(line, part));
     form.show(target?.person, inquiry);
@@ -97,6 +98,10 @@ export function forYouList(element, { go, nudge, ask, toFront, acknowledge, answ
     if (rule) write(measured, `${audience(rule.roles)}. ${rule.measured ?? ""}`.trim());
     ruling.show(rule && { ...rule, open: true, valid: false });
     call.hidden = !due;
+    write(mend, mends);
+    mend.hidden = !mends;
+    write(understood, dismiss);
+    understood.hidden = !dismiss;
     offer.hidden = !suggestion;
     write(reveal, look);
     reveal.hidden = !look;

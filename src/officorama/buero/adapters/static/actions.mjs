@@ -416,6 +416,9 @@ export const chooseLanguage = (server, language) => ask(server, "sprache", { spr
 /** Diese Warnung kommt nicht wieder, bis es einen neuen Anlass gibt. */
 export const acknowledge = (server, alert) => ask(server, `warnungen/${encodeURIComponent(alert)}/verstanden`, {});
 
+/** Richtet, was am Board nicht zusammenpasst (Spec 11). */
+export const fixFinding = (server, finding) => ask(server, `funde/${encodeURIComponent(finding)}/richten`, {});
+
 const personPath = (person) => `personen/${encodeURIComponent(person)}`;
 const officePath = (office) => `bueros/${encodeURIComponent(office)}`;
 

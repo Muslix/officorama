@@ -109,6 +109,7 @@ from officorama.buero.domain.load_hour import KEPT
 from officorama.buero.domain.offers import Crew, crews_of
 from officorama.buero.domain.offices import UnknownOfficeError, office_of
 from officorama.buero.domain.overlaps import clashes
+from officorama.buero.domain.patrol import Patrol
 from officorama.buero.domain.places import Guest, SeatPlan, arranged, brought, carried
 from officorama.buero.domain.readings import (
     Activity,
@@ -154,6 +155,7 @@ from officorama.buero.ports.alerts import Acknowledgements, UnknownAlertError
 from officorama.buero.ports.controls import Controls
 from officorama.buero.ports.day_ends import DayEndMemory
 from officorama.buero.ports.freshness import FreshNotes
+from officorama.buero.ports.patrol import PatrolMemory
 from officorama.buero.ports.places import Floor
 from officorama.buero.ports.reliefs import Reliefs
 from officorama.buero.ports.roles import UnknownPersonError
@@ -1185,7 +1187,8 @@ class Day:
             since = self.time(start + row.since)
             key = f"{person or 'pc'}:{since:%Y%m%dT%H%M%S}"
             suggestion = row.suggestion.spoken() if isinstance(row, ScriptOfficeAlert) else None
-            return Alert(key, office, person, row.text.spoken(), since, suggestion)
+            nudge = suggestion is not None
+            return Alert(key, office, person, row.text.spoken(), since, suggestion, can_nudge=nudge)
 
         for row in self._script.alerts:
             if row.since <= second < row.until:
@@ -1856,6 +1859,16 @@ class _DemoDayEnds(DayEndMemory):
         pass
 
 
+class _DemoPatrol(PatrolMemory):
+    """Was die Wachrunde tat, gilt, bis das Programm endet."""
+
+    def load(self) -> Patrol:
+        return Patrol()
+
+    def save(self, patrol: Patrol) -> None:
+        pass
+
+
 def demo(
     standing_at: float | None = None,
     clock: Callable[[], float] = time.monotonic,
@@ -1978,6 +1991,7 @@ def demo(
         autostart=DemoAutostart(),
         first_start=day.first_start,
         acknowledgements=_DemoAcknowledgements(day, elapsed),
+        patrol=_DemoPatrol(),
         talks=DemoTalks(lambda person: day.talk(person, elapsed())),
         daybook=DemoDays(day, elapsed, say, fit.at),
         earlier=() if standing_at is None else day.earlier_usage(standing_at),

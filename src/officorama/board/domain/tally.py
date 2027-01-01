@@ -17,6 +17,7 @@ from officorama.board.domain.history import Entry
 from officorama.board.domain.knowledge import origins
 from officorama.board.domain.meetings import Meeting
 from officorama.board.domain.observations import Observation, Outcome
+from officorama.board.domain.open_cards import OpenCard
 from officorama.board.domain.recurring import Recurring
 from officorama.board.domain.reforms import Judged, Reform
 from officorama.board.domain.replies import Reply, replies_in
@@ -39,6 +40,12 @@ class OpenQuestion:
     since: datetime
     by: str = ""
     """Kennung dessen, der fragt."""
+    card: int | None = None
+    """An dieser Karte hängt sie."""
+
+    def holds(self, number: int, holder: str) -> bool:
+        """Ob diese Karte darauf wartet. Nennt die Frage keine, vielleicht die dessen, der fragt."""
+        return self.card == number if self.card is not None else self.by == holder
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +149,8 @@ class Tally:
     running_meeting: Meeting | None = None
     held_meeting: Meeting | None = None
     """Das letzte gehaltene."""
+    open_cards: tuple[OpenCard, ...] = ()
+    """Was als Nächstes dran, in Arbeit oder zu prüfen ist, für die Wachrunde."""
     filed_change: str = ""
     """Was es änderte, wenn es aus einer Datei von früher kommt."""
 
@@ -163,7 +172,13 @@ def tally(
     )
     count = Counter(card.column for card in cards)
     asked = [
-        OpenQuestion(question.number, question.text, question.asked_at, question.asked_by.id)
+        OpenQuestion(
+            question.number,
+            question.text,
+            question.asked_at,
+            question.asked_by.id,
+            question.card,
+        )
         for question in contents.questions.values()
         if question.answer is None and not question.hidden
     ]

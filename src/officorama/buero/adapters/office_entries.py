@@ -81,6 +81,7 @@ class _Entry(BaseModel):
     connection: object = Field(alias="verbindung", default=None)
     media_news: object = Field(alias="neue_medien", default=None)
     carries_on: object = Field(alias="macht_weiter", default=None)
+    nudges: object = Field(alias="stupst_an", default=None)
     meetings: object = Field(alias="meeting", default=None)
     meeting_after: object = Field(alias="meeting_ab", default=None)
     decides: object = Field(alias="meeting_entscheidet", default=None)
@@ -189,6 +190,7 @@ def offices_from(raw: object) -> Offices:
                 media=media_from(entry.media),
                 media_news=entry.media_news is not False,
                 carries_on=entry.carries_on is not False,
+                nudges=entry.nudges is True,
                 merging=_merging(entry.merging),
                 catching=_catching(entry.catching),
                 dispatch=_dispatch(entry.dispatch),
@@ -235,6 +237,7 @@ def _preset() -> Row:
         "zustellen": _delivery(OfficeDispatch()),
         "neue_medien": True,
         "macht_weiter": True,
+        "stupst_an": False,
         "meeting": Rhythm.EVENING.value,
         "meeting_ab": MEETING_AFTER,
         "meeting_entscheidet": BY_USER,
@@ -296,6 +299,7 @@ def _chosen(office: Office) -> Row:
         | media_as_json(office.media)
         | ({} if office.media_news else {"neue_medien": False})
         | ({} if office.carries_on else {"macht_weiter": False})
+        | ({"stupst_an": True} if office.nudges else {})
         | _dispatch_as_json(office.dispatch)
         | _merging_as_json(office.merging)
         | _catching_as_json(office.catching)
@@ -684,6 +688,7 @@ OFFICE_SHAPE = Record(
         "mediathek": MEDIA,
         "neue_medien": Leaf(),
         "macht_weiter": Leaf(),
+        "stupst_an": Leaf(),
         "zusammenfuehren": Record(
             {
                 "pruefbefehl": Leaf(),

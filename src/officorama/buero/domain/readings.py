@@ -126,6 +126,8 @@ class Office:
     """Ob wer ohne eigenen Auftrag startet mit der letzten Übergabe seiner Rolle weitermacht."""
     dispatch: OfficeDispatch = field(default_factory=OfficeDispatch)
     """Ob wer frei ist die nächste Karte von selbst bekommt, und in welchen Grenzen."""
+    nudges: bool = False
+    """Ob es anstupst, wer hängt, und wer nur noch aufeinander wartet (ADR 0090)."""
 
     freshness: OfficeFreshness = field(default_factory=OfficeFreshness)
     evening: Evening | None = None
@@ -452,6 +454,8 @@ class Alert:
     addressee: Addressee = Addressee.PERSON
     parts: tuple[Alert, ...] = ()
     """Steht diese für mehrere, sind es diese. „Verstanden“ gilt dann für jede davon."""
+    can_nudge: bool = False
+    """Den Vorschlag darf das Büro der Person auch von selbst schicken (ADR 0090)."""
 
 
 type Alerts = tuple[Alert, ...]

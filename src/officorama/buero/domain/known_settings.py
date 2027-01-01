@@ -607,6 +607,18 @@ CARRIES_ON = OfficeSetting(
     lambda office, wanted: replace(office, carries_on=wanted is True),
     lambda _: True,
 )
+NUDGES = OfficeSetting(
+    Setting(
+        "stupst_an",
+        Area.OFFICE,
+        Switch(),
+        sentence("setting.nudges"),
+        sentence("setting.nudges_does"),
+    ),
+    lambda office: office.nudges,
+    lambda office, wanted: replace(office, nudges=wanted is True),
+    lambda _: False,
+)
 MEDIA_NEWS = OfficeSetting(
     Setting(
         "neue_medien",
@@ -634,6 +646,7 @@ OF_OFFICE = (
     AFTER_CARD,
     SMALL_CONTEXT,
     *OF_DISPATCH,
+    NUDGES,
     RECURRING,
     MEETINGS,
     MEETING_TASKS,

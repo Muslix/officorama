@@ -14,7 +14,7 @@ const only = (...stands) => stands.map((state) => forYou(state)[0]);
 test("eine Rückfrage nennt Person und Büro und führt zur Person", () => {
   assert.deepEqual(plain(forYou(stand([notice("1", "frage", { person: "b", buero: "y" })]))), [{
     id: "1", kind: "Rückfrage", warning: false, urgent: true, name: "Name b", office: "Büro y", since: "seit 12 min", text: "Text 1", inquiry: null, parts: [], onBoard: null, ruling: null, guideline: false, convene: null,
-    target: { person: "b" }, look: "", suggestion: null, toLead: false, steerable: false, unfold: "Paare zeigen",
+    target: { person: "b" }, look: "", suggestion: null, toLead: false, steerable: false, unfold: "Paare zeigen", fix: "", dismiss: "",
   }]);
 });
 
@@ -176,4 +176,22 @@ test("Neues in der Mediathek führt zu ihrem Filter und eilt so wenig wie Ideen"
   const arrivals = new Arrivals();
   arrivals.fresh({ zeit: at("14:00"), fuer_dich: [] });
   assert.equal(arrivals.fresh({ zeit: at("14:05"), fuer_dich: [pictures] }).length, 0);
+});
+
+test("was am Board nicht zusammenpasst, eilt nicht, hat einen Knopf und lässt sich für in Ordnung erklären", () => {
+  const found = (art, knopf = true) => notice("8", "fund", { fund: { art, knopf }, einzeln: [{ text: "Nr. 7" }, { text: "Nr. 9" }] });
+  const state = stand([found("schon_im_hauptbranch")]);
+  const [entry] = forYou(state);
+  assert.deepEqual([entry.kind, entry.fix, entry.dismiss, entry.unfold, entry.urgent], ["Passt nicht zusammen", "Abschließen", "In Ordnung so", "Alle zeigen", false]);
+  assert.equal(entry.parts.length, 2);
+  assert.deepEqual(others(state), { questions: 0, warnings: 0 });
+  const kinds = ["ohne_session", "liegt", "antwort_unterwegs", "wartet_auf_ausgeblendetes", "uebergabe_alt"];
+  assert.deepEqual(only(...kinds.map((art) => stand([found(art)]))).map(({ fix }) => fix),
+    ["Neu vergeben", "Nachfragen", "Leitung schreiben", "Nicht mehr warten", "Um neue bitten"]);
+  assert.equal(only(stand([found("liegt", false)]))[0].fix, "", "ohne Empfänger bleibt nur „In Ordnung so“");
+});
+
+test("eine Warnung nimmt „Verstanden“ weg, sonst nichts", () => {
+  const entries = only(stand([notice("2", "warnung", { person: "a" })]), stand([notice("1", "frage", { person: "a" })]));
+  assert.deepEqual(entries.map(({ dismiss }) => dismiss), ["Verstanden", ""]);
 });

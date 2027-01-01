@@ -29,11 +29,13 @@ from officorama.buero.adapters.office_entries import (
 from officorama.buero.domain.acquaintance import Acquaintance
 from officorama.buero.domain.day_end import DayEnd, DayEnds
 from officorama.buero.domain.known_settings import BACKUPS, LANGUAGE, RETENTION, TERMINALS
+from officorama.buero.domain.patrol import Nudge, Patrol
 from officorama.buero.domain.readings import Desk, Offices, Places
 from officorama.buero.domain.settings import Plain, Setting
 from officorama.buero.ports.alerts import AlertMemory, Crowd, Pair, Remembered
 from officorama.buero.ports.day_ends import DayEndMemory
 from officorama.buero.ports.memory import Memory, PlaceMemory
+from officorama.buero.ports.patrol import PatrolMemory
 from officorama.buero.ports.settings import SettingsMemory
 from officorama.buero.ports.sources import SourceError
 from officorama.shared.language import Language, Sentence, sentence
@@ -45,6 +47,7 @@ PEOPLE = "personen.json"
 PLACES = "plaetze.json"
 ALERTS = "warnungen.json"
 DAY_ENDS = "tagesabschluss.json"
+PATROL = "wachrunde.json"
 ATTEMPTS = 10
 LAYOUT = 1
 """Fassung von `einstellungen.json`, dort unter `fassung`. Ohne Angabe ist es die erste. Steht eine
@@ -71,6 +74,25 @@ class _Alerts(BaseModel):
     understood: dict[str, AwareDatetime] = Field(alias="verstanden")
     crowd: _Crowd | None = Field(alias="gedraenge")
     pairs: dict[str, _Pair] = Field(alias="ueberschneidungen", default_factory=dict[str, _Pair])
+
+
+class _Nudge(BaseModel):
+    office: str = Field(alias="buero")
+    person: str
+    at: AwareDatetime = Field(alias="zeit")
+    letter: str = Field(alias="nachricht", default="")
+    cards: tuple[int, ...] = Field(alias="karten", default=())
+    over: bool = Field(alias="vorbei", default=False)
+
+
+class _Patrol(BaseModel):
+    nudges: dict[str, _Nudge] = Field(alias="angestupst", default_factory=dict[str, _Nudge])
+    fine: dict[str, AwareDatetime] = Field(
+        alias="in_ordnung", default_factory=dict[str, AwareDatetime]
+    )
+    asked: dict[str, AwareDatetime] = Field(
+        alias="nachgefragt", default_factory=dict[str, AwareDatetime]
+    )
 
 
 class Settings(SettingsMemory):
@@ -280,6 +302,44 @@ class AlertsFile(AlertMemory):
                 key: _Pair(buero=pair.office, dateien=sorted(pair.files), seit=pair.since)
                 for key, pair in remembered.pairs.items()
             },
+        )
+        _write(self._path, saved.model_dump_json(by_alias=True, indent=2).encode())
+
+
+class PatrolFile(PatrolMemory):
+    def __init__(self, folder: Path) -> None:
+        self._path = folder / PATROL
+
+    def load(self) -> Patrol:
+        try:
+            saved = _Patrol.model_validate_json(self._path.read_bytes())
+        except FileNotFoundError:
+            return Patrol()
+        except ValidationError:
+            # Schlimmstenfalls bekommt jemand zu einem Vorfall eine zweite Nachricht.
+            _put_aside(self._path)
+            return Patrol()
+        nudges = {
+            key: Nudge(each.office, each.person, each.at, each.letter, each.cards, each.over)
+            for key, each in saved.nudges.items()
+        }
+        return Patrol(nudges, saved.fine, saved.asked)
+
+    def save(self, patrol: Patrol) -> None:
+        saved = _Patrol(
+            angestupst={
+                key: _Nudge(
+                    buero=each.office,
+                    person=each.person,
+                    zeit=each.at,
+                    nachricht=each.letter,
+                    karten=each.cards,
+                    vorbei=each.over,
+                )
+                for key, each in patrol.nudges.items()
+            },
+            in_ordnung=dict(patrol.fine),
+            nachgefragt=dict(patrol.asked),
         )
         _write(self._path, saved.model_dump_json(by_alias=True, indent=2).encode())
 
