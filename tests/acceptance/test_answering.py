@@ -255,7 +255,7 @@ def test_a_question_that_waits_leaves_the_boards_free(
     assert asked
     assert wall
     assert asked["x"] + asked["width"] <= wall["x"]
-    for name, view in (("Aufgaben", "#tasks"), ("Schwarzes Brett", "#board"), ("Regeln", "#crew")):
+    for name, view in (("Aufgaben", "#tasks"), ("Schwarzes Brett", "#board"), ("Regeln", "#rules")):
         page.get_by_role("button", name=name, exact=True).click(timeout=3_000)
         expect(page.locator(view)).to_be_visible()
         page.keyboard.press("Escape")

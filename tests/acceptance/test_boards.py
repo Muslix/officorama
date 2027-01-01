@@ -54,12 +54,12 @@ def test_a_click_beside_the_heading_works_too(
     page: Page, app: App, tasks: Locator, board: Locator
 ) -> None:
     """Mitten auf die Tafeln, wo nur das Bild ist und kein Knopf."""
-    crew = page.locator("#crew")
+    rules = page.locator("#rules")
     page.set_viewport_size({"width": 1920, "height": 1080})
     page.goto(app.demo_at(62))
     drawn(page)
     canvas = page.locator("canvas")
-    for name, view in (("Aufgaben", tasks), ("Schwarzes Brett", board), ("Regeln", crew)):
+    for name, view in (("Aufgaben", tasks), ("Schwarzes Brett", board), ("Regeln", rules)):
         title = page.get_by_role("button", name=name, exact=True).bounding_box()
         assert title
         x, y = title["x"] + title["width"] / 2, title["y"] + title["height"]
