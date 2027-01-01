@@ -44,15 +44,15 @@ def test_an_answer_becomes_a_decision_and_the_search_finds_it(
     open_board(page)
     board.get_by_label("Wissen durchsuchen").fill("KRAENE spieler")
     expect(notes(board)).to_have_count(1)
-    for words in ("25 Entscheidung", STORM, "Ja, aber Kräne stehen still", "zu ruhig", "Frage 11"):
+    for words in ("27 Entscheidung", STORM, "Ja, aber Kräne stehen still", "zu ruhig", "Frage 11"):
         expect(notes(board)).to_contain_text(words)
     # Was die Sitzungen nicht dürfen, darf der Nutzer: Er überlegt es sich anders.
     notes(board).get_by_role("button", name="Überholt").click()
-    expect(board.get_by_role("status")).to_have_text("Eintrag 25 ist überholt.")
+    expect(board.get_by_role("status")).to_have_text("Eintrag 27 ist überholt.")
     expect(board).to_contain_text("Dazu gibt es keinen Eintrag.")
     board.get_by_label("Auch Überholtes").check()
     notes(board).get_by_role("button", name="Gilt noch").click()
-    expect(board.get_by_role("status")).to_have_text("Eintrag 25 gilt.")
+    expect(board.get_by_role("status")).to_have_text("Eintrag 27 gilt.")
     assert errors == []
 
 
@@ -70,7 +70,7 @@ def test_the_user_replaces_filters_checks_and_takes_over(
     expect(form.get_by_label("Industrie")).to_be_checked()
     form.get_by_label("Titel").fill("Schiffe drehen beim Anlegen")
     form.get_by_role("button", name="Speichern").click()
-    expect(board.get_by_role("status")).to_have_text("Eintrag 25 ersetzt jetzt 2.")
+    expect(board.get_by_role("status")).to_have_text("Eintrag 27 ersetzt jetzt 2.")
     expect(form).to_be_hidden()
     expect(turning).to_have_count(0)
     board.get_by_label("Nach Art").select_option(label="Stolperfalle")
