@@ -15,7 +15,7 @@ export function rulingForm(decide, { own = false } = {}) {
   root.setAttribute("role", "group");
   say(root, { label: own ? "rulebook.proposal" : "ruling.title" });
   /** Was gerade zu entscheiden ist, und wofür die Felder gefüllt sind. */
-  let [current, filled] = [null, ""];
+  let [current, filled] = [null, {}];
 
   const yes = sayingButton("ruling.yes", "choice", () => send(yes, { art: "bestaetigen" }));
   const change = sayingButton("ruling.change", "choice", () => {
@@ -39,8 +39,7 @@ export function rulingForm(decide, { own = false } = {}) {
   form.append(words, roles, go);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const wanted = [...boxes.querySelectorAll("input:checked")].map(({ value }) => value);
-    send(go, amended(words.value, wanted));
+    send(go, amended(words.value, picked()));
   });
   const said = create("p", "", "said trouble");
   said.setAttribute("aria-live", "polite");
@@ -57,8 +56,12 @@ export function rulingForm(decide, { own = false } = {}) {
     change.setAttribute("aria-expanded", "false");
   }
 
+  const picked = () => [...boxes.querySelectorAll("input:checked")].map(({ value }) => value);
+
   return {
     root,
+    /** Was der Nutzer gerade anders haben will und noch nicht abgeschickt hat; `null`, wenn nichts. */
+    draft: () => (form.hidden || words.value === current.change ? null : { words: words.value, roles: picked() }),
     /** @param {{office: string, number: number, change: string, roles: string[], crew: string[], open: boolean, valid: boolean} | null} next */
     show(next) {
       root.hidden = !next || (!next.open && !next.valid);
@@ -68,9 +71,9 @@ export function rulingForm(decide, { own = false } = {}) {
       end.hidden = !next.valid;
       if (!next.open) shut();
       // Was der Nutzer gerade schreibt, überschreibt kein neuer Stand.
-      const key = JSON.stringify([next.office, next.number, next.change, next.roles]);
-      if (key === filled) return;
-      filled = key;
+      const [which, key] = [JSON.stringify([next.office, next.number]), JSON.stringify([next.change, next.roles])];
+      if (which === filled.which && (key === filled.key || !form.hidden)) return;
+      filled = { which, key };
       shut();
       write(said, "");
       words.value = next.change;

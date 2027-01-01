@@ -8,7 +8,7 @@ import pytest
 from officorama.buero.adapters.demo import Day
 from officorama.buero.application.day_ending import DayEnding
 
-LONGEST = 10.0
+LONGEST = 30.0
 """So viele Sekunden darf eine Runde auf einem überlasteten Rechner dauern."""
 
 

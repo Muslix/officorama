@@ -11,8 +11,11 @@ Ob eine Änderung am Ablauf geholfen hat, zählte bisher jemand von Hand und sch
 ## Entscheidung
 
 - **Zeiten und Runden rechnet das Board bei jedem Blick neu** aus seinem Verlauf. Gespeichert ist davon nichts, also kann nichts auseinanderlaufen.
-- **Was nur das laufende Büro misst, schreibt es je fertiger Karte einmal in `board.db`** (Tabelle `figures`), sobald das Kassenbuch alle Protokolle gelesen hat. Dabei steht, für welches Fertigwerden es gilt: Wird die Karte noch einmal geöffnet, gilt es nicht mehr. Das Schreiben ist keine Änderung am Board, sonst läse die Seite
+- **Was nur das laufende Büro misst, schreibt es je fertiger Karte einmal in `board.db`** (Tabelle `figures`), eine Minute nach dem Fertigwerden und sobald das Kassenbuch alle Protokolle gelesen hat. Dabei steht, für welches Fertigwerden es gilt: Wird die Karte noch einmal geöffnet, gilt es nicht mehr. Das Schreiben ist keine Änderung am Board, sonst läse die Seite
   bei jeder Messung alles neu.
+- **Eine Zahl, die für immer stehen bleibt, ist nie zu klein.** Das Messen einer Karte wartet, bis das Büro nach dem Start einmal nachgesehen hat, wer da ist: Der gespeicherte Stand allein kennt eine Sitzung nach `/clear` vielleicht noch nicht. Es wartet auch, solange von jemandem, der an ihr saß, ein Protokoll fehlt (gesperrt, oder es zieht um) oder eines, von dem niemand weiß, wem es gehört. Protokolle anderer halten sie nicht auf, und sie hält keine andere Karte auf. Reicht das Kassenbuch nicht mehr bis zu ihrem Anfang zurück, wartet sie nicht länger, und der Verbrauch ist „nicht messbar“.
+- **„Nicht messbar“ ist er auch, wenn etwas fehlen kann:** In der Zeit an der Karte antwortete in diesem Büro eine Sitzung, die niemandem gehört, etwa nach einem `/clear`, während das Büro zu war. Buchungen derselben Person liegen inzwischen bei einem anderen Büro, weil ihr Unterordner eines wurde. Im Protokoll fehlten Tokens. Oder das Büro hat jemanden vergessen, der an ihr saß. Lieber keine Zahl, auch wenn die fremde Sitzung mit der Karte nichts zu tun hatte. Für Meetings gilt dieselbe Regel ([ADR 0077](0077-meeting-mit-moderator.md)).
+- **Grenze:** Trifft beides zusammen, eine Sitzung ohne Person und ein eigenes Büro für ihren Unterordner, bemerkt es das nicht.
 - **Im Zweifel fehlt eine Zahl.** Ohne angehaltene Zeit gibt es keine Dauer, denn sie wäre zu lang. Nachrichten fehlen, wenn eine Sitzung arbeitete, während das Büro zu war.
 - **Ein Fall ist eine Karte oder etwas, das jemand zählt.** Jedes Urteil entsteht bei jedem Blick aus den Fällen. Gespeichert sind nur die Änderung, die selbst gezählten Fälle und was mit welchem Grund nicht zählt.
 - **Durchschnitt und ein Zehntel.** Der Durchschnitt lässt sich von Hand nachrechnen. Einen Test auf Signifikanz gibt es nicht: Bei fünf Karten täuschte er Genauigkeit vor. Dafür steht unter fünf Fällen dabei, dass es Zufall sein kann.
@@ -27,6 +30,8 @@ Ob eine Änderung am Ablauf geholfen hat, zählte bisher jemand von Hand und sch
 | Zweimal gedrückt | Dieselbe Änderung und derselbe Fall werden abgelehnt, ein zweites Übernehmen und Messen ändert nichts. |
 | Vertauschte Reihenfolge | Eine Messung für ein früheres Fertigwerden fällt weg. |
 | Zwei zugleich | `board.db` sperrt beim Schreiben, jede Änderung bekommt ihre eigene Nummer. |
+| Programm endet, während eine Karte wartet | Nach dem nächsten Start misst es sie, sobald es einmal nachgesehen hat, wer da ist. |
+| Karte wieder geöffnet, während sie wartet | Gemessen wird erst, wenn sie erneut fertig ist, dann mit allen Runden. |
 | Abbruch in der Mitte | SQLite nimmt alles zurück, auch den neuen Aufbau der Datei. Vor diesem entsteht eine Sicherung ([ADR 0034](0034-sicherung.md)). |
 
 ## Folgen

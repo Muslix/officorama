@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { former, moved, proposals, rules, story, tooMany } from "../../src/officorama/buero/adapters/static/guidelines.mjs";
+import { former, groups, moved, proposals, rules, story, tooMany } from "../../src/officorama/buero/adapters/static/guidelines.mjs";
 
 const DAY = "2026-12-20T15:00:00+01:00";
 const NOW = "2026-12-28T15:00:00+01:00";
@@ -12,18 +12,14 @@ const met = (nummer, more = {}) => own(nummer, { id: `m${nummer}`, von: LEAD, me
 const facts = (more) => ({ regeln: [], vorschlaege: [], frueher: [], zu_viel_fuer: [], ...more });
 const plain = (words) => words.replaceAll("\u00a0", " ");
 
-test("eine Liste für beide Arten, jede sagt, für wen und woher", () => {
+test("eine Liste für beide Arten, jede sagt, woher", () => {
   const found = rules(facts({ regeln: [own(1), met(1, { fuer: ["Grafik"] }), met(2, { stand: "fest" })] }));
   assert.deepEqual(found.map(({ about }) => plain(about)), [
-    "Für alle. Von dir, seit 20.12.",
-    "Für Grafik. Aus Meeting 3, seit 20.12.",
-    "Für alle. Aus Meeting 3, zweimal bewährt",
+    "Von dir, seit 20.12.",
+    "Aus Meeting 3, seit 20.12.",
+    "Aus Meeting 3, zweimal bewährt",
   ]);
-  assert.deepEqual(found.map(({ id, meeting, first, last }) => [id, meeting, first, last]), [
-    ["r1", false, true, false],
-    ["m1", true, false, false],
-    ["m2", true, false, true],
-  ]);
+  assert.deepEqual(found.map(({ id, meeting }) => [id, meeting]), [["r1", false], ["m1", true], ["m2", true]]);
 });
 
 test("im Feld steht der Text mit seinen Zeichen, vorgelesen wird er ohne", () => {
@@ -45,14 +41,47 @@ test("was nicht mehr gilt, sagt, seit wann und warum", () => {
   assert.deepEqual(ended.map(({ about, reason }) => [plain(about), reason]), [["Abgeschafft am 28.12.", "Grund: Überholt."], ["Abgelehnt am 28.12.", ""]]);
 });
 
-test("sie wandern um einen Platz und nie über den Rand", () => {
-  const ids = ["r1", "m1", "r2"];
-  assert.deepEqual(moved(ids, "m1", -1), ["m1", "r1", "r2"]);
-  assert.deepEqual(moved(ids, "m1", 1), ["r1", "r2", "m1"]);
-  assert.deepEqual(moved(ids, "r1", -1), ids);
-  assert.deepEqual(moved(ids, "r2", 1), ids);
-  assert.deepEqual(moved(ids, "weg", 1), ids);
-  assert.deepEqual(ids, ["r1", "m1", "r2"], "die alte Liste bleibt");
+const CREW = ["Leitung", "Spiel", "Prüfer"];
+const shown = (regeln, crew = CREW) => groups(facts({ regeln }), crew).map(({ title, rows }) => [plain(title), rows.map(({ id }) => id)]);
+
+test("zuerst für alle, dann je Rolle wie im Team, dann für mehrere, jede genau einmal", () => {
+  const regeln = [own(1, { fuer: ["Prüfer", "Leitung"] }), own(2, { fuer: ["Prüfer"] }), own(3), met(1, { fuer: ["Leitung"] }), own(4, { fuer: ["Leitung", "Prüfer"] }), met(2), own(5, { fuer: ["Spiel", "Prüfer"] })];
+  assert.deepEqual(shown(regeln), [
+    ["Für alle", ["r3", "m2"]],
+    ["Leitung", ["m1"]],
+    ["Prüfer", ["r2"]],
+    ["Leitung und Prüfer", ["r1", "r4"]],
+    ["Spiel und Prüfer", ["r5"]],
+  ]);
+});
+
+test("eine umbenannte Rolle behält ihren Platz, was es nicht mehr gibt, steht hinter den anderen", () => {
+  assert.deepEqual(shown([own(1, { fuer: ["Prüfer"] }), own(2, { fuer: ["Chefin"] })], ["Chefin", "Spiel", "Prüfer"]), [["Chefin", ["r2"]], ["Prüfer", ["r1"]]]);
+  assert.deepEqual(shown([own(1, { fuer: ["Zeichner"] }), own(2, { fuer: ["Alt"] }), own(3, { fuer: ["Prüfer"] })]), [["Prüfer", ["r3"]], ["Alt", ["r2"]], ["Zeichner", ["r1"]]]);
+});
+
+test("ohne Regel gibt es keine Gruppe, und 60 stehen alle da, jede Gruppe mit einem Anfang und einem Ende", () => {
+  assert.deepEqual(shown([]), []);
+  const whom = [[], ["Spiel"], ["Leitung", "Spiel"]];
+  const found = groups(facts({ regeln: Array.from({ length: 60 }, (_, at) => own(at + 1, { fuer: whom[at % 3] })) }), CREW);
+  assert.deepEqual(found.map(({ rows }) => rows.length), [20, 20, 20]);
+  assert.equal(new Set(found.flatMap(({ rows }) => rows.map(({ id }) => id))).size, 60);
+  for (const { rows } of found) {
+    assert.deepEqual(rows.filter(({ first }) => first), [rows[0]]);
+    assert.deepEqual(rows.filter(({ last }) => last), [rows.at(-1)]);
+  }
+});
+
+test("sie wandern in ihrer Gruppe, und was für andere gilt, behält seinen Platz", () => {
+  const ids = ["r1", "g1", "r2", "g2", "m1"];
+  const all = ["r1", "r2", "m1"];
+  assert.deepEqual(moved(ids, all, "r2", -1), ["r2", "g1", "r1", "g2", "m1"]);
+  assert.deepEqual(moved(ids, all, "r2", 1), ["r1", "g1", "m1", "g2", "r2"]);
+  assert.deepEqual(moved(moved(ids, all, "r2", 1), ["r1", "m1", "r2"], "r2", -1), ids, "hin und zurück");
+  assert.deepEqual(moved(ids, all, "r1", -1), ids);
+  assert.deepEqual(moved(ids, all, "m1", 1), ids);
+  assert.deepEqual(moved(ids, all, "weg", 1), ids);
+  assert.deepEqual(ids, ["r1", "g1", "r2", "g2", "m1"], "die alte Liste bleibt");
 });
 
 test("für wen es zu viele sind, steht da, sonst nichts", () => {

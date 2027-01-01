@@ -63,6 +63,10 @@ class Ledger(Protocol):
         """Je Sitzung, ohne `until` selbst. Wirft ebenso."""
         ...
 
+    def elsewhere(self, office: str, since: datetime, until: datetime | None) -> frozenset[str]:
+        """Sitzungen, die in dieser Zeit in einem anderen Büro antworteten. Wirft ebenso."""
+        ...
+
     def used(self, office: str) -> Used | None:
         """Alles, was gebucht ist; `None`, wenn es für dieses Büro noch kein Buch gibt."""
         ...
