@@ -77,7 +77,7 @@ jobs:
         run: bash scripts/ci.sh gate $RESULTS
   changelog:
     name: Changelog
-    # Nach je fünf Merges ein kleines Release, und nur von einem Stand, dessen Prüfungen grün sind (ADR 0001).
+    # Nach je zehn Merges ein kleines Release, und nur von einem Stand, dessen Prüfungen grün sind (ADR 0001).
     # `!cancelled()` muss sein: Sonst überspringt GitHub den Job, weil auf main weiter vorn die Abnahme übersprungen ist.
     needs: tests
     if: ${{ !cancelled() && github.event_name == 'push' && needs.tests.result == 'success' }}

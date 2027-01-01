@@ -43,7 +43,8 @@ Dieses Programm läuft für einen Nutzer auf einem Windows-PC.
 - Ein Merge ergibt auf `main` zwei Commits nacheinander: den Squash von GitHub und zwei Sekunden später denselben Stand als Commit von Muslix.
   Geprüft wird nur der zweite, den ersten überspringt die CI. Vorher brach der zweite den Lauf des ersten ab. Traf das den Augenblick, in dem
   ein Runner den Job annimmt, hing dieser Lauf fünf Minuten, und der richtige wartete (am 28.12.2026 dreimal bei 30 Merges).
-- Nach je fünf Merges legt die CI selbst ein kleines GitHub-Release an (`scripts/changelog.py`), sobald `main` grün ist. Die Liste kommt aus den
+- Nach je zehn Merges legt die CI selbst ein kleines GitHub-Release an (`scripts/changelog.py`), sobald `main` grün ist. Bis `v0.27.0` waren es
+  fünf: So oft ein Update angeboten zu bekommen, stört andere eher. Die Liste kommt aus den
   Titeln der Pull Requests: `feat` steht unter „New“, `fix` unter „Fixed“, der Rest unter „Under the hood“, seit dem 01.01.2027 auf Englisch wie die Titel selbst. Mit etwas Neuem steigt die mittlere Zahl
   der Version, sonst die letzte. `v0.1.0` ist der Stand, mit dem der Nutzer am 28.12.2026 zu arbeiten begann. Eine `CHANGELOG.md` gibt es nicht: Sie
   gäbe in jedem Pull Request Konflikte. Daran hängt das Programm samt Prüfsumme (`scripts/publish.py`, [ADR 0058](0058-fassungen.md)).

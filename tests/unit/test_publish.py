@@ -16,7 +16,7 @@ import pytest
 
 from officorama.fassung.domain.release import archive_of, checksum_of
 from officorama.fassung.domain.version import Version
-from tests.unit.test_changelog import FIVE, git, merge
+from tests.unit.test_changelog import TEN, git, merge
 
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts" / "publish.py"
@@ -107,14 +107,14 @@ def publish(folder: Path, github: GitHub) -> subprocess.CompletedProcess[str]:
 
 
 def test_too_early_nothing_is_published(project: Path, github: GitHub) -> None:
-    merge(project, *FIVE[:4])
+    merge(project, *TEN[:9])
     done = publish(project, github)
-    assert (done.returncode, done.stdout) == (0, "Noch keine fünf Merges\n")
+    assert (done.returncode, done.stdout) == (0, "Noch keine zehn Merges\n")
     assert github.calls == []
 
 
 def test_the_release_becomes_visible_with_all_its_files(project: Path, github: GitHub) -> None:
-    merge(project, *FIVE)
+    merge(project, *TEN)
     done = publish(project, github)
     assert done.returncode == 0, done.stderr
     draft, packed, checksum, visible = github.calls
@@ -143,7 +143,7 @@ def test_the_release_becomes_visible_with_all_its_files(project: Path, github: G
 
 @pytest.mark.parametrize("refuses", ["name=officorama-v0.2.0.zip.sha256", "/releases/7"])
 def test_half_a_release_disappears_again(project: Path, github: GitHub, refuses: str) -> None:
-    merge(project, *FIVE)
+    merge(project, *TEN)
     github.refuses = refuses
     assert publish(project, github).returncode == 1
     assert github.calls[-1][:2] == ("DELETE", "/repos/ich/buero/releases/7")

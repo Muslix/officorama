@@ -69,7 +69,7 @@ def publish(wanted: dict[str, str], files: dict[str, bytes]) -> None:
 def main() -> None:
     wanted = changelog.due()
     if wanted is None:
-        print("Noch keine fünf Merges")
+        print("Noch keine zehn Merges")
         return
     version = wanted["tag_name"]
     data = archive(version)
