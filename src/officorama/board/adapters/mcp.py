@@ -337,7 +337,7 @@ def _slot(desk: ToolDesk, given: Given) -> str:
     program, count = given.text("programm"), given.number_or_none("anzahl")
     if desk.slots is None:
         raise UnfitError(sentence("desk.unknown_tool", name="platz"))
-    if given.flag("zurueck", otherwise=False):
+    if count == 0:
         return desk.slots.give_back(program)
     if count is not None and not 1 <= count <= MOST:
         raise UnfitError(sentence("desk.field_wrong", name="anzahl"))

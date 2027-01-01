@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { card, closing, find, keyFor, loads, meeting, neverRead, outages, sourceName, staleness, waiting } from "../../src/officorama/buero/adapters/static/facts.mjs";
+import { card, closing, find, keyFor, loads, meeting, neverRead, outages, queued, slots, sourceName, staleness, waiting } from "../../src/officorama/buero/adapters/static/facts.mjs";
 
 const NOW = "2026-12-28T15:02:00+01:00";
 const at = (clock) => `2026-12-28T${clock}:00+01:00`;
@@ -10,14 +10,14 @@ const plain = (value) => JSON.parse(JSON.stringify(value).replaceAll("\u00a0", "
 const load = (cpu, ram_mb, gpu = 0, programme = []) => ({ cpu, ram_mb, gpu, vram_mb: 0, programme });
 const person = (id, more = {}) => ({
   id, name: `Name ${id}`, rolle: null, tisch: null, zustand: "arbeitet", taetigkeit: "schreibt", satz: "Baut", seit: at("14:56"),
-  aufgabe: null, fertig: [], nachrichten: [], last: null, uebergabe: null, ueberschneidungen: [], ...more,
+  aufgabe: null, fertig: [], nachrichten: [], last: null, uebergabe: null, ueberschneidungen: [], wartet_auf_platz: null, ...more,
 });
 const team = (more = {}) => ({
   fertig_seit_rueckblick: 0, rueckblick_ab: 5, meeting: { rhythmus: "aufgaben", vorschlag: false, grund: "" }, ...more,
 });
 const office = (id, personen, more = {}) => ({ id, name: `Büro ${id}`, rollen: [], personen, team: null, last: null, ...more });
 const stand = (bueros, more = {}) => ({
-  zeit: NOW, bueros, rechner: null, andere_last: [], fuer_dich: [], quellen: [], feierabend: { bereit: true, offen: [] }, ...more,
+  zeit: NOW, bueros, rechner: null, plaetze: [], andere_last: [], fuer_dich: [], quellen: [], feierabend: { bereit: true, offen: [] }, ...more,
 });
 
 test("gefunden wird jemand in jedem Büro, mit seiner Stelle darin", () => {
@@ -95,6 +95,30 @@ test("die Leiste unten zeigt jeden genau einmal und zusammen den ganzen Rechner"
   assert.ok(Math.abs(cpu(columns.slice(1)) - columns[0].amounts[0].share) < 1e-9);
 });
 
+test("in der Leiste, in der Ansicht „Last“ und in der Karte steht, wer auf einen Platz wartet", () => {
+  const first = { programm: "Blender", rang: 1, anzahl: 1 };
+  const pair = { programm: "Godot", rang: 2, anzahl: 2 };
+  const plaetze = [
+    { programm: "Blender", plaetze: 1, belegt: 1, warten: [{ person: "b", ...first }] },
+    { programm: "Godot", plaetze: 2, belegt: 1, warten: [{ person: null, ...pair, rang: 1, anzahl: 1 }, { person: "a", ...pair }] },
+    { programm: "Krita", plaetze: 3, belegt: 0, warten: [] },
+  ];
+  const people = [office("x", [person("a", { wartet_auf_platz: pair })]), office("y", [person("b", { wartet_auf_platz: first })])];
+  const state = stand(people, { plaetze });
+  assert.deepEqual([queued(first), queued(null)], ["wartet auf Blender, Platz 1", ""]);
+  assert.deepEqual(slots(state), {
+    short: "3 warten auf Blender, Godot",
+    long: [
+      "Blender: 1 von 1 Platz belegt", "Godot: 1 von 2 Plätzen belegt", "Krita: 0 von 3 Plätzen belegt",
+      "Name b wartet auf Blender, Platz 1", "Ein Skript wartet auf Godot, Platz 1", "Name a wartet auf 2 Plätze für Godot zugleich, Platz 2",
+    ].join("\n"),
+  });
+  assert.deepEqual(slots(stand([])), { short: "", long: "" });
+  const [machine, one] = loads(state, "x");
+  assert.deepEqual([machine.slots.short, one.queued], ["3 warten auf Blender, Godot", "wartet auf 2 Plätze für Godot zugleich, Platz 2"]);
+  assert.equal(card(state, "b").now.slot, "wartet auf Blender, Platz 1");
+});
+
 test("nur der Posten WSL sagt in der Leiste unten, was er ist", () => {
   const rows = [{ name: "WSL", sitzung: "s-1", ...load(1) }, { name: "WSL", sitzung: null, ...load(5) }, { name: "Übriges", sitzung: null, ...load(9) }];
   const others = loads(stand([], { andere_last: rows })).filter(({ kind }) => kind === "other");
@@ -124,7 +148,7 @@ test("die Karte sagt, was jemand tut, soll, geschafft hat, sagt und braucht", ()
   const kanban = { karten: [{ nummer: 12, fertig_wenn: "der Kran steht", braucht: [9, 11], wieder_offen: 1, war_fertig: 1 }, ...[["Grafik", null], ["Mia", "b"], ["spiel", null], ["a", "a"]].map(([name, id], index) => ({ nummer: 20 + index, titel: "Kai", spalte: "als_naechstes", fuer: { name, person: id } }))] };
   const shown = plain(card(stand([office("x", [one, person("b")], { team: team(), rollen, board: {}, kanban })]), "a"));
   assert.deepEqual([shown.name, shown.role, shown.purpose, shown.key], ["Name a", "Spiel", { does: "baut Kräne", whole: "" }, "1"]);
-  assert.deepEqual(shown.now, { waits: false, condition: "fasst zusammen", since: "seit 6 min", sentence: "Baut", still: "", unmark: "", terminal: "", stale: "" });
+  assert.deepEqual(shown.now, { waits: false, condition: "fasst zusammen", since: "seit 6 min", sentence: "Baut", slot: "", still: "", unmark: "", terminal: "", stale: "" });
   assert.deepEqual(shown.task, { number: "12", title: "Kran", details: ["Fertig, wenn der Kran steht", "Braucht 9, 11", "War schon einmal fertig"] });
   assert.equal(shown.next, "22 · Kai", "die erste für ihre Rolle oder für sie");
   const early = plain(card(stand([office("x", [one], { board: {}, kanban: null })]), "a"));

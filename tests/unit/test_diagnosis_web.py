@@ -13,8 +13,8 @@ from officorama.buero.adapters.own_files import AlertsFile
 from officorama.buero.adapters.own_version import own_version
 from officorama.buero.application.building import Building, Pace
 from officorama.buero.application.lookout import Lookout
-from officorama.buero.domain.alarms import MANY, crowded
-from officorama.buero.domain.readings import Condition, Office
+from officorama.buero.domain.alarms import straining
+from officorama.buero.domain.readings import Alert, Condition, Office
 from officorama.buero.domain.source_names import source_name
 from officorama.buero.domain.unknown import in_one_line, masked, trusted
 from officorama.diagnose.application.diagnostics import Diagnostics
@@ -228,17 +228,19 @@ def test_every_source_has_a_name_in_every_language(client_of: Building) -> None:
     assert {name for name in names if isinstance(source_name(name), str)} == {"Claude Code"}
 
 
-def test_a_crowd_does_not_count_whose_condition_is_unknown() -> None:
-    """„Mehr als vier arbeiten“ stimmt nur, wenn wir es von so vielen wissen."""
-    everyone = tuple(person(f"p{n}") for n in range(MANY + 2))
+def test_only_warnings_about_someone_unknown_fall_away() -> None:
+    """Der volle PC ist gemessen: Das stimmt auch, wenn wir von niemandem wissen, was er tut."""
+    everyone = (person("p1"), person("p2"))
+    full = straining(NOON, sentence("alert.strain", parts=sentence("alert.strain_cpu")))
+    about = Alert("kreis:p1", "hafen", "p1", "Dreht sich im Kreis", NOON)
 
-    def warned(unknown: int) -> bool:
-        ids = frozenset(each.id for each in everyone[:unknown])
-        found = Finding(Part.STATES, sentence("fit.status_unknown", status="paused"), ids)
+    def kept(*unknown: str) -> tuple[Alert, ...]:
+        what = sentence("fit.status_unknown", status="paused")
+        found = Finding(Part.STATES, what, frozenset(unknown))
         shown = masked(everyone, Fit("2.2.0", True, (found,)))
-        return trusted((crowded(NOON),), everyone, shown) != ()
+        return trusted((full, about), everyone, shown)
 
-    assert [warned(unknown) for unknown in (0, 1, 2, MANY + 2)] == [True, True, False, False]
+    assert [kept(), kept("p2"), kept("p1", "p2")] == [(full, about), (full, about), (full,)]
 
 
 def test_the_report_speaks_the_language_of_the_page() -> None:

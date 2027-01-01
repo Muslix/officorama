@@ -661,11 +661,7 @@
         },
         "anzahl": {
           "type": "integer",
-          "description": "Alle zugleich"
-        },
-        "zurueck": {
-          "type": "boolean",
-          "description": "Zurückgeben"
+          "description": "Alle zugleich, 0 gibt zurück"
         }
       },
       "required": [

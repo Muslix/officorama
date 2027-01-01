@@ -171,7 +171,7 @@ def test_unknown_values_are_null() -> None:
     assert unknown == {
         "rolle", "tisch", "hold", "aufgabe", "last", "modell", "kontext", "verbrauch_heute",
         "commits_heute", "uebergabe", "abloesung", "geantwortet", "rueckfrage", "terminal",
-            "naechste_karte", "zugestellt",
+            "naechste_karte", "zugestellt", "wartet_auf_platz",
             "frisch", "entsorgt",
     }  # fmt: skip
     assert (state["bueros"][0]["verbrauch"], state["bueros"][0]["verbrauch_heute"]) == (None, None)

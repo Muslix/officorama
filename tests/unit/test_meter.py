@@ -4,11 +4,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from officorama.last.application.meter import Measurement, Meter
-from officorama.last.domain.godot import GodotRun, Queue
+from officorama.last.domain.godot import GodotRun
 from officorama.last.domain.usage import OTHERS
 from tests.unit.computer import (
     FakeComputer,
-    FakeLock,
     FakeRegistry,
     no_wait,
     process,
@@ -19,10 +18,8 @@ from tests.unit.computer import (
 GODOT = "Godot_v4.6-stable_win64.exe"
 
 
-def meter(
-    computer: FakeComputer, registry: FakeRegistry | None = None, lock: FakeLock | None = None
-) -> Meter:
-    return Meter(computer, registry or FakeRegistry(), lock or FakeLock(), no_wait)
+def meter(computer: FakeComputer, registry: FakeRegistry | None = None) -> Meter:
+    return Meter(computer, registry or FakeRegistry(), no_wait, lambda: {"godot", "Blender"})
 
 
 def names(measurement: Measurement) -> list[str]:
@@ -34,7 +31,7 @@ def test_the_first_reading_already_knows_the_cpu() -> None:
     computer = FakeComputer(
         snapshot(0, process(1)), snapshot(1000, process(1, cpu_time=250), idle=750)
     )
-    first = Meter(computer, FakeRegistry(session("spiel", 1)), FakeLock(), waited.append)
+    first = Meter(computer, FakeRegistry(session("spiel", 1)), waited.append)
     [game, _] = first.measure().usage.rows
     assert game.load.cpu == 25.0
     assert waited == [1.0]
@@ -165,10 +162,33 @@ def test_every_running_godot_is_named_with_its_session_the_oldest_first() -> Non
             process(9, 1, 29, name="Godot_v4.6-stable_win64_console.exe"),
         )
     )
-    measured = meter(computer, FakeRegistry(session("spiel", 1)), FakeLock(gate=True))
+    measured = meter(computer, FakeRegistry(session("spiel", 1)))
     godot = measured.measure().godot
     assert [(run, owner and owner.session) for run, owner in godot.running] == [
         (GodotRun(30, 8), "spiel"),
         (GodotRun(40, 7), None),
     ]
-    assert godot.queue is Queue.ONE
+
+
+def test_of_limited_programs_every_run_counts_once() -> None:
+    """Blender startet sich für manches selbst noch einmal, ein Godot im Godot sind zwei."""
+    computer = FakeComputer(
+        snapshot(
+            0,
+            process(1),
+            process(7, 1, 40, name="blender.exe"),
+            process(8, 7, 41, name="blender.exe"),
+            process(9, 1, 42, name=GODOT),
+            process(10, 9, 43, name=GODOT),
+            process(11, 99, 44, name="Blender.exe"),
+            process(12, 1, 45, name="krita.exe"),
+            process(13, 1, 46, name="Godot_v4.6-stable_win64_console.exe"),
+        )
+    )
+    heavy = meter(computer, FakeRegistry(session("spiel", 1))).measure().heavy
+    assert [(run.program, run.started, run.owner and run.owner.session) for run in heavy] == [
+        ("Blender", 40, "spiel"),
+        ("godot", 42, "spiel"),
+        ("godot", 43, "spiel"),
+        ("Blender", 44, None),
+    ]

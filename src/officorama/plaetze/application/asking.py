@@ -111,7 +111,7 @@ class SlotDesk:
 
 
 def too_many(request: Request) -> Sentence:
-    return sentence("slots.too_many", program=request.program, most=request.most)
+    return sentence("slots.too_many", program=request.program, count=request.most)
 
 
 def yours(key: str, request: Request) -> Sentence:

@@ -1561,8 +1561,8 @@
     "other": "Frei: Starte {program} jetzt. Die {count} Plätze sind bis {until} Uhr für dich reserviert und wieder frei, wenn die Programme enden."
   },
   "slots.your_turn": {
-    "one": "Du bist dran: Ein Platz für {program} ist frei. Starte es jetzt, bis {until} Uhr ist er für dich reserviert. Ist es schon später, hol dir mit `platz` einen neuen. Brauchst du ihn nicht mehr, gib ihn mit `zurueck` frei.",
-    "other": "Du bist dran: {count} Plätze für {program} sind frei. Starte jetzt, bis {until} Uhr sind sie für dich reserviert. Ist es schon später, hol sie dir mit `platz` neu. Brauchst du sie nicht mehr, gib sie mit `zurueck` frei."
+    "one": "Du bist dran: Ein Platz für {program} ist frei. Starte es jetzt, bis {until} Uhr ist er für dich reserviert. Ist es schon später, hol dir mit `platz` einen neuen. Brauchst du ihn nicht mehr, gib ihn mit der Anzahl 0 zurück.",
+    "other": "Du bist dran: {count} Plätze für {program} sind frei. Starte jetzt, bis {until} Uhr sind sie für dich reserviert. Ist es schon später, hol sie dir mit `platz` neu. Brauchst du sie nicht mehr, gib sie mit der Anzahl 0 zurück."
   },
   "slots.wait": {
     "one": "Alle Plätze für {program} sind belegt. Du bist Nummer {rank} in der Schlange. Starte es nicht, mach mit etwas anderem weiter oder beende deinen Zug: Das Büro weckt dich, sobald du dran bist.",
@@ -1571,8 +1571,8 @@
   "slots.by_command": "In einem Skript geht es ohne dich: `{command} <Programm> -- <Befehl>` wartet, startet und gibt den Platz danach frei.",
   "slots.unlimited": "Frei: Für {program} ist keine Grenze eingestellt.",
   "slots.too_many": {
-    "one": "So viele gibt es nie zugleich: Für {program} ist {most} Platz eingestellt. Mehr kann nur der Nutzer erlauben, in den Einstellungen.",
-    "other": "So viele gibt es nie zugleich: Für {program} sind {most} Plätze eingestellt. Mehr kann nur der Nutzer erlauben, in den Einstellungen."
+    "one": "So viele gibt es nie zugleich: Für {program} ist {count} Platz eingestellt. Mehr kann nur der Nutzer erlauben, in den Einstellungen.",
+    "other": "So viele gibt es nie zugleich: Für {program} sind {count} Plätze eingestellt. Mehr kann nur der Nutzer erlauben, in den Einstellungen."
   },
   "slots.closed": "Das Büro antwortet nicht, gerade zählt niemand mit. Sieh selbst nach, wie viele {program} laufen, und starte es dann ohne Platz.",
   "slots.given_back": "Der Platz für {program} ist zurückgegeben.",

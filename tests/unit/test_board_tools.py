@@ -82,13 +82,13 @@ def test_all_descriptions_together_stay_small() -> None:
     `regel_vorschlagen` dazu, mit ADR 0082 `auftrag` in `aufgaben`, `aufgeteilt` in `melden` und
     für die Leitung `auftrag` in `anlegen` und `ordnen`, mit ADR 0087 die Antwort in `braucht`, mit
     ADR 0077 für die Leitung `regel_entscheiden`. Für die 0 in `melden` (ADR 0040) wurde anderes
-    kürzer. Hochgerechnet sind es 2.568 und 2.023, das Ziel sind höchstens 2.600 für die
-    Leitung und 2.050 für die anderen (ADR 0033)."""
+    kürzer. Mit ADR 0092 kam `platz` dazu. Hochgerechnet sind es 2.714 und 2.168, das Ziel sind
+    höchstens 2.750 für die Leitung und 2.200 für die anderen (ADR 0033)."""
     sizes = [
         len(json.dumps(offered(leads=leads), ensure_ascii=False, separators=(",", ":")))
         for leads in (True, False)
     ]
-    assert (sizes[0] <= 4846, sizes[1] <= 3840) == (True, True)
+    assert (sizes[0] <= 5121, sizes[1] <= 4115) == (True, True)
 
 
 def test_with_thirty_cards_my_tasks_stay_short(desk: Desk, talk: Talk) -> None:

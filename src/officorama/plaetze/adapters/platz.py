@@ -37,21 +37,37 @@ def describe(parser: argparse.ArgumentParser, say: Say) -> None:
         metavar=say(sentence("slots.program")),
         help=say(sentence("slots.program_does")),
     )
-    parser.add_argument(
-        "--anzahl",
-        "--count",
-        type=int,
-        choices=range(1, MOST + 1),
-        default=1,
-        metavar="N",
-        help=say(sentence("slots.count_does")),
-    )
+    _describe_count(parser, say, default=1)
     parser.add_argument(
         "befehl",
         nargs=argparse.REMAINDER,
         metavar=f"-- {say(sentence('slots.command'))}",
         help=say(sentence("slots.command_does")),
     )
+
+
+def _describe_count(parser: argparse.ArgumentParser, say: Say, default: object) -> None:
+    parser.add_argument(
+        "--anzahl",
+        "--count",
+        type=int,
+        choices=range(1, MOST + 1),
+        default=default,
+        metavar="N",
+        help=say(sentence("slots.count_does")),
+    )
+
+
+def _command(arguments: argparse.Namespace, say: Say) -> list[str]:
+    """Was starten soll. `argparse` gibt dem Befehl auch, was zwischen Programm und `--` steht."""
+    words: list[str] = arguments.befehl
+    if "--" not in words:
+        return words
+    place = words.index("--")
+    between = argparse.ArgumentParser(prog="officorama platz", add_help=False, allow_abbrev=False)
+    _describe_count(between, say, default=argparse.SUPPRESS)
+    _, before = between.parse_known_args(words[:place], arguments)
+    return [*before, *words[place:]] if before else words[place + 1 :]
 
 
 def carry_out(
@@ -66,9 +82,8 @@ def carry_out(
         sys.stderr.write(f"{say(said)}\n")
         sys.stderr.flush()
 
+    command = _command(arguments, say)
     program, count = called(arguments.programm), int(arguments.anzahl)
-    words: list[str] = arguments.befehl
-    command = words[1:] if words[:1] == ["--"] else words
     if not command:
         tell(sentence("slots.no_command"))
         return REFUSED

@@ -39,7 +39,6 @@ from officorama.verlauf.domain.recording import Look, Said
 from tests.unit.computer import (
     MIB,
     FakeComputer,
-    FakeLock,
     FakeRegistry,
     no_wait,
     process,
@@ -79,7 +78,7 @@ class Processes:
 
 @pytest.fixture
 def pc(german_pc: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ein Windows-PC mit Sitzungsliste und Godot-Sperre."""
+    """Ein Windows-PC mit Sitzungsliste."""
     folder = tmp_path / ".claude" / "sessions"
     folder.mkdir(parents=True)
     entries = [
@@ -89,7 +88,6 @@ def pc(german_pc: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     ]
     for entry in entries:
         (folder / f"{entry['pid']}.json").write_text(json.dumps(entry), encoding="utf-8")
-    (tmp_path / "Temp" / "wc_godot_sperre" / "beide").mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setattr(command_line, "WindowsLoadSource", BusyComputer)
@@ -97,7 +95,7 @@ def pc(german_pc: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(command_line, "WindowsTerminals", FakeTerminals)
     monkeypatch.setattr(command_line, "windows_language", lambda: "de_DE")
     monkeypatch.setattr(command_line, "open_shared", open_plainly)
-    monkeypatch.setattr(Meter.__init__, "__defaults__", (no_wait,))
+    monkeypatch.setattr(Meter.__init__, "__defaults__", (no_wait, frozenset))
 
 
 def test_claude_code_and_codex_may_keep_their_files_elsewhere(
@@ -127,7 +125,7 @@ def test_measuring_prints_one_line_per_row_and_the_machine(
     assert lines[5].split()[:5] == ["Rechner", "100.0", "900", "0.0", "100"]
     assert lines[5].endswith("von 32000 MB RAM und 12000 MB VRAM")
     assert lines[6] == (
-        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
+        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei"
     )
     assert "Fremd" not in "\n".join(lines)
 
@@ -442,7 +440,7 @@ def test_elsewhere_the_office_says_why_there_is_no_load(monkeypatch: pytest.Monk
 
 def test_a_godot_without_a_session_still_takes_its_place() -> None:
     godot = process(8, name="Godot_v4.6-stable_win64.exe")
-    meter = Meter(FakeComputer(snapshot(0, godot)), FakeRegistry(), FakeLock(), no_wait)
+    meter = Meter(FakeComputer(snapshot(0, godot)), FakeRegistry(), no_wait)
     assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Session, 2 frei")
 
 

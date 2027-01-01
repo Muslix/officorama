@@ -117,7 +117,7 @@ class MeasuredUsage:
             office = office_of(owner.folder, offices) if owner else None
             if owner and office and office.id in sessions:
                 sessions[office.id][run] = owner.session
-        most = self._at_once()
+        most = min(self._at_once(), PLACES)  # Mehr Testrechner stehen nicht im Raum.
         self._seats = {
             office: seated(_as_many(self._seats.get(office, ()), most), running)
             for office, running in sessions.items()

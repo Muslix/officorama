@@ -64,16 +64,5 @@ class FakeRegistry:
         return self.garbled
 
 
-class FakeLock:
-    def __init__(self, gate: bool = False, both: bool = False) -> None:
-        self._gate, self._both = gate, both
-
-    def gate(self) -> bool:
-        return self._gate
-
-    def both(self) -> bool:
-        return self._both
-
-
 def no_wait(_seconds: float) -> None:
     """Zwischen den ersten Aufnahmen nicht wirklich warten."""

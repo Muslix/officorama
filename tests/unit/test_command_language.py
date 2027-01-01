@@ -14,7 +14,7 @@ import pytest
 from officorama import __main__ as command_line
 from officorama.last.application.meter import Measurement
 from officorama.last.application.table import table
-from officorama.last.domain.godot import Godot, GodotRun, Queue
+from officorama.last.domain.godot import Godot, GodotRun
 from officorama.last.domain.processes import ENDED, Memory, Owner
 from officorama.last.domain.programs import HELPERS, NAMELESS
 from officorama.last.domain.usage import MORE, OTHERS, Load, Program, Row, Usage
@@ -28,7 +28,7 @@ from tests.unit.terminals import FakeTerminals
 
 DE, EN = Language.GERMAN, Language.ENGLISH
 GOLDEN = Path(__file__).parents[1] / "golden"
-COMMANDS = ("", "messen", "weiter", "fenster", "start", "pruefen")
+COMMANDS = ("", "messen", "weiter", "fenster", "platz", "start", "pruefen")
 MIB = 1024 * 1024
 FROM, TO = "2026-12-28T11:00:00+01:00", "2026-12-28T12:00:00+01:00"
 
@@ -121,7 +121,7 @@ def row(name: str, cpu: float, ram: int, programs: str) -> str:
                 row("Grafik (beendet)", 20, 200, "Ohne Namen, Godot"),
                 row("Übriges", 50, 400, "Weitere Programme"),
                 row("Rechner", 100, 900, "von 32000 MB RAM und 12000 MB VRAM"),
-                "Godot-Plätze: 1 Grafik (beendet), 2 ohne Session, jemand wartet auf einen Platz",
+                "Godot-Plätze: 1 Grafik (beendet), 2 ohne Session",
             ],
         ),
         (
@@ -132,7 +132,7 @@ def row(name: str, cpu: float, ram: int, programs: str) -> str:
                 row("Grafik (ended)", 20, 200, "No name, Godot"),
                 row("Everything else", 50, 400, "More programs"),
                 row("Computer", 100, 900, "of 32000 MB RAM and 12000 MB VRAM"),
-                "Godot slots: 1 Grafik (ended), 2 without a session, someone is waiting for a slot",
+                "Godot slots: 1 Grafik (ended), 2 without a session",
             ],
         ),
     ],
@@ -158,7 +158,7 @@ def test_measuring(
         Row(OTHERS, None, (program(MORE, 50, 400),)),
     )
     memory = Memory(900 * MIB, 32000 * MIB, 0, 12000 * MIB)
-    godot = Godot(((GodotRun(1, 8), gone), (GodotRun(2, 9), None)), Queue.ONE)
+    godot = Godot(((GodotRun(1, 8), gone), (GodotRun(2, 9), None)))
     measured = Measurement(Usage(Load(100, 900 * MIB), memory, rows), godot)
 
     class Meter:
@@ -171,13 +171,13 @@ def test_measuring(
     assert capsys.readouterr().out.splitlines() == lines
 
 
-def test_a_free_place_and_both_places() -> None:
+def test_a_free_place() -> None:
     usage = Usage(Load(), Memory(0, 0, 0, 0), ())
-    measured = Measurement(usage, Godot(((GodotRun(1, 8), None),), Queue.BOTH))
+    measured = Measurement(usage, Godot(((GodotRun(1, 8), None),)))
     last = {each: table(measured, speaking(each)).splitlines()[-1] for each in Language}
     assert last == {
-        DE: "Godot-Plätze: 1 ohne Session, 2 frei, jemand wartet auf beide Plätze",
-        EN: "Godot slots: 1 without a session, 2 free, someone is waiting for both slots",
+        DE: "Godot-Plätze: 1 ohne Session, 2 frei",
+        EN: "Godot slots: 1 without a session, 2 free",
     }
 
 

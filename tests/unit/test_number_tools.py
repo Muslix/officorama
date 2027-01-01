@@ -55,7 +55,7 @@ def test_only_the_examiner_carries_these_tools(tmp_path: Path, talk: Examiner) -
     listed = json.dumps(
         offered(leads=False, examines=True, chairs=True), ensure_ascii=False, separators=(",", ":")
     )
-    assert len(listed) <= 7060
+    assert len(listed) <= 7335
 
 
 def test_the_examiner_reads_what_finished_cards_took(shop: Workshop, talk: Examiner) -> None:

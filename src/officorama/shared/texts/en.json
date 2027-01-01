@@ -1561,8 +1561,8 @@
     "other": "Free: start {program} now. The {count} slots are reserved for you until {until} and are free again when the programs end."
   },
   "slots.your_turn": {
-    "one": "It is your turn: a slot for {program} is free. Start it now, it is reserved for you until {until}. If it is later than that, get a new one with `platz`. If you no longer need it, give it back with `zurueck`.",
-    "other": "It is your turn: {count} slots for {program} are free. Start now, they are reserved for you until {until}. If it is later than that, get new ones with `platz`. If you no longer need them, give them back with `zurueck`."
+    "one": "It is your turn: a slot for {program} is free. Start it now, it is reserved for you until {until}. If it is later than that, get a new one with `platz`. If you no longer need it, give it back with the count 0.",
+    "other": "It is your turn: {count} slots for {program} are free. Start now, they are reserved for you until {until}. If it is later than that, get new ones with `platz`. If you no longer need them, give them back with the count 0."
   },
   "slots.wait": {
     "one": "All slots for {program} are taken. You are number {rank} in line. Do not start it. Carry on with something else or end your turn: the office wakes you when it is your turn.",
@@ -1571,8 +1571,8 @@
   "slots.by_command": "In a script it works without you: `{command} <program> -- <command>` waits, starts and frees the slot afterwards.",
   "slots.unlimited": "Free: there is no limit set for {program}.",
   "slots.too_many": {
-    "one": "There are never that many at once: {most} slot is set for {program}. Only the user can allow more, in the settings.",
-    "other": "There are never that many at once: {most} slots are set for {program}. Only the user can allow more, in the settings."
+    "one": "There are never that many at once: {count} slot is set for {program}. Only the user can allow more, in the settings.",
+    "other": "There are never that many at once: {count} slots are set for {program}. Only the user can allow more, in the settings."
   },
   "slots.closed": "The office is not answering, so nobody is counting right now. Check yourself how many {program} are running, then start it without a slot.",
   "slots.given_back": "The slot for {program} is given back.",

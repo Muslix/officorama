@@ -1,11 +1,12 @@
 ## --help
-usage: officorama [-h] {messen,weiter,fenster,start,pruefen} ...
+usage: officorama [-h] {messen,weiter,fenster,platz,start,pruefen} ...
 
 positional arguments:
-  {messen,weiter,fenster,start,pruefen}
+  {messen,weiter,fenster,platz,start,pruefen}
     messen              measure the load of each session once and print it
     weiter              resume all sessions on hold
     fenster             shows every hidden terminal, even when no office is running (Windows only)
+    platz               wait for a slot for a heavy program, then start it
     start               start the office
     pruefen             numbers for a period, for the examiner session
 
@@ -26,6 +27,16 @@ usage: officorama fenster [-h]
 
 options:
   -h, --help  show this help message and exit
+## platz --help
+usage: officorama platz [-h] [--anzahl N] PROGRAM ...
+
+positional arguments:
+  PROGRAM              Which program the command starts, for example blender
+  -- COMMAND           What starts as soon as a slot is free
+
+options:
+  -h, --help           show this help message and exit
+  --anzahl, --count N  How many of it at once: all slots or none
 ## start --help
 usage: officorama start [-h] [--port PORT] [--vorfuehrung] [--zeit SECONDS] [--sprache {de,en}]
                         [--ohne-board] [--neuere-version] [--nach-absturz] [--neue-fassung]
