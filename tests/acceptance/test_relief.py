@@ -19,9 +19,9 @@ OFFER, SEND = "Übergeben und frisch weitermachen", "Nachricht senden"
 START, CANCEL = "Frische Sitzung starten", "Abbrechen"
 SONNET = {"modell": "sonnet", "aufwand": "medium"}
 LACKING = [
-    "Leitung arbeitet noch.",
+    "Sophie arbeitet noch.",
     "Nach der Übergabe kam noch ein Commit. Sie muss neuer sein.",
-    "Leitung hat im Hauptordner eine Änderung noch nicht committet.",
+    "Sophie hat im Hauptordner eine Änderung noch nicht committet.",
 ]
 
 
@@ -77,7 +77,7 @@ def test_the_old_one_clears_the_desk_and_the_fresh_one_comes_in(
     page.goto(app.start("--vorfuehrung"))
     sign(page, LEADER).click()
     press(part, OFFER)
-    message = part.get_by_role("textbox", name="Nachricht an Leitung")
+    message = part.get_by_role("textbox", name="Nachricht an Sophie")
     expect(message).to_be_focused()
     assert "`uebergabe` an jede deiner Karten" in message.input_value()
     press(part, SEND)
@@ -132,7 +132,7 @@ def test_the_form_opens_in_the_language_chosen_meanwhile(
     press(part, CANCEL)
     page.locator("#language").get_by_text("EN", exact=True).click()
     press(part, "Hand over and continue fresh")
-    expect(part.get_by_role("textbox", name="Message to Leitung")).to_be_focused()
+    expect(part.get_by_role("textbox", name="Message to Sophie")).to_be_focused()
     expect(part).to_contain_text("You start the fresh session yourself.")
     for name in ("Send message", "Cancel"):
         expect(part.get_by_role("button", name=name)).to_be_visible()

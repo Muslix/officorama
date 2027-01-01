@@ -18,6 +18,9 @@ class Repo:
             self.git("config", key, value)
         self.git("config", "core.autocrlf", "false")
         self.git("config", "commit.gpgsign", "false")
+        # Sonst räumt Git nach einem Commit im Hintergrund auf und ändert etwas, während ein Test
+        # hinsieht.
+        self.git("config", "maintenance.auto", "false")
 
     def git(self, *arguments: str, minute: float = 0, written: float | None = None) -> None:
         def at(value: float) -> str:

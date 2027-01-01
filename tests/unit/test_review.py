@@ -138,8 +138,8 @@ def test_a_warning_is_written_down_in_the_language_of_the_page() -> None:
         return [each.text for each in found.marks if "ampel.gd" in each.text]
 
     [german_text], [english_text] = warnings(Language.GERMAN), warnings(Language.ENGLISH)
-    assert german_text.startswith("Hier ändern Grafik")
-    assert english_text.startswith("The same files are being changed here by Graphics")
+    assert german_text.startswith("Hier ändern Greta")
+    assert english_text.startswith("The same files are being changed here by Greta")
 
 
 def test_who_left_keeps_commits_and_name_after_a_restart(tmp_path: Path) -> None:

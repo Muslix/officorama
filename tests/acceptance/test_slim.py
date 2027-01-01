@@ -75,7 +75,7 @@ def test_the_usage_shows_what_new_sessions_start_with(page: Page, app: App) -> N
     page.locator("#spending-button").click()
     rows = page.get_by_role("table", name="Womit neue Sitzungen beginnen").locator("tbody tr")
     expect(rows).to_have_count(5)
-    expect(rows.first).to_contain_text("Grafik")
+    expect(rows.first).to_contain_text("Greta")
     expect(rows.first).to_contain_text("49")
 
 

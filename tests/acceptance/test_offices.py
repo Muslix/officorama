@@ -276,7 +276,7 @@ def test_from_the_load_every_way_leads_to_what_it_names(
 
     # Vor dem Gebäude gelten die Farben des Büros, in dem man zuletzt war.
     expect(legend).to_have_text("Gestreift ist, wer in „Vereinsseite“ keinen Tisch hat.")
-    expect(striped("Grafik (Mondhafen)")).to_have_count(1)
+    expect(striped("Greta (Mondhafen)")).to_have_count(1)
     expect(load.locator("tr.session").filter(has_text="Termine eintragen")).to_have_count(1)
     expect(striped("Termine eintragen")).to_have_count(0)
 
@@ -285,8 +285,8 @@ def test_from_the_load_every_way_leads_to_what_it_names(
     expect(load).to_be_hidden()
     expect(vereinsseite).to_be_focused()
     page.keyboard.press("l")
-    load.get_by_role("button", name="Grafik (Mondhafen)").click()
-    expect(page.locator("#card").get_by_role("heading", level=2)).to_have_text("Grafik")
+    load.get_by_role("button", name="Greta (Mondhafen)").click()
+    expect(page.locator("#card").get_by_role("heading", level=2)).to_have_text("Greta")
     expect(load).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator("#card")).to_be_hidden()

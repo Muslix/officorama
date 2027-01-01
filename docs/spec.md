@@ -1292,25 +1292,25 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
   "karten": [{
     "nummer": 12, "titel": "Der Kran hält die Kiste", "fertig_wenn": "…", "spalte": "ideen | als_naechstes | in_arbeit | pruefen | fertig", "platz": 0,
     "prioritaet": "dringend | hoch | normal | niedrig", "fuer": {"name": "Spiel", "person": null},
-    "hat": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}],
+    "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
     "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
     "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
     "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
   }],
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
     "fassung": 1, "bisher": "F1", "ausgeblendet": false, "dateien": ["art/kran.webp"],
     "fuer": "Grafik", "geht_an": "Grafik", "zustellung": {"stand": "wartet | unterwegs | zugestellt | nicht_zustellbar | nur_am_board", "an": "Grafik", "zeit": "…"},
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
   }],
   "wissen": [{
     "nummer": 13, "art": "entscheidung | technik | stolperfalle", "titel": "Bei Sturm offen?", "text": "Ja", "grund": "…", "beleg": "…", "fuer": ["Spiel"],
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "zeit": "…", "frage": 11, "vorschlag": false, "ueberholt": false, "ersetzt_durch": 14, "pruefen_ab": "…", "ausgeblendet": false
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "zeit": "…", "frage": 11, "vorschlag": false, "ueberholt": false, "ersetzt_durch": 14, "pruefen_ab": "…", "ausgeblendet": false
   }],
   "beitraege": [{
     "nummer": 5, "art": "jetzt | technik | stolperfalle | ablauf", "text": "…", "beleg": "…", "fuer": ["Grafik"],
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "zeit": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "zeit": "…",
     "auch": [{"wer": {"id": "…", "name": "Kai", "rolle": "Industrie"}, "zeit": "…", "text": "…", "beleg": "…"}],
     "ausgang": "wartet | vorgemerkt | beschlossen | verteilt | geschlossen", "bekamen": [{"wer": {"id": "…", "name": "Grafik", "rolle": "Grafik"}, "zeit": "…"}],
     "wissen": 13, "geschlossen": {"wer": {"id": "…", "name": "Leitung", "rolle": "Leitung"}, "zeit": "…", "grund": "…"}
@@ -1340,14 +1340,14 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
 {
   "nummer": 12, "titel": "Der Kran hält die Kiste", "fertig_wenn": "…", "spalte": "ideen | als_naechstes | in_arbeit | pruefen | fertig", "platz": 0,
   "prioritaet": "dringend | hoch | normal | niedrig", "fuer": {"name": "Spiel", "person": null},
-  "hat": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}],
+  "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
   "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
   "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
   "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2,
   "beschreibung": "…", "dateien": ["game/hafen/kran.gd"], "nutzen": "…", "aufwand": "klein | mittel | gross", "erster_schritt": "…",
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
-    "von": {"id": "…", "name": "Kräne steuern", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
+    "von": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gefragt": "…", "antwort": "…", "beantwortet": "…",
     "fassung": 1, "bisher": "F1", "ausgeblendet": false, "dateien": ["art/kran.webp"],
     "fuer": "Grafik", "geht_an": "Grafik", "zustellung": {"stand": "wartet | unterwegs | zugestellt | nicht_zustellbar | nur_am_board", "an": "Grafik", "zeit": "…"},
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
@@ -1817,7 +1817,7 @@ Jede Antwort auf die folgenden ist wieder das Ganze, wie es danach dasteht:
   "nicht_committet": 21,
   "branches": [{
     "name": "kran", "letzter": {"id": "…", "titel": "Greifer des Krans umgebaut", "zeit": "…"}, "vor": 2, "hinter": 5, "ungepusht": 1, "hinter_origin": 0,
-    "person": "…", "wer": "Kräne steuern", "stand": "arbeit | wartet | fertig", "da": true, "uebernommen": "ganz | inhaltlich",
+    "person": "…", "wer": "Kevin", "stand": "arbeit | wartet | fertig", "da": true, "uebernommen": "ganz | inhaltlich",
     "worktree": {"name": "kran", "hauptordner": false, "fehlt": false}, "nicht_committet": 3,
     "zusammenfuehren": {"stand": "glatt | konflikt | unverwandt | unbekannt", "dateien": ["game/hafen/wasser.gd"], "weitere": 0},
     "aufholen": "moeglich | noetig", "karte": 12

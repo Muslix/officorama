@@ -1,6 +1,6 @@
 """Der Nutzer zeigt jemandem ein Bild: einfügen oder hineinziehen, ansehen, abschicken.
 
-Wie in `test_steering.py` steht die Zeit bei Sekunde 62: „Kräne steuern“ arbeitet und wird mit dem
+Wie in `test_steering.py` steht die Zeit bei Sekunde 62: „Kevin“ arbeitet und wird mit dem
 Schritt nie fertig, den „Tester“ hat das Büro nicht gestartet.
 """
 

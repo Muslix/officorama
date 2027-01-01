@@ -218,8 +218,8 @@ def test_an_open_card_shows_everything_and_leads_to_the_person(
     expect(said).to_contain_text("Bitte auch bei <b>Nebel</b> testen, kran.gd reicht.")
     expect(said.locator("code")).to_have_text("kran.gd")
     expect(remark).to_have_value("")
-    detail.get_by_role("button", name="Kräne steuern").click()
-    expect(page.locator("#card").get_by_role("heading", level=2)).to_have_text("Kräne steuern")
+    detail.get_by_role("button", name="Kevin").click()
+    expect(page.locator("#card").get_by_role("heading", level=2)).to_have_text("Kevin")
     expect(detail).to_be_visible()
     assert errors == []
 
@@ -537,7 +537,7 @@ def test_the_answer_goes_to_whoever_needs_it(
     page.goto(app.demo_at(152))
     page.get_by_role("button", name="Aufgaben", exact=True).click()
     question = card(page, 25)
-    expect(question.locator(".author")).to_have_text("Leitung")
+    expect(question.locator(".author")).to_have_text("Sophie")
     expect(question).to_contain_text("Antwort geht an Grafik")
     question.get_by_role("button", name="Nur bei Nacht").click()
     expect(question).to_have_count(0)
@@ -671,7 +671,7 @@ def test_filters_by_person_role_and_text(
         return sorted(board.locator(".lane li .number").all_inner_texts(), key=int)
 
     everything = shown()
-    board.get_by_label("Nach Person").select_option(label="Kräne steuern")
+    board.get_by_label("Nach Person").select_option(label="Kevin")
     expect(card(page, 21)).to_have_count(0)
     assert shown() == ["8", "11", "12", "19"] or shown() == ["8", "11", "12"]
     board.get_by_label("Nach Person").select_option(label="Alle Personen")
@@ -694,7 +694,7 @@ def test_filters_by_person_role_and_text(
     [
         ("bremse", "Beschreibung: ", "wenn er dabei bremse() aufruft"),
         ("kran.gd", "Datei: game/hafen/kran.gd", "game/hafen/kran.gd"),
-        ("dritte Kiste", "Kommentar von Tester: ", "Nach dem Laden fällt die dritte Kiste"),
+        ("dritte Kiste", "Kommentar von Walter: ", "Nach dem Laden fällt die dritte Kiste"),
     ],
 )
 def test_the_search_finds_what_only_the_open_card_shows_and_leads_there(
@@ -964,7 +964,7 @@ def test_nothing_sticks_out(page: Page, app: App, detail: Locator, width: int, h
     detail.get_by_role("button", name="Bearbeiten").click()
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
     # Auch neben der Karte einer Person.
-    page.locator("#loads").get_by_role("button", name="Leitung").click()
+    page.locator("#loads").get_by_role("button", name="Sophie").click()
     expect(page.locator("#card")).to_be_visible()
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
 

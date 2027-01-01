@@ -59,7 +59,7 @@ def test_three_ideas_are_decided_from_the_jar_to_the_board(
     page.get_by_role("button", name="3 neue Ideen durchgehen").click()
     expect(view).to_contain_text("Noch 3")
     reads(view, GULLS)
-    for words in ("Idee 21 · Grafik", "Der Hafen wirkt belebt", "klein", "Eine Möwe zeichnen"):
+    for words in ("Idee 21 · Greta", "Der Hafen wirkt belebt", "klein", "Eine Möwe zeichnen"):
         expect(view).to_contain_text(words)
     view.get_by_label("Ein Satz dazu").fill("Erst nach dem Leuchtturm.")
     view.get_by_role("button", name="Machen").click()

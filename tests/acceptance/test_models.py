@@ -1,6 +1,6 @@
 """Der Nutzer wählt Modell und Aufwand: je Rolle, für alle oder nur für einen Start.
 
-Bei Sekunde 82 läuft „Ruckler finden“ mit Sonnet und `medium`, so wie für ihre Rolle gewählt. Für
+Bei Sekunde 82 läuft „Nia“ mit Sonnet und `medium`, so wie für ihre Rolle gewählt. Für
 den „Tester“, der eben gegangen ist, ist etwas anderes gewählt, als er benutzt hat.
 """
 
