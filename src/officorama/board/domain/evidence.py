@@ -126,19 +126,20 @@ def _doubts(seen: Seen) -> Iterator[Doubt]:
         yield Doubt.COMMANDS
 
 
+_MISSING = {
+    Lack.COMMIT: "evidence.miss_commit",
+    Lack.PUSH: "evidence.miss_push",
+    Lack.PROOF: "evidence.miss_proof",
+}
+
+
 def missing(lack: Lack, seen: Seen) -> Sentence:
     """Genau das, was fehlt, für die Sitzung."""
-    match lack:
-        case Lack.UNCOMMITTED:
-            return sentence("evidence.miss_uncommitted", files=_named(seen.uncommitted))
-        case Lack.COMMAND:
-            return sentence("evidence.miss_command", commands=_named(seen.commands or ()))
-        case Lack.COMMIT:
-            return sentence("evidence.miss_commit")
-        case Lack.PUSH:
-            return sentence("evidence.miss_push")
-        case Lack.PROOF:
-            return sentence("evidence.miss_proof")
+    if lack is Lack.UNCOMMITTED:
+        return sentence("evidence.miss_uncommitted", files=_named(seen.uncommitted))
+    if lack is Lack.COMMAND:
+        return sentence("evidence.miss_command", commands=_named(seen.commands or ()))
+    return sentence(_MISSING[lack])
 
 
 _WITHOUT = {

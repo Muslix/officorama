@@ -48,7 +48,6 @@
   "fall.zaehlt_nicht": "Why, empty: counts again",
   "meeting": "Chair the running meeting. Without arguments: what there is to evaluate. With `zusammenfassung`: record the result, one change at most.",
   "meeting.zusammenfassung": "What the contributions say, in one or two sentences",
-  "meeting.widersprueche": "Where they contradict each other",
   "meeting.urteil": "Whether what is on trial helped, and how you can tell",
   "meeting.was": "The change as a rule, one sentence, 200 characters at most",
   "meeting.fuer": "Roles, separated by commas, empty: everyone",

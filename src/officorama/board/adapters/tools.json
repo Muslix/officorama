@@ -576,8 +576,7 @@
           "description": "Was die Beiträge sagen, in ein, zwei Sätzen"
         },
         "widersprueche": {
-          "type": "string",
-          "description": "Wo sie sich widersprechen"
+          "type": "string"
         },
         "urteil": {
           "type": "string",
