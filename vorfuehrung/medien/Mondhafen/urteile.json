@@ -1,0 +1,14 @@
+[
+  {
+    "ordner": "assets/sprites/fahrzeuge/rover",
+    "art": "aendern",
+    "text": "Die Räder sollen dunkler sein als der Boden.",
+    "vor_stunden": 26
+  },
+  {
+    "ordner": "assets/sprites/gebaeude",
+    "art": "gefaellt",
+    "text": "",
+    "vor_stunden": 25
+  }
+]

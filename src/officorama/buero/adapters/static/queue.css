@@ -1,0 +1,114 @@
+/* Die Merge-Schlange: ein Streifen über den Spalten des Boards und über den Branches. */
+
+.queue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: start;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.queue[hidden],
+.queue [hidden],
+.queue p:empty,
+.queue .quiet:empty {
+  display: none;
+}
+
+.queue p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue .telling {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  min-width: 0;
+  padding-top: 5px;
+}
+
+.queue .state {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.queue[data-kind="idle"] .state {
+  font-weight: 400;
+}
+
+.queue[data-kind="yours"] .state {
+  color: var(--amber);
+}
+
+.queue .quiet {
+  color: var(--quiet);
+}
+
+/* Viele Karten rollen, statt das Board nach unten zu schieben. */
+.queue .waiting {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+  max-height: 78px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.queue .waiting li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.queue .waiting span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue .link {
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: var(--petrol);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.queue .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.queue .trouble {
+  grid-column: 1 / -1;
+  color: var(--red);
+}
+
+.kanban > .queue {
+  grid-row: 4;
+  margin: 0 12px 10px;
+}
+
+.kanban .returned .prose {
+  white-space: pre-line;
+}

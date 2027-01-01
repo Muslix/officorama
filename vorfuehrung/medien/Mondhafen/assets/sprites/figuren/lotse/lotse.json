@@ -1,0 +1,71 @@
+{
+ "cell_size": [
+  56,
+  60
+ ],
+ "pivot": [
+  28,
+  52
+ ],
+ "sheets": {
+  "idle": {
+   "rows": 8,
+   "cols": 4,
+   "row_meaning": "direction",
+   "col_meaning": "frame",
+   "fps": 4,
+   "passes": [
+    "color",
+    "shadow",
+    "team"
+   ]
+  },
+  "walk": {
+   "rows": 8,
+   "cols": 8,
+   "row_meaning": "direction",
+   "col_meaning": "frame",
+   "fps": 12,
+   "passes": [
+    "color",
+    "shadow",
+    "team"
+   ]
+  },
+  "fire": {
+   "rows": 8,
+   "cols": 6,
+   "row_meaning": "direction",
+   "col_meaning": "frame",
+   "fps": 10,
+   "loop": false,
+   "passes": [
+    "color",
+    "shadow",
+    "team",
+    "glow"
+   ]
+  },
+  "die": {
+   "cell_size": [
+    104,
+    68
+   ],
+   "pivot": [
+    52,
+    56
+   ],
+   "rows": 8,
+   "cols": 8,
+   "row_meaning": "direction",
+   "col_meaning": "frame",
+   "fps": 10,
+   "loop": false,
+   "passes": [
+    "color",
+    "shadow",
+    "team"
+   ]
+  }
+ }
+}

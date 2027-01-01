@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="{{sprache}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="kennzeichen" content="{{kennzeichen}}">
+    <meta name="einstellungen" content="{{einstellungen}}">
+    <meta name="zurueck" content="{{zurueck}}">
+    <title>Officorama</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/static/fonts/Onest.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/panels.css">
+    <link rel="stylesheet" href="/static/talk.css">
+    <link rel="stylesheet" href="/static/load.css">
+    <link rel="stylesheet" href="/static/boards.css">
+    <link rel="stylesheet" href="/static/kanban.css">
+    <link rel="stylesheet" href="/static/commissions.css">
+    <link rel="stylesheet" href="/static/ideas.css">
+    <link rel="stylesheet" href="/static/day.css">
+    <link rel="stylesheet" href="/static/founding.css">
+    <link rel="stylesheet" href="/static/first-start.css">
+    <link rel="stylesheet" href="/static/squads.css">
+    <link rel="stylesheet" href="/static/evening.css">
+    <link rel="stylesheet" href="/static/dayend.css">
+    <link rel="stylesheet" href="/static/assignment.css">
+    <link rel="stylesheet" href="/static/backups.css">
+    <link rel="stylesheet" href="/static/numbers.css">
+    <link rel="stylesheet" href="/static/branches.css">
+    <link rel="stylesheet" href="/static/merging.css">
+    <link rel="stylesheet" href="/static/queue.css">
+    <link rel="stylesheet" href="/static/recurring.css">
+    <link rel="stylesheet" href="/static/slim.css">
+    <link rel="stylesheet" href="/static/dispatch.css">
+    <link rel="stylesheet" href="/static/settings.css">
+    <link rel="stylesheet" href="/static/versions.css">
+    <link rel="stylesheet" href="/static/moving.css">
+    <link rel="stylesheet" href="/static/meeting.css">
+    <link rel="stylesheet" href="/static/media.css">
+    <link rel="stylesheet" href="/static/tidying.css">
+    <link rel="stylesheet" href="/static/exhibits.css">
+    <link rel="stylesheet" href="/static/diagnosis.css">
+    <script type="module" src="/static/watching.mjs"></script>
+    <script type="module" src="/static/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <p id="small-window" data-text="bar.small_window"></p>
+      <div class="bar">
+        <h1>Officorama</h1>
+        <nav data-label="bar.offices" hidden>
+          <button type="button" id="building-tab" class="tab" data-title="bar.building_hint"><span data-text="bar.building"></span><kbd aria-hidden="true">0</kbd></button>
+          <ul id="tabs"></ul>
+          <button type="button" id="edit" class="edit" popovertarget="edit-list" data-label="bar.edit" data-title="bar.edit_hint" hidden></button>
+          <button type="button" id="open" class="open" popovertarget="opening-list" data-title="bar.open_hint"><span data-text="bar.open"></span></button>
+        </nav>
+        <p id="connection" role="status" data-text="bar.connecting"></p>
+        <p id="clock"></p>
+        <form id="motion" class="switch">
+          <fieldset>
+            <legend data-text="bar.motion"></legend>
+            <span aria-hidden="true" data-text="bar.motion"></span>
+            <label><input type="radio" name="bewegung" value="an"><span data-text="bar.on"></span></label>
+            <label><input type="radio" name="bewegung" value="aus"><span data-text="bar.off"></span></label>
+          </fieldset>
+        </form>
+        <form id="theme" class="switch">
+          <fieldset>
+            <legend data-text="bar.brightness"></legend>
+            <label><input type="radio" name="helligkeit" value="hell"><span data-text="bar.light"></span></label>
+            <label><input type="radio" name="helligkeit" value="dunkel"><span data-text="bar.dark"></span></label>
+            <label><input type="radio" name="helligkeit" value="system"><span data-text="bar.system"></span></label>
+          </fieldset>
+        </form>
+        <form id="language" class="switch">
+          <fieldset>
+            <legend data-text="bar.language"></legend>
+            <label title="Deutsch" lang="de"><input type="radio" name="sprache" value="de" aria-label="Deutsch"><span>DE</span></label>
+            <label title="English" lang="en"><input type="radio" name="sprache" value="en" aria-label="English"><span>EN</span></label>
+          </fieldset>
+        </form>
+        <button type="button" id="open-settings" data-label="settings.title" data-title="settings.open_hint" disabled></button>
+        <button type="button" id="end" data-title="bar.close_hint" data-text="bar.close"></button>
+      </div>
+      <div class="bar" id="overview" hidden>
+        <button type="button" id="for-you" popovertarget="for-you-list" data-title="foryou.hint"><span data-text="foryou.title"></span><span id="for-you-count" class="count"></span></button>
+        <ul id="waiting" data-label="bar.waiting"></ul>
+        <p id="more-waiting"></p>
+        <p id="nobody"></p>
+        <button type="button" id="outages" popovertarget="outage-list" hidden></button>
+        <button type="button" id="found" data-title="founding.open_hint" data-text="founding.open" hidden></button>
+        <button type="button" id="squads-bar" data-title="squads.open_hint" hidden></button>
+        <button type="button" id="meeting" popovertarget="meeting-list" hidden></button>
+        <button type="button" id="closing" popovertarget="closing-list"></button>
+        <button type="button" id="evening-bar" data-title="evening.open_hint" hidden></button>
+        <p id="steered" aria-live="polite"></p>
+        <button type="button" id="everyone" popovertarget="everyone-list" data-title="bar.everyone_hint" data-text="bar.everyone"></button>
+        <button type="button" id="release-all" data-title="bar.release_all_hint" hidden></button>
+        <button type="button" id="hold-all" data-title="bar.hold_all_hint" data-text="bar.hold_all"></button>
+      </div>
+      <p id="visit" hidden>
+        <span data-text="visit.what"></span>
+        <a id="leave-visit" data-text="visit.back"></a>
+      </p>
+      <section id="update" aria-labelledby="update-title" hidden></section>
+      <section id="absence" aria-labelledby="absence-title" hidden></section>
+      <div id="for-you-list" class="list" popover tabindex="0" role="group" data-label="foryou.title">
+        <div class="title">
+          <h2 data-text="foryou.title"></h2>
+          <form id="sound" class="switch" data-title="foryou.sound_hint">
+            <fieldset>
+              <legend data-text="foryou.sound_when"></legend>
+              <span aria-hidden="true" data-text="foryou.sound"></span>
+              <label><input type="radio" name="ton" value="an"><span data-text="bar.on"></span></label>
+              <label><input type="radio" name="ton" value="aus"><span data-text="bar.off"></span></label>
+            </fieldset>
+          </form>
+        </div>
+        <ul id="for-you-items"></ul>
+        <p id="for-you-empty" class="note" data-text="foryou.nothing"></p>
+      </div>
+      <div id="outage-list" class="list" popover tabindex="0" role="group" data-label="bar.unreadable"></div>
+      <div id="meeting-list" class="list" popover tabindex="0" role="group" data-label="meeting.title"></div>
+      <div id="closing-list" class="list" popover tabindex="0" role="group" data-label="bar.pc_question"></div>
+      <div id="opening-list" class="list" popover tabindex="0" role="group" data-label="bar.open"></div>
+      <div id="edit-list" class="list" popover tabindex="0" role="group" data-label="bar.edit"></div>
+      <div id="everyone-list" class="list" popover tabindex="0" role="group" data-label="bar.everyone"></div>
+      <div id="start-list" class="list" popover tabindex="0" role="group" data-label="bar.start_somebody"></div>
+      <div id="end-list" class="list" popover tabindex="0" role="group" data-label="bar.close"></div>
+      <div id="hidden-list" class="list" popover tabindex="0" role="group" data-label="bar.close"></div>
+    </header>
+    <main>
+      <div id="stage">
+        <div id="office" hidden></div>
+        <ul id="building" data-label="office.all" hidden></ul>
+        <div id="empty" hidden></div>
+        <button type="button" id="squads-middle" class="main-button" data-title="squads.open_hint" hidden><strong></strong><span></span></button>
+        <div id="below">
+          <div id="ways">
+            <button type="button" id="open-day" class="quiet-button" data-title="day.open_hint" data-text="day.title" hidden></button>
+            <button type="button" id="open-dayend" class="quiet-button" data-title="dayend.open_hint" data-text="dayend.title" hidden></button>
+            <button type="button" id="open-crew" class="quiet-button" data-title="crew.open_hint" data-text="crew.open" hidden></button>
+            <button type="button" id="open-slim" class="quiet-button" data-title="slim.open_hint" data-text="slim.title" hidden></button>
+            <button type="button" id="open-numbers" class="quiet-button" data-title="numbers.open_hint" data-text="numbers.title" hidden></button>
+            <button type="button" id="open-backups" class="quiet-button" data-title="backups.open_hint" data-text="backups.title" hidden></button>
+            <button type="button" id="open-diagnosis" class="quiet-button" data-title="diagnosis.open_hint" data-text="diagnosis.title" disabled></button>
+          </div>
+          <p id="event"></p>
+        </div>
+        <div id="meeting-bar" role="group" data-label="meeting.title" hidden></div>
+        <section id="load" class="view" tabindex="-1" aria-labelledby="load-title" hidden></section>
+        <section id="tasks" class="view board-view" tabindex="-1" aria-labelledby="tasks-title" hidden></section>
+        <section id="ideas" class="view ideas-view" tabindex="-1" aria-labelledby="ideas-title" hidden></section>
+        <section id="board" class="view board-view" tabindex="-1" aria-labelledby="board-title" hidden></section>
+        <section id="day" class="view" tabindex="-1" aria-labelledby="day-title" hidden></section>
+        <section id="founding" class="view founding-view" tabindex="-1" aria-labelledby="founding-title" hidden></section>
+        <section id="crew" class="view founding-view crew-view" tabindex="-1" aria-labelledby="crew-title" hidden></section>
+        <section id="squads" class="view founding-view squads-view" tabindex="-1" aria-labelledby="squads-title" hidden></section>
+        <section id="evening" class="view founding-view evening-view" tabindex="-1" aria-labelledby="evening-title" hidden></section>
+        <section id="dayend" class="view founding-view dayend-view" tabindex="-1" aria-labelledby="dayend-title" hidden></section>
+        <section id="numbers" class="view numbers-view" tabindex="-1" aria-labelledby="numbers-title" hidden></section>
+        <section id="backups" class="view backups-view" tabindex="-1" aria-labelledby="backups-title" hidden></section>
+        <section id="diagnosis" class="view diagnosis-view" tabindex="-1" aria-labelledby="diagnosis-title" hidden></section>
+        <section id="git" class="view branches-view" tabindex="-1" aria-labelledby="git-title" hidden></section>
+        <section id="bringing" class="view moving-view bringing-view" tabindex="-1" aria-labelledby="bringing-title" hidden></section>
+        <section id="moving" class="view moving-view" tabindex="-1" aria-labelledby="moving-title" hidden></section>
+        <section id="recurring" class="view founding-view recurring-view" tabindex="-1" aria-labelledby="recurring-title" hidden></section>
+        <section id="slim" class="view slim-view" tabindex="-1" aria-labelledby="slim-title" hidden></section>
+        <section id="settings" class="view settings-view" tabindex="-1" aria-labelledby="settings-title" hidden></section>
+        <section id="media" class="view media-view" tabindex="-1" aria-labelledby="media-title" hidden></section>
+        <section id="minutes" class="view board-view" tabindex="-1" aria-labelledby="minutes-title" hidden></section>
+      </div>
+      <aside id="card" hidden></aside>
+      <aside id="helper" hidden></aside>
+    </main>
+    <footer>
+      <p id="load-stand"></p>
+      <ul id="loads" data-label="load.all"></ul>
+      <button type="button" id="spending-button" popovertarget="spending" disabled></button>
+      <div id="spending" class="list" popover tabindex="0" role="group"></div>
+    </footer>
+    <section id="ended" tabindex="-1" hidden>
+      <h1 data-text="end.closed"></h1>
+      <p data-text="end.go_on"></p>
+      <p data-text="end.again"></p>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,848 @@
+{
+  "projekt": "E:\\Beispiel\\Mein Spiel",
+  "vorher": {
+    "projekt": "E:\\Beispiel\\Mein Spiel",
+    "von": "2026-12-28T10:00:00+01:00",
+    "bis": "2026-12-28T12:00:00+01:00",
+    "protokolle": 2,
+    "zeilen": 13,
+    "warnungen": [
+      "Kleiner Zeitraum: nur 5 Aufrufe, unter 100. Ein einzelner Vorfall verschiebt jede Quote je 100 Aufrufe stark."
+    ],
+    "zahlen": {
+      "nachrichten": {
+        "titel": "Nachrichten",
+        "wert": 2,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 40,
+        "gezaehlt": "Jede Nachricht an eine Sitzung oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht.",
+        "aufgeteilt_nach": "Paar",
+        "teile": [
+          {
+            "name": "Spiel → Grafik",
+            "wert": 2
+          }
+        ]
+      },
+      "nachrichten_mit_wort": {
+        "titel": "Nachrichten mit „Platz“, „Slot“",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 20,
+        "gezaehlt": "Der Text enthält mindestens eines davon, auch als Teil eines Wortes. Groß und klein ist gleich.",
+        "aufgeteilt_nach": "Wort",
+        "teile": [
+          {
+            "name": "Platz",
+            "wert": 1
+          },
+          {
+            "name": "Slot",
+            "wert": 0
+          }
+        ]
+      },
+      "commits": {
+        "titel": "Commits",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 20,
+        "gezaehlt": "Nach dem Datum des Autors, ohne Zusammenführungen. Jeder zählt einmal: im Hauptbranch, sonst beim ersten Branch, der ihn hat.",
+        "aufgeteilt_nach": "Branch",
+        "teile": [
+          {
+            "name": "main",
+            "wert": 1
+          }
+        ]
+      },
+      "gemeinsame_dateien": {
+        "titel": "Dateien, die in zwei offenen Branches geändert sind",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Stand am Ende des Zeitraums, je Branch verglichen mit dem Hauptbranch. Was nicht committet ist, zählt nicht.",
+        "aufgeteilt_nach": "Datei (Branches)",
+        "teile": []
+      },
+      "aufrufe": {
+        "titel": "Aufrufe von Werkzeugen",
+        "wert": 5,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Jeder Aufruf einmal, als er begann, auch die der Helfer.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 5
+          }
+        ]
+      },
+      "gescheitert": {
+        "titel": "Gescheiterte Aufrufe",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 20,
+        "gezaehlt": "Ergebnisse mit Fehler. Was der Nutzer abgebrochen hat, zählt nicht dazu.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1
+          }
+        ]
+      },
+      "laengste_fehlerreihe": {
+        "titel": "Längste Reihe gescheiterter Aufrufe",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So viele Aufrufe derselben Sitzung scheiterten nacheinander, ohne Erfolg dazwischen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1
+          }
+        ]
+      },
+      "wiederholungen": {
+        "titel": "Wiederholungen",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Reihen, in denen derselbe Aufruf mit derselben Eingabe mindestens dreimal nacheinander kam. Eine Reihe zählt einmal.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "zusammenfassungen": {
+        "titel": "Zusammenfassungen",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "So oft wurde der Kontext einer Sitzung zusammengefasst, ohne Helfer.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "zusammenfassungen_mitten": {
+        "titel": "Zusammenfassungen mitten in einer Aufgabe",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Davon die, bei denen mindestens zwei verschiedene Werkzeuge in den 10 Aufrufen davor und in den 5 danach vorkommen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "wartezeit": {
+        "titel": "Wartezeit auf den Nutzer",
+        "wert": 300,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": 6000,
+        "gezaehlt": "Zeit von einer Rückfrage bis zur Antwort. Freigaben im Terminal stehen nicht im Protokoll und fehlen hier.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 300
+          }
+        ]
+      },
+      "offene_rueckfragen": {
+        "titel": "Rückfragen ohne Antwort",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Sitzung.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "offene_wartezeit": {
+        "titel": "Wartezeit der offenen Rückfragen",
+        "wert": 0,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Von der Rückfrage bis zum Ende des Zeitraums, nicht in der Wartezeit oben enthalten.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "korrigiert": {
+        "titel": "Vom Nutzer korrigiert",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Nachrichten des Nutzers, während die Sitzung noch arbeitete.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "abgebrochen": {
+        "titel": "Vom Nutzer abgebrochen",
+        "wert": 0,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Mit Esc unterbrochen oder einen Aufruf abgelehnt. Beides zugleich zählt einmal.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "verbrauch": {
+        "titel": "Verbrauch, gewichtet",
+        "wert": 5700,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 114000,
+        "gezaehlt": "Tokens aller Antworten samt Helfern, gewichtet nach der Preisliste. 1 ist ein Token Eingabe von Opus 5.6.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 5700
+          }
+        ]
+      },
+      "neu_eingelesen": {
+        "titel": "Davon neu eingelesen nach Zusammenfassungen",
+        "wert": 0,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Eingabe und Schreiben in den Cache bei der ersten Antwort nach jeder Zusammenfassung, gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "anteil_neu_eingelesen": {
+        "titel": "Anteil des neuen Einlesens am Verbrauch",
+        "wert": 0,
+        "einheit": "Prozent",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Die Zeile darüber geteilt durch den gewichteten Verbrauch."
+      },
+      "antworten": {
+        "titel": "Antworten des Modells",
+        "wert": 2,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 40,
+        "gezaehlt": "Jede Antwort einmal, auch wenn sie in mehreren Zeilen oder Protokollen steht.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 2
+          }
+        ]
+      },
+      "eingabe": {
+        "titel": "Tokens Eingabe",
+        "wert": 200,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 4000,
+        "gezaehlt": "Nicht gewichtet, ohne Cache.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 200
+          }
+        ]
+      },
+      "cache_schreiben": {
+        "titel": "Tokens in den Cache geschrieben",
+        "wert": 2000,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 40000,
+        "gezaehlt": "Nicht gewichtet, für 5 Minuten und für 1 Stunde zusammen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 2000
+          }
+        ]
+      },
+      "cache_lesen": {
+        "titel": "Tokens aus dem Cache gelesen",
+        "wert": 20000,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 400000,
+        "gezaehlt": "Nicht gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 20000
+          }
+        ]
+      },
+      "ausgabe": {
+        "titel": "Tokens Ausgabe",
+        "wert": 400,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 8000,
+        "gezaehlt": "Nicht gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 400
+          }
+        ]
+      },
+      "godot_zeit": {
+        "titel": "Rechenzeit von Godot",
+        "wert": null,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So lange lief Godot für eine Sitzung. Gemessen nur, solange das Büro lief.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "blender_zeit": {
+        "titel": "Rechenzeit von Blender",
+        "wert": null,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So lange lief Blender für eine Sitzung. Gemessen nur, solange das Büro lief.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "buero_lief": {
+        "titel": "Das Büro lief",
+        "wert": 0,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So viel vom Zeitraum hat das Büro gemessen."
+      }
+    },
+    "fehler": [
+      {
+        "text": "Zeile #: Klammer fehlt",
+        "anzahl": 1
+      }
+    ]
+  },
+  "nachher": {
+    "projekt": "E:\\Beispiel\\Mein Spiel",
+    "von": "2026-12-28T12:00:00+01:00",
+    "bis": "2026-12-28T14:00:00+01:00",
+    "protokolle": 3,
+    "zeilen": 71,
+    "warnungen": [
+      "Kleiner Zeitraum: nur 23 Aufrufe, unter 100. Ein einzelner Vorfall verschiebt jede Quote je 100 Aufrufe stark."
+    ],
+    "zahlen": {
+      "nachrichten": {
+        "titel": "Nachrichten",
+        "wert": 2,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 8.7,
+        "gezaehlt": "Jede Nachricht an eine Sitzung oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht.",
+        "aufgeteilt_nach": "Paar",
+        "teile": [
+          {
+            "name": "Grafik → Spiel",
+            "wert": 1
+          },
+          {
+            "name": "Spiel → Grafik",
+            "wert": 1
+          }
+        ]
+      },
+      "nachrichten_mit_wort": {
+        "titel": "Nachrichten mit „Platz“, „Slot“",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "Der Text enthält mindestens eines davon, auch als Teil eines Wortes. Groß und klein ist gleich.",
+        "aufgeteilt_nach": "Wort",
+        "teile": [
+          {
+            "name": "Platz",
+            "wert": 1
+          },
+          {
+            "name": "Slot",
+            "wert": 1
+          }
+        ]
+      },
+      "commits": {
+        "titel": "Commits",
+        "wert": 5,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 21.74,
+        "gezaehlt": "Nach dem Datum des Autors, ohne Zusammenführungen. Jeder zählt einmal: im Hauptbranch, sonst beim ersten Branch, der ihn hat.",
+        "aufgeteilt_nach": "Branch",
+        "teile": [
+          {
+            "name": "tor",
+            "wert": 3
+          },
+          {
+            "name": "main",
+            "wert": 2
+          }
+        ]
+      },
+      "gemeinsame_dateien": {
+        "titel": "Dateien, die in zwei offenen Branches geändert sind",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Stand am Ende des Zeitraums, je Branch verglichen mit dem Hauptbranch. Was nicht committet ist, zählt nicht.",
+        "aufgeteilt_nach": "Datei (Branches)",
+        "teile": [
+          {
+            "name": "spiel/welt.gd (licht, tor)",
+            "wert": 2
+          }
+        ]
+      },
+      "aufrufe": {
+        "titel": "Aufrufe von Werkzeugen",
+        "wert": 23,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Jeder Aufruf einmal, als er begann, auch die der Helfer.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 17
+          },
+          {
+            "name": "Grafik",
+            "wert": 6
+          }
+        ]
+      },
+      "gescheitert": {
+        "titel": "Gescheiterte Aufrufe",
+        "wert": 4,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 17.39,
+        "gezaehlt": "Ergebnisse mit Fehler. Was der Nutzer abgebrochen hat, zählt nicht dazu.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 4
+          }
+        ]
+      },
+      "laengste_fehlerreihe": {
+        "titel": "Längste Reihe gescheiterter Aufrufe",
+        "wert": 4,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So viele Aufrufe derselben Sitzung scheiterten nacheinander, ohne Erfolg dazwischen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 4
+          }
+        ]
+      },
+      "wiederholungen": {
+        "titel": "Wiederholungen",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "Reihen, in denen derselbe Aufruf mit derselben Eingabe mindestens dreimal nacheinander kam. Eine Reihe zählt einmal.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 1
+          }
+        ]
+      },
+      "zusammenfassungen": {
+        "titel": "Zusammenfassungen",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "So oft wurde der Kontext einer Sitzung zusammengefasst, ohne Helfer.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1
+          }
+        ]
+      },
+      "zusammenfassungen_mitten": {
+        "titel": "Zusammenfassungen mitten in einer Aufgabe",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "Davon die, bei denen mindestens zwei verschiedene Werkzeuge in den 10 Aufrufen davor und in den 5 danach vorkommen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1
+          }
+        ]
+      },
+      "wartezeit": {
+        "titel": "Wartezeit auf den Nutzer",
+        "wert": 0,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "Zeit von einer Rückfrage bis zur Antwort. Freigaben im Terminal stehen nicht im Protokoll und fehlen hier.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "offene_rueckfragen": {
+        "titel": "Rückfragen ohne Antwort",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Sitzung.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 1
+          }
+        ]
+      },
+      "offene_wartezeit": {
+        "titel": "Wartezeit der offenen Rückfragen",
+        "wert": 600,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Von der Rückfrage bis zum Ende des Zeitraums, nicht in der Wartezeit oben enthalten.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 600
+          }
+        ]
+      },
+      "korrigiert": {
+        "titel": "Vom Nutzer korrigiert",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "Nachrichten des Nutzers, während die Sitzung noch arbeitete.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 1
+          }
+        ]
+      },
+      "abgebrochen": {
+        "titel": "Vom Nutzer abgebrochen",
+        "wert": 1,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 4.35,
+        "gezaehlt": "Mit Esc unterbrochen oder einen Aufruf abgelehnt. Beides zugleich zählt einmal.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Grafik",
+            "wert": 1
+          }
+        ]
+      },
+      "verbrauch": {
+        "titel": "Verbrauch, gewichtet",
+        "wert": 59850,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 260217.39,
+        "gezaehlt": "Tokens aller Antworten samt Helfern, gewichtet nach der Preisliste. 1 ist ein Token Eingabe von Opus 5.6.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 45600
+          },
+          {
+            "name": "Grafik",
+            "wert": 14250
+          }
+        ]
+      },
+      "neu_eingelesen": {
+        "titel": "Davon neu eingelesen nach Zusammenfassungen",
+        "wert": 1350,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 5869.57,
+        "gezaehlt": "Eingabe und Schreiben in den Cache bei der ersten Antwort nach jeder Zusammenfassung, gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1350
+          }
+        ]
+      },
+      "anteil_neu_eingelesen": {
+        "titel": "Anteil des neuen Einlesens am Verbrauch",
+        "wert": 2.26,
+        "einheit": "Prozent",
+        "je_100_aufrufe": null,
+        "gezaehlt": "Die Zeile darüber geteilt durch den gewichteten Verbrauch."
+      },
+      "antworten": {
+        "titel": "Antworten des Modells",
+        "wert": 21,
+        "einheit": "Anzahl",
+        "je_100_aufrufe": 91.3,
+        "gezaehlt": "Jede Antwort einmal, auch wenn sie in mehreren Zeilen oder Protokollen steht.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 16
+          },
+          {
+            "name": "Grafik",
+            "wert": 5
+          }
+        ]
+      },
+      "eingabe": {
+        "titel": "Tokens Eingabe",
+        "wert": 2100,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 9130.43,
+        "gezaehlt": "Nicht gewichtet, ohne Cache.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1600
+          },
+          {
+            "name": "Grafik",
+            "wert": 500
+          }
+        ]
+      },
+      "cache_schreiben": {
+        "titel": "Tokens in den Cache geschrieben",
+        "wert": 21000,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 91304.35,
+        "gezaehlt": "Nicht gewichtet, für 5 Minuten und für 1 Stunde zusammen.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 16000
+          },
+          {
+            "name": "Grafik",
+            "wert": 5000
+          }
+        ]
+      },
+      "cache_lesen": {
+        "titel": "Tokens aus dem Cache gelesen",
+        "wert": 210000,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 913043.48,
+        "gezaehlt": "Nicht gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 160000
+          },
+          {
+            "name": "Grafik",
+            "wert": 50000
+          }
+        ]
+      },
+      "ausgabe": {
+        "titel": "Tokens Ausgabe",
+        "wert": 4200,
+        "einheit": "Tokens",
+        "je_100_aufrufe": 18260.87,
+        "gezaehlt": "Nicht gewichtet.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 3200
+          },
+          {
+            "name": "Grafik",
+            "wert": 1000
+          }
+        ]
+      },
+      "godot_zeit": {
+        "titel": "Rechenzeit von Godot",
+        "wert": 1500,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": 6521.74,
+        "gezaehlt": "So lange lief Godot für eine Sitzung. Gemessen nur, solange das Büro lief.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": [
+          {
+            "name": "Spiel",
+            "wert": 1500
+          }
+        ]
+      },
+      "blender_zeit": {
+        "titel": "Rechenzeit von Blender",
+        "wert": 0,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": 0,
+        "gezaehlt": "So lange lief Blender für eine Sitzung. Gemessen nur, solange das Büro lief.",
+        "aufgeteilt_nach": "Sitzung",
+        "teile": []
+      },
+      "buero_lief": {
+        "titel": "Das Büro lief",
+        "wert": 3600,
+        "einheit": "Sekunden",
+        "je_100_aufrufe": null,
+        "gezaehlt": "So viel vom Zeitraum hat das Büro gemessen."
+      }
+    },
+    "fehler": [
+      {
+        "text": "Zeile #: Farbe | fehlt",
+        "anzahl": 3
+      },
+      {
+        "text": "Sperre belegt",
+        "anzahl": 1
+      }
+    ]
+  },
+  "aenderung_in_prozent": {
+    "nachrichten": {
+      "wert": 0,
+      "je_100_aufrufe": -78.26
+    },
+    "nachrichten_mit_wort": {
+      "wert": 0,
+      "je_100_aufrufe": -78.26
+    },
+    "commits": {
+      "wert": 400,
+      "je_100_aufrufe": 8.7
+    },
+    "gemeinsame_dateien": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "aufrufe": {
+      "wert": 360,
+      "je_100_aufrufe": null
+    },
+    "gescheitert": {
+      "wert": 300,
+      "je_100_aufrufe": -13.04
+    },
+    "laengste_fehlerreihe": {
+      "wert": 300,
+      "je_100_aufrufe": null
+    },
+    "wiederholungen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "zusammenfassungen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "zusammenfassungen_mitten": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "wartezeit": {
+      "wert": -100,
+      "je_100_aufrufe": -100
+    },
+    "offene_rueckfragen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "offene_wartezeit": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "korrigiert": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "abgebrochen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "verbrauch": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "neu_eingelesen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "anteil_neu_eingelesen": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "antworten": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "eingabe": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "cache_schreiben": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "cache_lesen": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "ausgabe": {
+      "wert": 950,
+      "je_100_aufrufe": 128.26
+    },
+    "godot_zeit": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "blender_zeit": {
+      "wert": null,
+      "je_100_aufrufe": null
+    },
+    "buero_lief": {
+      "wert": null,
+      "je_100_aufrufe": null
+    }
+  },
+  "fehler": [
+    {
+      "text": "Zeile #: Farbe | fehlt",
+      "stand": "neu",
+      "vorher": 0,
+      "nachher": 3
+    },
+    {
+      "text": "Sperre belegt",
+      "stand": "wieder da",
+      "vorher": 0,
+      "nachher": 1
+    },
+    {
+      "text": "Zeile #: Klammer fehlt",
+      "stand": "weg",
+      "vorher": 1,
+      "nachher": 0
+    }
+  ]
+}

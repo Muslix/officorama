@@ -1,0 +1,24 @@
+{
+ "cell_size": [
+  88,
+  64
+ ],
+ "pivot": [
+  44,
+  48
+ ],
+ "sheets": {
+  "body": {
+   "rows": 24,
+   "cols": 1,
+   "wrap_rows": 8,
+   "row_meaning": "load*8+direction",
+   "col_meaning": "variant",
+   "passes": [
+    "color",
+    "shadow",
+    "team"
+   ]
+  }
+ }
+}

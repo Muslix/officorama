@@ -1,0 +1,125 @@
+/* „Wiederkehrende Karten“ über dem Raum. Rahmen und Überschrift wie bei „Team einrichten“ (founding.css). */
+
+.recurring-view .body {
+  display: block;
+  min-height: 0;
+}
+
+.recurring-view .roll {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  height: 100%;
+  padding: 3px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.recurring-view .roll.waiting {
+  visibility: hidden;
+}
+
+.recurring-view [hidden],
+.recurring-view p:empty {
+  display: none;
+}
+
+.recurring-view .over {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.recurring-view .over .choice {
+  flex: none;
+}
+
+.recurring-view .hint,
+.recurring-view .held {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.recurring-view .repeating {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recurring-view .repeating > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.recurring-view .repeating > li > form {
+  grid-column: 1 / -1;
+}
+
+.recurring-view .card-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.recurring-view .held {
+  overflow-wrap: anywhere;
+}
+
+.recurring-view .paused .card-title {
+  color: var(--quiet);
+}
+
+.recurring-view .handles {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+
+.recurring-view .filling-in {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 14px;
+  padding: 6px 0;
+}
+
+.recurring-view .filling-in :is(.titel-field, .beschreibung-field, .fertig_wenn-field, .press) {
+  grid-column: 1 / -1;
+}
+
+.recurring-view .filling-in label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.recurring-view .filling-in :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.recurring-view .filling-in textarea {
+  resize: vertical;
+}
+
+.recurring-view .press {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}

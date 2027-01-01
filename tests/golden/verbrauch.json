@@ -1,0 +1,118 @@
+{
+  "verbrauch_heute": {
+    "gewichtet": 9975,
+    "antworten": 4,
+    "eingabe": 400,
+    "cache_schreiben": 4000,
+    "cache_lesen": 40000,
+    "ausgabe": 800,
+    "neu_eingelesen": 675
+  },
+  "verbrauch": {
+    "heute": {
+      "seit": "2026-12-28T00:00:00+01:00",
+      "personen": [
+        {
+          "person": "p-1",
+          "name": "Spiel",
+          "rolle": "Spiel",
+          "verbrauch": {
+            "gewichtet": 7125,
+            "antworten": 3,
+            "eingabe": 300,
+            "cache_schreiben": 3000,
+            "cache_lesen": 30000,
+            "ausgabe": 600,
+            "neu_eingelesen": 675
+          }
+        },
+        {
+          "person": "p-2",
+          "name": "Neu",
+          "rolle": null,
+          "verbrauch": {
+            "gewichtet": 2850,
+            "antworten": 1,
+            "eingabe": 100,
+            "cache_schreiben": 1000,
+            "cache_lesen": 10000,
+            "ausgabe": 200,
+            "neu_eingelesen": 0
+          }
+        }
+      ]
+    },
+    "seit_rueckblick": {
+      "seit": "2026-12-19T10:00:00+01:00",
+      "personen": [
+        {
+          "person": "p-1",
+          "name": "Spiel",
+          "rolle": "Spiel",
+          "verbrauch": {
+            "gewichtet": 12825,
+            "antworten": 5,
+            "eingabe": 500,
+            "cache_schreiben": 5000,
+            "cache_lesen": 50000,
+            "ausgabe": 1000,
+            "neu_eingelesen": 675
+          }
+        },
+        {
+          "person": "p-2",
+          "name": "Neu",
+          "rolle": null,
+          "verbrauch": {
+            "gewichtet": 2850,
+            "antworten": 1,
+            "eingabe": 100,
+            "cache_schreiben": 1000,
+            "cache_lesen": 10000,
+            "ausgabe": 200,
+            "neu_eingelesen": 0
+          }
+        }
+      ]
+    },
+    "sieben_tage": {
+      "seit": "2026-12-22T00:00:00+01:00",
+      "personen": [
+        {
+          "person": "p-1",
+          "name": "Spiel",
+          "rolle": "Spiel",
+          "verbrauch": {
+            "gewichtet": 9975,
+            "antworten": 4,
+            "eingabe": 400,
+            "cache_schreiben": 4000,
+            "cache_lesen": 40000,
+            "ausgabe": 800,
+            "neu_eingelesen": 675
+          }
+        },
+        {
+          "person": "p-2",
+          "name": "Neu",
+          "rolle": null,
+          "verbrauch": {
+            "gewichtet": 2850,
+            "antworten": 1,
+            "eingabe": 100,
+            "cache_schreiben": 1000,
+            "cache_lesen": 10000,
+            "ausgabe": 200,
+            "neu_eingelesen": 0
+          }
+        }
+      ]
+    },
+    "unbekannte_modelle": [
+      "claude-raetsel-9"
+    ],
+    "anfang": [],
+    "grundlast": [],
+    "karten": []
+  }
+}

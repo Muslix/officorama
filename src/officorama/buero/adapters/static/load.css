@@ -1,0 +1,477 @@
+/* Die Ansicht „Last“ über dem Raum. Verläufe und Tabelle teilen sich dieselben Spalten. */
+
+/* Der Raum behält seine Größe, sonst müsste er danach neu vermessen werden. */
+#stage.covered > :not(.view) {
+  visibility: hidden;
+}
+
+#load {
+  --names: 24%;
+  --gap: 20px;
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 4px 24px 8px;
+  outline: none;
+}
+
+#load h2,
+#load h3,
+#load p {
+  margin: 0;
+}
+
+#load .nothing {
+  grid-row: 1 / -1;
+  color: var(--quiet);
+}
+
+#load > .shut {
+  top: 0;
+}
+
+/* Beide lassen rechts Platz für einen Rollbalken, damit die Spalten übereinander bleiben. */
+.charts,
+.rows {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: var(--names) repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.about {
+  min-width: 0;
+  padding: 4px 12px 0 2px;
+}
+
+.about h2 {
+  font: 600 16px/1.3 var(--display);
+}
+
+.about .time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-top: 10px;
+  color: var(--quiet);
+}
+
+.about .time strong {
+  font: 700 26px/1.2 var(--display);
+  color: var(--text);
+}
+
+.about input {
+  display: block;
+  width: 100%;
+  margin: 8px 0 6px;
+  accent-color: var(--petrol);
+}
+
+.about .hint {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Links die Skala, rechts der Verlauf. */
+.chart {
+  display: grid;
+  grid-template: auto auto clamp(120px, 24vh, 300px) 18px / 46px minmax(0, 1fr);
+  min-width: 0;
+  padding-left: var(--gap);
+}
+
+.chart h3 {
+  grid-column: 1 / -1;
+  padding: 4px 0 0;
+  font: 600 13px/1.4 Onest, system-ui, sans-serif;
+  color: var(--quiet);
+}
+
+.facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: 18px 18px / auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  height: 36px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.facts .sum {
+  grid-row: 1 / -1;
+  font: 700 24px/1 var(--display);
+  white-space: nowrap;
+}
+
+#load .whose {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#load .name,
+.facts .what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facts .name {
+  font-weight: 600;
+}
+
+.facts .number {
+  flex: none;
+}
+
+.facts .what {
+  grid-column: 2;
+  padding-left: 16px;
+  color: var(--quiet);
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swatch.striped {
+  background-image: repeating-linear-gradient(135deg, var(--surface) 0 1.5px, transparent 1.5px 4px);
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -7px 0;
+  padding-right: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: right;
+  color: var(--quiet);
+}
+
+.field {
+  position: relative;
+  min-width: 0;
+  background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat var(--surface);
+  box-shadow: 0 -1px var(--line), 0 1px var(--line-strong);
+  cursor: crosshair;
+}
+
+.field svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ein Haar in der Farbe der Fläche trennt die Nachbarn, auch wenn jemand Farben nicht unterscheidet. */
+.field g path {
+  stroke: var(--surface);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.choosing g path:not(.lit) {
+  opacity: 0.35;
+}
+
+.field pattern rect {
+  fill: var(--surface);
+}
+
+.field .whole {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cross {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--text);
+  pointer-events: none;
+}
+
+.cross.held {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--petrol);
+}
+
+/* Über dem Zeiger und immer ganz im Verlauf: am linken Rand nach rechts, am rechten nach links. */
+#load .at-pointer {
+  position: absolute;
+  bottom: calc(var(--y) * 100% + 14px);
+  left: calc(var(--x) * 100%);
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--background);
+  font-size: 13px;
+  line-height: 20px;
+  translate: calc(var(--x) * -100%);
+  pointer-events: none;
+}
+
+#load .at-pointer.under {
+  bottom: calc(var(--y) * 100% - 38px);
+}
+
+.at-pointer .number {
+  flex: none;
+  font-weight: 600;
+}
+
+.ticks {
+  position: relative;
+  grid-column: 2;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--quiet);
+}
+
+.ticks span {
+  position: absolute;
+  translate: -50% 0;
+}
+
+.missing {
+  display: none;
+  grid-area: 3 / 1 / 4 / -1;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.without > :is(.facts, .axis, .field, .ticks) {
+  visibility: hidden;
+}
+
+.without > .missing {
+  display: block;
+}
+
+/* Die hervorgehobene Zeile steht an beiden Seiten etwas über. */
+.rows {
+  min-height: 0;
+  margin: 6px -6px 0;
+  padding: 0 6px;
+  overflow-y: auto;
+}
+
+.rows table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.rows thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--background);
+}
+
+.rows thead th:first-child {
+  width: var(--names);
+}
+
+.sort {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  padding: 0 0 0 var(--gap);
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-weight: 400;
+  text-align: right;
+  cursor: pointer;
+}
+
+.sort:focus-visible {
+  outline-offset: -2px;
+}
+
+th:first-child > .sort {
+  padding-left: 2px;
+  text-align: left;
+}
+
+.sort:hover,
+[aria-sort] > .sort {
+  color: var(--text);
+}
+
+[aria-sort] > .sort {
+  font-weight: 600;
+}
+
+[aria-sort] > .sort::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 5px;
+  margin-right: 6px;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  vertical-align: 2px;
+}
+
+[aria-sort="ascending"] > .sort::before {
+  rotate: 180deg;
+}
+
+.rows tbody th,
+.rows tbody td {
+  height: 22px;
+  padding: 0;
+  font-weight: 400;
+}
+
+.rows tbody th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.rows tbody td {
+  padding-left: var(--gap);
+  text-align: right;
+}
+
+.rows .session > * {
+  height: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.rows .session:first-child > * {
+  border-top: 0;
+}
+
+.rows .session .whose {
+  padding-left: 2px;
+}
+
+.rows .session .name {
+  flex: 0 1 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.rows button.name {
+  cursor: pointer;
+}
+
+.rows button.name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--petrol);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.rows button.name:focus-visible {
+  outline-offset: -2px;
+}
+
+.rows .single {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--quiet);
+}
+
+.rows .program > * {
+  color: var(--quiet);
+}
+
+.rows .program th {
+  padding-left: 18px;
+}
+
+.rows .session .number {
+  min-width: 56px;
+  font-weight: 600;
+}
+
+.rows .lit > * {
+  --lit: light-dark(#e4e9e9, #1f2a2d);
+  background: var(--lit);
+}
+
+.rows .lit > :first-child {
+  box-shadow: -6px 0 var(--lit);
+}
+
+.rows .lit > :last-child {
+  box-shadow: 6px 0 var(--lit);
+}
+
+@media (max-width: 1500px) {
+  #load {
+    --gap: 14px;
+  }
+
+  .chart {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .facts .sum {
+    font-size: 20px;
+  }
+}
+
+/* Schmal ist es neben der Karte: Name und Programm rücken unter die Zahl, und nur jede zweite Uhrzeit steht da. */
+@container (max-width: 1000px) {
+  .facts {
+    grid-template: 26px 18px 18px / minmax(0, 1fr);
+    height: 62px;
+  }
+
+  .facts .sum {
+    grid-row: auto;
+  }
+
+  .facts .what {
+    grid-column: 1;
+  }
+
+  .ticks span:nth-child(odd) {
+    display: none;
+  }
+}

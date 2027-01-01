@@ -1,0 +1,105 @@
+name: ci
+# Einzige Prüfquelle ist scripts/ci.sh. Linux läuft auf eigenen Runnern, auf dem Server und auf dem PC (Repo-Variablen
+# RUNS_ON und RUNS_ON_KLEIN), aber nur, solange das Repo privat ist. Öffentlich laufen alle Jobs auf den Rechnern von
+# GitHub (ADR 0078). Das hält Fremde nicht ab: Ein Pull Request bringt seinen eigenen Workflow mit. Deshalb werden die
+# eigenen Runner vor dem Öffnen abgemeldet. Bei GitHub haben die Jobs mehr Zeit: Dort sind es nur vier Kerne.
+# Die Abnahme läuft nur im Pull Request, main wiederholt sie nicht. Windows läuft nach dem Merge: windows.yml.
+# Keine Artefakte hochladen: Der Speicher des Kontos (0,5 GB) gehört den anderen Repos.
+# Jeder Merge kommt zweimal auf main an: erst der Squash von GitHub (Committer `web-flow`), zwei Sekunden später derselbe
+# Stand als Commit von Muslix. Geprüft wird nur der zweite. Den Lauf des ersten abzubrechen reicht nicht: Nimmt ein
+# Runner den Job gerade an, hängt er danach fünf Minuten, und der zweite wartet so lange.
+on:
+  pull_request:
+  push:
+    branches: [main]
+# Rechte bekommt jeder Job einzeln.
+permissions: {}
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number
+    || github.event.head_commit.committer.username == 'web-flow' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event.forced == true }}
+jobs:
+  schnell:
+    name: Prüfungen und Tests
+    if: github.event.head_commit.committer.username != 'web-flow'
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.RUNS_ON || '"ubuntu-26.04"') }}
+    timeout-minutes: ${{ github.event.repository.private && 10 || 20 }}
+    permissions:
+      contents: read
+    steps:
+      # Zwei Commits: Die Prüfung der Texte vergleicht ihre Liste mit der auf main (ADR 0024).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+      - env:
+          WORKERS: ${{ github.event.repository.private && vars.WORKERS || 4 }}
+        run: bash scripts/ci.sh pruefungen tests
+  abnahme:
+    name: Abnahme
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ fromJSON(github.event.repository.private && vars.RUNS_ON || '"ubuntu-26.04"') }}
+    timeout-minutes: ${{ github.event.repository.private && 15 || 30 }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+      # Der eigene Runner hat die Bibliotheken schon; apt aus mehreren Jobs zugleich sperrt sich gegenseitig.
+      - run: uv run --locked playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
+      # Auf dem eigenen Runner starten nebenan ständig Container. Jeder ändert das Netz, und Chromium bricht dann alles
+      # ab, was es gerade lädt (ERR_NETWORK_CHANGED). Deshalb bekommt die Abnahme dort ein eigenes Netz ohne Außenwelt.
+      # WORKERS (Repo-Variable) mal die Zahl der Runner darf den Rechner nicht überlasten, sonst reißen Tests ihre
+      # Fristen und sind rot, obwohl nichts kaputt ist (ADR 0001).
+      - env:
+          WORKERS: ${{ github.event.repository.private && vars.WORKERS || 4 }}
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            UV_OFFLINE=1 unshare --map-root-user --net bash -c 'ip link set lo up && exec bash scripts/ci.sh abnahme'
+          else
+            bash scripts/ci.sh abnahme
+          fi
+  tests:
+    needs: [schnell, abnahme]
+    if: always() && github.event.head_commit.committer.username != 'web-flow'
+    runs-on: ${{ fromJSON(github.event.repository.private && (vars.RUNS_ON_KLEIN || vars.RUNS_ON) || '"ubuntu-26.04"') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          # Jeder Job zählt, ein übersprungener ist rot. Ausnahme: die Abnahme auf main.
+          RESULTS: >-
+            ${{ needs.schnell.result }}
+            ${{ github.event_name == 'pull_request' && needs.abnahme.result || '' }}
+        run: bash scripts/ci.sh gate $RESULTS
+  changelog:
+    name: Changelog
+    # Nach je fünf Merges ein kleines Release, und nur von einem Stand, dessen Prüfungen grün sind (ADR 0001).
+    # `!cancelled()` muss sein: Sonst überspringt GitHub den Job, weil auf main weiter vorn die Abnahme übersprungen ist.
+    needs: tests
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.tests.result == 'success' }}
+    runs-on: ${{ fromJSON(github.event.repository.private && (vars.RUNS_ON_KLEIN || vars.RUNS_ON) || '"ubuntu-26.04"') }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        # Am Release hängt das Programm samt Prüfsumme: Daraus aktualisiert sich das Büro (ADR 0058).
+        run: python3 scripts/publish.py

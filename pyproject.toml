@@ -1,0 +1,269 @@
+[project]
+name = "officorama"
+# Welche Version läuft, sagt das Release (ADR 0058). Diese Zeile braucht nur das Paketformat.
+version = "0.0.0"
+description = "See your Claude Code sessions as a team in an animated office"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/officorama/buero/adapters/static/fonts/OFL-*.txt"]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi>=0.165.0",
+    "pillow>=12.0",
+    "psutil>=7.0.0",
+    "tinytag>=2.1",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+officorama = "officorama.__main__:main"
+# Der alte Befehl geht weiter (ADR 0088).
+teambuero = "teambuero.__main__:main"
+
+[dependency-groups]
+dev = [
+    "axe-playwright-python>=0.1.10",
+    "httpx2>=2.16.2",
+    "hypothesis>=6.170.17",
+    "import-linter>=2.17",
+    "pyright[nodejs]>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-playwright>=0.10.0",
+    "pytest-xdist>=3.8",
+    "ruff>=0.17.6",
+    # Windows hat keine Zeitzonen-Datenbank, die Tests rechnen in deutscher Zeit. Das Programm selbst
+    # fragt das System.
+    "tzdata>=2026.1; sys_platform == 'win32'",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["officorama", "teambuero"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "S", "PT", "C4", "DTZ", "TID", "C901", "PLR0912", "PLR0915"]
+# Deutsche Texte: Gedankenstrich und typografische Zeichen sind gewollt.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607", "C901", "PLR0915"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+# Das Programm läuft auf Windows; so kennt pyright ctypes.WinDLL auch in der CI auf Linux.
+pythonPlatform = "Windows"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "windows: braucht ein echtes Windows (scripts/ci.sh windows auf dem PC)",
+    "alle_bilder: misst selbst Bilder und bekommt sie so oft wie im echten Browser",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+# Diese Dateien laufen nur auf Windows und werden auf dem PC mit `scripts/ci.sh windows` geprüft, ohne Abdeckungstor (ADR 0001).
+omit = ["src/officorama/*/adapters/windows*.py"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.importlinter]
+root_packages = ["officorama", "teambuero"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Die Brücke führt nur hinein (ADR 0088)"
+type = "forbidden"
+source_modules = ["officorama"]
+forbidden_modules = ["teambuero"]
+
+[[tool.importlinter.contracts]]
+name = "Domäne kennt weder Web noch System"
+type = "forbidden"
+source_modules = ["officorama.board.domain", "officorama.mediathek.domain", "officorama.sitzungen.domain", "officorama.codex.domain", "officorama.last.domain", "officorama.team.domain", "officorama.git.domain", "officorama.verlauf.domain", "officorama.verbrauch.domain", "officorama.steuerung.domain", "officorama.programm.domain", "officorama.diagnose.domain", "officorama.fassung.domain", "officorama.buero.domain"]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "uvicorn", "psutil", "ctypes", "sqlite3", "subprocess", "PIL", "tinytag"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: sitzungen"
+type = "layers"
+layers = ["officorama.sitzungen.adapters", "officorama.sitzungen.application", "officorama.sitzungen.ports", "officorama.sitzungen.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: codex"
+type = "layers"
+layers = ["officorama.codex.adapters", "officorama.codex.application", "officorama.codex.ports", "officorama.codex.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: last"
+type = "layers"
+layers = ["officorama.last.adapters", "officorama.last.application", "officorama.last.ports", "officorama.last.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: team"
+type = "layers"
+layers = ["officorama.team.adapters", "officorama.team.application", "officorama.team.ports", "officorama.team.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: git"
+type = "layers"
+layers = ["officorama.git.adapters", "officorama.git.application", "officorama.git.ports", "officorama.git.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: board"
+type = "layers"
+layers = ["officorama.board.adapters", "officorama.board.application", "officorama.board.ports", "officorama.board.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: mediathek"
+type = "layers"
+layers = ["officorama.mediathek.adapters", "officorama.mediathek.application", "officorama.mediathek.ports", "officorama.mediathek.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: verlauf"
+type = "layers"
+layers = ["officorama.verlauf.adapters", "officorama.verlauf.application", "officorama.verlauf.ports", "officorama.verlauf.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: verbrauch"
+type = "layers"
+layers = ["officorama.verbrauch.adapters", "officorama.verbrauch.application", "officorama.verbrauch.ports", "officorama.verbrauch.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: programm"
+type = "layers"
+layers = ["officorama.programm.adapters", "officorama.programm.application", "officorama.programm.ports", "officorama.programm.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: diagnose"
+type = "layers"
+layers = ["officorama.diagnose.adapters", "officorama.diagnose.application", "officorama.diagnose.ports", "officorama.diagnose.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: fassung"
+type = "layers"
+layers = ["officorama.fassung.adapters", "officorama.fassung.application", "officorama.fassung.ports", "officorama.fassung.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: steuerung"
+type = "layers"
+layers = ["officorama.steuerung.adapters", "officorama.steuerung.application", "officorama.steuerung.ports", "officorama.steuerung.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: buero"
+type = "layers"
+layers = ["officorama.buero.adapters", "officorama.buero.application", "officorama.buero.ports", "officorama.buero.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: sitzungen"
+type = "protected"
+protected_modules = ["officorama.sitzungen.ports", "officorama.sitzungen.adapters"]
+allowed_importers = ["officorama.sitzungen", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: codex"
+type = "protected"
+protected_modules = ["officorama.codex.ports", "officorama.codex.adapters"]
+allowed_importers = ["officorama.codex", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: last"
+type = "protected"
+protected_modules = ["officorama.last.ports", "officorama.last.adapters"]
+allowed_importers = ["officorama.last", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: team"
+type = "protected"
+protected_modules = ["officorama.team.ports", "officorama.team.adapters"]
+allowed_importers = ["officorama.team", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: git"
+type = "protected"
+protected_modules = ["officorama.git.ports", "officorama.git.adapters"]
+allowed_importers = ["officorama.git", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: board"
+type = "protected"
+protected_modules = ["officorama.board.ports", "officorama.board.adapters"]
+allowed_importers = ["officorama.board", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: mediathek"
+type = "protected"
+protected_modules = ["officorama.mediathek.ports", "officorama.mediathek.adapters"]
+allowed_importers = ["officorama.mediathek", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: verlauf"
+type = "protected"
+protected_modules = ["officorama.verlauf.ports", "officorama.verlauf.adapters"]
+allowed_importers = ["officorama.verlauf", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: verbrauch"
+type = "protected"
+protected_modules = ["officorama.verbrauch.ports", "officorama.verbrauch.adapters"]
+allowed_importers = ["officorama.verbrauch", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: programm"
+type = "protected"
+protected_modules = ["officorama.programm.ports", "officorama.programm.adapters"]
+allowed_importers = ["officorama.programm", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: diagnose"
+type = "protected"
+protected_modules = ["officorama.diagnose.ports", "officorama.diagnose.adapters"]
+allowed_importers = ["officorama.diagnose", "officorama.__main__"]
+
+# Die Tür steht im Büro: Nur es weiß, ob gerade jemand startet.
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: fassung"
+type = "protected"
+protected_modules = ["officorama.fassung.ports", "officorama.fassung.adapters"]
+allowed_importers = ["officorama.fassung", "officorama.__main__"]
+ignored_imports = ["officorama.buero.application.versioning -> officorama.fassung.ports.door", "officorama.buero.adapters.demo_versions -> officorama.fassung.ports.*"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: steuerung"
+type = "protected"
+protected_modules = ["officorama.steuerung.ports", "officorama.steuerung.adapters"]
+allowed_importers = ["officorama.steuerung", "officorama.__main__"]
+
+[[tool.importlinter.contracts]]
+name = "Hook und Startskript laufen ohne das Paket: nur Standardbibliothek"
+type = "forbidden"
+source_modules = ["officorama.steuerung.adapters.hook", "officorama.steuerung.adapters.start", "officorama.steuerung.adapters.clearing", "officorama.board.adapters.mcp_server", "officorama.fassung.adapters.switch"]
+forbidden_modules = ["officorama.steuerung.domain", "officorama.steuerung.ports", "officorama.steuerung.application", "officorama.board.domain", "officorama.board.ports", "officorama.board.application", "officorama.fassung.domain", "officorama.fassung.ports", "officorama.fassung.application", "officorama.shared", "pydantic", "fastapi", "psutil"]
+
+[[tool.importlinter.contracts]]
+name = "Das Board für Sitzungen braucht nur die Standardbibliothek (ADR 0033)"
+type = "forbidden"
+source_modules = ["officorama.board"]
+forbidden_modules = ["officorama.buero", "pydantic", "fastapi", "uvicorn", "psutil"]
+
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: buero"
+type = "protected"
+protected_modules = ["officorama.buero.ports", "officorama.buero.adapters"]
+allowed_importers = ["officorama.buero", "officorama.__main__", "officorama.main"]

@@ -1,0 +1,46 @@
+{
+ "cell_size": [
+  96,
+  72
+ ],
+ "pivot": [
+  48,
+  58
+ ],
+ "sheets": {
+  "body": {
+   "rows": 8,
+   "cols": 1,
+   "row_meaning": "direction",
+   "col_meaning": "variant",
+   "passes": [
+    "color",
+    "shadow",
+    "team",
+    "glow"
+   ]
+  },
+  "drive": {
+   "rows": 8,
+   "cols": 4,
+   "row_meaning": "direction",
+   "col_meaning": "frame",
+   "fps": 8,
+   "passes": [
+    "color",
+    "shadow",
+    "team",
+    "glow"
+   ]
+  },
+  "turret": {
+   "rows": 8,
+   "cols": 1,
+   "row_meaning": "direction",
+   "col_meaning": "variant",
+   "passes": [
+    "color"
+   ]
+  }
+ }
+}

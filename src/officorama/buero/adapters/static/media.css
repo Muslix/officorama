@@ -1,0 +1,1324 @@
+/* Die Mediathek über dem Raum und ihr Regal darin. Rahmen und Überschrift wie bei den Tafeln (boards.css). */
+
+/* Liegt genau über Regal und Rahmen im Bild. Die Maus geht hindurch, damit jemand davor anklickbar bleibt. */
+.on-shelf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.on-shelf.pointed {
+  box-shadow: inset 0 0 0 2px var(--petrol);
+}
+
+.media-view .body {
+  container-type: inline-size;
+  min-height: 0;
+}
+
+.media-view .all {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.media-view p:empty {
+  display: none;
+}
+
+.media-view ul,
+.media-view dl,
+.media-view dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-view .hint {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.media-view .choice {
+  white-space: nowrap;
+}
+
+.media-view :is(input[type="search"], input[type="text"], select) {
+  height: 32px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.media-view ::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* Links: die Gruppen und darunter, wie der Nutzer sie ordnet. */
+.media-view .left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.media-view .groups {
+  flex: 0 1 auto;
+  min-height: 90px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.media-view .group:hover {
+  background: light-dark(#e9eeee, #263236);
+}
+
+/* Was rollt, schneidet einen Rahmen außen herum ab. */
+.media-view :is(.group, .thing, .parts .choice):focus-visible {
+  outline-offset: -2px;
+}
+
+.media-view .group strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .group span {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.media-view .group.empty strong {
+  color: var(--quiet);
+}
+
+.media-view .group[aria-current] {
+  background: var(--petrol);
+}
+
+.media-view .group[aria-current] :is(strong, span) {
+  color: var(--surface);
+}
+
+.media-view .order {
+  flex: 0 1 auto;
+  min-height: 34px;
+  padding: 6px 10px 0;
+  border-top: 1px solid var(--line-strong);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .order summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-view .order > :not(summary) {
+  margin-top: 8px;
+}
+
+.media-view .chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.media-view .own {
+  flex-wrap: wrap;
+}
+
+.media-view .own input {
+  flex: 1 1 100%;
+}
+
+.media-view .order h3 {
+  font: 600 13px/1.4 var(--display);
+}
+
+.media-view .hidden-groups li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.media-view .hidden-groups span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rechts: suchen, einschränken und die Kacheln. */
+.media-view .right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Was es ohne einen Filter gäbe, und der Knopf, der ihn aufhebt. */
+.media-view .nothing-here ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-view .nothing-here li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.media-view .tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.media-view .tools input[type="search"] {
+  flex: 0 1 260px;
+}
+
+.media-view .found {
+  margin-left: auto;
+}
+
+.media-view .roll {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 8px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .roll h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  background: var(--background);
+  font: 600 16px/1.3 var(--display);
+}
+
+.media-view .how-many {
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.media-view .things {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.media-view .thing {
+  display: block;
+  width: 100%;
+  /* Unter der festen Überschrift soll keine Kachel verschwinden. */
+  scroll-margin: 40px 0 8px;
+  padding: 0 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.media-view .thing :is(strong, .note) {
+  display: block;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .thing strong {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.media-view .note {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.media-view .thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  padding: 8px;
+  border-radius: 8px;
+  background: light-dark(#dfe6e6, #263236);
+}
+
+.media-view .thing:hover .thumb {
+  box-shadow: inset 0 0 0 2px var(--petrol);
+}
+
+.media-view .thumb :is(img, canvas) {
+  max-width: 100%;
+  max-height: 96px;
+}
+
+.media-view .thumb img {
+  opacity: 0;
+}
+
+/* Unter der Maus läuft die Bewegung, wo eben noch das Bild lag. */
+.media-view .thumb.plays img {
+  display: none;
+}
+
+/* Ein kleines Dreieck wie auf einem Abspielknopf: Hier bewegt sich etwas. */
+.media-view .moving-mark {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.media-view .thumb.moves .moving-mark {
+  display: grid;
+}
+
+.media-view .moving-mark::before {
+  content: "";
+  border: solid transparent;
+  border-width: 4px 0 4px 7px;
+  border-left-color: var(--petrol);
+  translate: 1px 0;
+}
+
+.media-view .thumb.ready img {
+  opacity: 1;
+}
+
+/* Was kein Bild hat, und solange es fehlt: sein Zeichen. */
+.media-view :is(.thumb:not(.ready), .lying[data-kind="film"]:not(.ready))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  margin: auto;
+  background: var(--quiet);
+  mask: url("symbols/picture.svg") center / contain no-repeat;
+}
+
+.media-view [data-kind="klang"]::before {
+  mask-image: url("symbols/sound.svg") !important;
+}
+
+.media-view [data-kind="film"]::before {
+  mask-image: url("symbols/film.svg") !important;
+}
+
+/* Ein Eintrag für sich. */
+.media-view .single {
+  display: grid;
+  height: 100%;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 300px;
+  gap: 8px 24px;
+}
+
+.media-view .head {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.media-view .head h3 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 16px/1.3 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .head .quiet-button,
+.media-view .position {
+  flex: none;
+}
+
+:is(.media-view, .exhibits) .turn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+:is(.media-view, .exhibits) .turn:hover {
+  border-color: var(--petrol);
+}
+
+:is(.media-view, .exhibits) .turn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:is(.media-view, .exhibits) .turn::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+  translate: -2px 0;
+}
+
+:is(.media-view, .exhibits) .turn.before::before {
+  rotate: -135deg;
+  translate: 2px 0;
+}
+
+.media-view .stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.media-view .lying {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Worauf ein Bild liegt, wählt der Nutzer. Das gilt in hellem und dunklem Aussehen gleich. */
+.media-view .lying[data-ground="hell"] {
+  background: #ffffff;
+}
+
+.media-view .lying[data-ground="dunkel"] {
+  background: #14191b;
+}
+
+.media-view .lying[data-ground="schachbrett"] {
+  background: repeating-conic-gradient(#c3cbcb 0 25%, #e6eaea 0 50%) 0 0 / 24px 24px;
+}
+
+.media-view .lying[data-kind="film"],
+.media-view .fields:has([data-kind="film"]) .other {
+  background: light-dark(#dfe6e6, #263236);
+}
+
+.media-view .lying.movable {
+  cursor: grab;
+}
+
+.media-view .lying.movable:active {
+  cursor: grabbing;
+}
+
+.media-view .lying.turnable {
+  cursor: ew-resize;
+}
+
+.media-view .lying :is(img, canvas, video) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  visibility: hidden;
+}
+
+.media-view .lying.ready :is(img, canvas, video) {
+  visibility: visible;
+}
+
+.media-view .lying.pixels :is(img, canvas, video) {
+  image-rendering: pixelated;
+}
+
+/* Eine Fassung oder zwei: nebeneinander oder mit einem Schieber übereinander. */
+.media-view .fields {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.media-view .fields .lying {
+  min-width: 0;
+}
+
+.media-view .fields.later .other {
+  order: 1;
+}
+
+.media-view .fields:has(> .movable) .other {
+  cursor: grab;
+}
+
+.media-view .fields:has(> .turnable) .other {
+  cursor: ew-resize;
+}
+
+/* Die Maus geht hindurch zur jetzigen Fassung, die darunter liegt. */
+.media-view .fields.over .other {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.media-view .which {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.media-view .fields.over:not(.later) .lying:not(.other) .which,
+.media-view .fields.over.later .other .which {
+  right: 8px;
+  left: auto;
+}
+
+.media-view .divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 28px;
+  translate: -50% 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.media-view .divider::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto;
+  left: 50%;
+  width: 2px;
+  background: var(--petrol);
+  box-shadow: 0 0 0 1px var(--surface);
+  translate: -50% 0;
+}
+
+/* Der Griff: zwei Pfeile nach außen. */
+.media-view .divider span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--petrol);
+  translate: 0 -50%;
+}
+
+.media-view .divider span::before {
+  content: "";
+  position: absolute;
+  inset: 7px 4px;
+  background: var(--surface);
+  clip-path: polygon(0 50%, 40% 0, 40% 100%, 0 50%, 100% 50%, 60% 0, 60% 100%, 100% 50%);
+}
+
+.media-view .comparing {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.media-view .comparing select {
+  flex: 0 1 460px;
+}
+
+.media-view .comparing .switch {
+  margin-left: 0;
+}
+
+.media-view .comparing input[type="range"] {
+  flex: 0 1 180px;
+}
+
+.media-view .lacks:not(.hint) {
+  position: absolute;
+  inset: auto 0 calc(50% - 90px);
+  width: fit-content;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.media-view .choice:is(.smaller, .larger) {
+  width: 32px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.media-view .smaller::before {
+  content: "−" / "";
+}
+
+.media-view .larger::before {
+  content: "+" / "";
+}
+
+.media-view .share {
+  min-width: 52px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.media-view .stage .switch {
+  margin-left: auto;
+}
+
+.media-view .parts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 74px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+/* Ein Sprite: welche Bewegung, und wo sie gerade steht. */
+.media-view .below {
+  display: grid;
+  flex: none;
+  gap: 8px;
+}
+
+.media-view .motions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 92px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .motion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.media-view .motion strong {
+  font-weight: 600;
+}
+
+.media-view .motion span {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.media-view .motion span:empty {
+  display: none;
+}
+
+.media-view .motion[aria-pressed="true"] span {
+  color: inherit;
+}
+
+.media-view .motions .choice:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Das Bild soll groß bleiben, auch wenn eine Halle viele Szenen hat. */
+.media-view .motions.scenes {
+  max-height: 72px;
+}
+
+.media-view .running {
+  font-variant-numeric: tabular-nums;
+}
+
+.media-view .work {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.media-view .work label {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.media-view .work output {
+  min-width: 42px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--quiet);
+}
+
+.media-view .work .choice {
+  justify-self: start;
+  grid-column: 1 / -1;
+}
+
+.media-view .tabs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+:is(.media-view, .exhibits) .playing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Beide Aufschriften sind gleich breit: Unter der Maus springt nichts. */
+:is(.media-view, .exhibits) .play {
+  flex: none;
+  min-width: 104px;
+}
+
+:is(.media-view, .exhibits) input[type="range"] {
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+:is(.media-view, .exhibits) .playing input[type="range"] {
+  flex: 1;
+}
+
+:is(.media-view, .exhibits) .frame {
+  flex: none;
+  min-width: 96px;
+  font-size: 13px;
+}
+
+:is(.media-view, .exhibits) .playing .switch {
+  flex: none;
+  margin-left: 0;
+}
+
+:is(.media-view, .exhibits) .playing .switch label span {
+  padding: 4px 10px;
+}
+
+.media-view .beside {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-height: 60%;
+  /* Was rollt, schneidet den Ring um die gewählte Farbe ab. */
+  margin: -5px -5px 0;
+  padding: 5px 5px 12px;
+  border-bottom: 1px solid var(--line-strong);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .axes {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.media-view .axes:empty {
+  display: none;
+}
+
+.media-view .axes li {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.media-view .axes label {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.media-view .axes label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .axes output {
+  flex: none;
+  min-width: 62px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--quiet);
+}
+
+.media-view .teams fieldset {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.media-view .teams :is(legend, input) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.media-view .teams label {
+  cursor: pointer;
+}
+
+.media-view .teams label span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.media-view .teams input:checked + span {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--petrol);
+}
+
+.media-view .teams input:focus-visible + span {
+  outline: 2px solid var(--petrol);
+  outline-offset: 5px;
+}
+
+.media-view .together {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.media-view .side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 6px 24px rgb(20 40 50 / 0.12);
+}
+
+.media-view .side dl {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: 10px;
+  min-height: 60px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .side dt {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.media-view .side dd {
+  overflow-wrap: anywhere;
+}
+
+.media-view .press {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Klänge: in der Mitte die Liste, darunter der Abspieler, rechts die Angaben. */
+.media-view .all.listening {
+  grid-template-columns: 230px minmax(0, 1fr) minmax(0, 280px);
+}
+
+/* Neben einer offenen Karte stehen die Angaben unter den Gruppen: Der Abspieler braucht den Platz. */
+@container (max-width: 1000px) {
+  .media-view .all.listening {
+    grid-template: minmax(0, 1fr) minmax(0, 1fr) / 230px minmax(0, 1fr);
+    gap: 14px 24px;
+  }
+
+  .media-view .listening .right {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+
+  .media-view .listening .side {
+    grid-area: 2 / 1;
+    padding: 12px 14px;
+  }
+}
+
+/* So bleiben Suche, Art, Reihenfolge und Zahl in einer Zeile. */
+.media-view .listening .tools input[type="search"] {
+  flex-basis: 170px;
+}
+
+.media-view .sound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  border-bottom: 1px solid light-dark(#dfe6e6, #263236);
+}
+
+.media-view .sound-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  scroll-margin: 40px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.media-view :is(.sound-name, .variants .choice):focus-visible {
+  outline-offset: -2px;
+}
+
+.media-view .sound-name:hover,
+.media-view .sound-name[aria-current] {
+  background: light-dark(#dfe6e6, #263236);
+}
+
+.media-view .sound-name strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .sound-name[aria-current] strong {
+  font-weight: 600;
+}
+
+.media-view .sound-name .note {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Dreieck zum Abspielen, zwei Balken zum Anhalten. */
+.media-view .sound-name .cue,
+.media-view .start-stop::before {
+  flex: none;
+  width: 11px;
+  height: 12px;
+  background: var(--quiet);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.media-view .sound-name[aria-current] .cue {
+  background: var(--petrol);
+}
+
+.media-view .sound.sounding .cue,
+.media-view .start-stop.stops::before {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.media-view .variants {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 4px;
+  max-width: 60%;
+}
+
+.media-view .variants:empty {
+  display: none;
+}
+
+.media-view .variants .choice {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-view .player {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.media-view .player .line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 36px;
+}
+
+.media-view .start-stop {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--petrol);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.media-view .start-stop::before {
+  content: "";
+  width: 13px;
+  height: 14px;
+  background: var(--petrol);
+}
+
+.media-view .start-stop:not(.stops)::before {
+  translate: 1.5px 0;
+}
+
+.media-view .start-stop:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Dieselbe Platte wie auf der Fensterbank. Ihr Etikett ist geteilt, sonst sähe man nicht, dass sie sich dreht. */
+.media-view .record {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--background) 0 1.5px, transparent 2px),
+    radial-gradient(circle, transparent 0 6px, #20292d 6.5px 9px, #414d52 9.5px, #20292d 10px 12px, #414d52 12.5px, #20292d 13px),
+    linear-gradient(90deg, #5f9f9d 50%, #d6e4e2 50%);
+}
+
+.media-view .record.turning {
+  animation: media-record 1.8s linear infinite;
+}
+
+@keyframes media-record {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.media-view .player strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-view .player .time {
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+
+.media-view .player .choice {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-view .player .time + .choice {
+  flex: none;
+  margin-left: auto;
+}
+
+.media-view .player input[type="range"] {
+  flex: 0 1 110px;
+  min-width: 60px;
+  accent-color: var(--petrol);
+}
+
+/* Wellenform und Hinweis sind gleich hoch, damit nichts springt. */
+.media-view .player :is(.wave, .reason) {
+  height: 56px;
+}
+
+.media-view .player .reason {
+  display: grid;
+  align-content: center;
+}
+
+.media-view .player .wave {
+  position: relative;
+  border-radius: 8px;
+  background: light-dark(#dfe6e6, #263236);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.media-view .wave svg {
+  position: absolute;
+  inset: 4px 0;
+  width: 100%;
+  height: 48px;
+}
+
+.media-view .wave .whole {
+  fill: light-dark(#93a3a2, #566a6d);
+}
+
+.media-view .wave .gone {
+  fill: var(--petrol);
+}
+
+.media-view .versus {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Neues und Urteile. Die Leiste zum Abschicken liegt über Übersicht und Einzelansicht. */
+.media-view .body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.media-view :is(.all, .single) {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.media-view .outbox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12);
+}
+
+.media-view .outbox p {
+  min-width: 0;
+  margin: 0;
+}
+
+.media-view .outbox .how-many-open {
+  flex: none;
+  font-weight: 600;
+}
+
+.media-view .outbox :is(.choice, .main-button) {
+  flex: none;
+}
+
+.media-view .outbox .said {
+  margin-right: auto;
+}
+
+.media-view .outbox .said:empty + .choice[hidden] + .main-button {
+  margin-left: auto;
+}
+
+.media-view .news-mark {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--petrol);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.media-view .news-mark:empty {
+  display: none;
+}
+
+.media-view .thumb .news-mark {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+
+.media-view .note.judged {
+  color: var(--petrol);
+}
+
+.media-view .verdict {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* Auf einem niedrigen Bildschirm passen Regler, Urteil und Angaben nicht untereinander. */
+.media-view .side {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .verdict h4 {
+  margin: 0;
+  font: 600 14px/1.3 var(--display);
+}
+
+.media-view .verdict p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.media-view .verdict .quiet-button {
+  justify-self: start;
+}
+
+.media-view .wish {
+  display: grid;
+  gap: 8px;
+}
+
+.media-view .wish textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.media-view .earlier {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.media-view .earlier summary {
+  cursor: pointer;
+}
+
+.media-view .earlier li {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.media-view .lying.marking {
+  cursor: crosshair;
+}
+
+/* Der Ring hat zwei Farben, damit er auf jedem Bild zu sehen ist. */
+.media-view .spot-ring {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #b3372b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffffff, inset 0 0 0 2px #ffffff;
+  pointer-events: none;
+}

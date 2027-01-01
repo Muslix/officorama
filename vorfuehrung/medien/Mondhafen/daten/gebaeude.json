@@ -1,0 +1,4 @@
+{
+  "kuppel": { "bild": "gebaeude/kuppel_color.png", "leben": 400 },
+  "antenne": { "bild": "gebaeude/antenne_color.png", "leben": 120 }
+}

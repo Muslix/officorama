@@ -1,0 +1,267 @@
+/* „Team starten“ über dem Raum: links die festen Teams, rechts eine helle Fläche. Zeilen und Rahmen wie bei „Team einrichten“
+   (founding.css). */
+
+.squads-view .body {
+  grid-template-columns: 240px minmax(0, 860px);
+}
+
+/* Solange es noch kein Team gibt, steht nur der Vorschlag da. */
+.squads-view .body.alone {
+  grid-template-columns: minmax(0, 860px);
+}
+
+.squads-view .left[hidden],
+.squads-view .sheet-part[hidden],
+.squads-view .how[hidden],
+.squads-view .copying[hidden] {
+  display: none;
+}
+
+.squads-view .left {
+  justify-items: start;
+}
+
+.squads-view .files {
+  width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.squads-view .right {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  max-height: 100%;
+  padding: 16px 20px 18px;
+}
+
+.squads-view .sheet-part,
+.squads-view .composing {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  min-height: 0;
+}
+
+.squads-view .sheet-part > *,
+.squads-view .composing > * {
+  flex: none;
+  margin: 0;
+}
+
+/* Sind es viele, rollen nur sie. Was es braucht und der Knopf bleiben zu sehen. */
+.squads-view .sheet-part > .choosing,
+.squads-view .composing > .choosing {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 72px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.squads-view .sheet-part > .composing {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.squads-view .team-roles {
+  margin: 0;
+}
+
+.squads-view .team-roles li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: start;
+}
+
+.squads-view .team-roles label {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.squads-view .team-roles label > span:not(.ram) {
+  display: grid;
+}
+
+.squads-view .team-roles label:has(:disabled) {
+  cursor: default;
+}
+
+/* Wer heute nicht zur Wahl steht, braucht nur eine Zeile. */
+.squads-view .team-roles label:has(:disabled) > span:not(.ram) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.squads-view .about,
+.squads-view .task,
+.squads-view .ram {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.squads-view .about {
+  padding: 0;
+}
+
+.squads-view .task {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.squads-view .task:empty {
+  display: none;
+}
+
+.squads-view .ram {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.squads-view .team-roles .quiet-button {
+  margin: 0;
+}
+
+.squads-view .costs {
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Der Satz, dass es nicht reicht, steht direkt unter den Zahlen. */
+.squads-view .costs.short li:nth-child(2) {
+  color: var(--red);
+}
+
+.squads-view .handles,
+.squads-view .press {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.squads-view .copying {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.squads-view select,
+.squads-view .called input,
+.squads-view .how textarea {
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.squads-view .called {
+  display: grid;
+  gap: 2px;
+  width: min(100%, 320px);
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.squads-view .how {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 4px 0 4px 26px;
+}
+
+.squads-view .how .model-fields,
+.squads-view .how textarea {
+  grid-column: 1 / -1;
+}
+
+.squads-view .how .model-fields[hidden] {
+  display: none;
+}
+
+.squads-view .how textarea {
+  width: 100%;
+  height: auto;
+  min-height: 30px;
+  max-height: 110px;
+  margin: 0;
+  padding: 5px 8px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.squads-view .arrival {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Wer nicht kommt oder noch nicht dran ist, tritt zurück; warum es nicht ging, ist ein Fehler. */
+.squads-view .wartet strong,
+.squads-view .abgebrochen strong {
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+.squads-view .gescheitert .about {
+  color: var(--red);
+}
+
+/* Mitten im leeren Büro, vor den Tischen. */
+#squads-middle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  gap: 1px;
+  max-width: min(440px, calc(100% - 48px));
+  height: auto;
+  padding: 14px 30px;
+  border-radius: 14px;
+  box-shadow: 0 2px 4px rgb(20 40 50 / 0.18), 0 10px 32px rgb(20 40 50 / 0.24);
+  font-weight: 400;
+  text-align: center;
+  translate: -50% -50%;
+}
+
+#squads-middle[hidden] {
+  display: none;
+}
+
+#squads-middle strong {
+  font: 600 19px/1.3 var(--display);
+}
+
+#squads-middle span {
+  font-size: 13px;
+}
+
+/* Neben einer offenen Karte stehen die Teams über dem, was rechts wäre. */
+@container (max-width: 1000px) {
+  .squads-view .body {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .squads-view .right {
+    grid-template: none;
+  }
+}

@@ -1,0 +1,397 @@
+/* „Aufs Board holen“ über dem Raum. Rahmen und Überschrift wie bei den Tafeln (boards.css). */
+
+.moving-view {
+  container-type: inline-size;
+}
+
+.moving-view .body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  min-height: 0;
+}
+
+.moving-view :is(h3, h4) {
+  margin: 0;
+  font: 600 16px/1.3 var(--display);
+}
+
+.moving-view h4 {
+  font-size: 14px;
+}
+
+.moving-view ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moving-view .hint {
+  font-size: 13px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.moving-view p:empty {
+  display: none;
+}
+
+.moving-view .sheet-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 20px 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 6px 24px rgb(20 40 50 / 0.12);
+}
+
+.moving-view .summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.moving-view .total {
+  font-weight: 600;
+}
+
+.moving-view .items {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px 16px;
+  overflow: hidden auto;
+  outline: none;
+  scrollbar-width: thin;
+}
+
+.moving-view .groups {
+  display: grid;
+  gap: 16px;
+}
+
+.moving-view .groups:empty {
+  display: none;
+}
+
+.moving-view .insights li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 210px);
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 7px 0 7px 86px;
+  overflow-wrap: anywhere;
+}
+
+.moving-view .insights strong {
+  font-weight: 500;
+}
+
+.moving-view .insights .gist {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.moving-view .how-many {
+  margin-left: 8px;
+  color: var(--quiet);
+}
+
+.moving-view .group > ul {
+  margin-top: 4px;
+}
+
+.moving-view .group > ul > li {
+  border-top: 1px solid var(--line);
+}
+
+.moving-view .item {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) minmax(0, 210px);
+  gap: 0 12px;
+  align-items: baseline;
+  width: 100%;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.moving-view .item:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.moving-view .item strong {
+  font-weight: 500;
+}
+
+.moving-view .item :is(.number, .gist) {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Ein Strich davor, keine Warnfarbe: Es ist eine Vermutung, kein Fehler. */
+.moving-view .doubts li {
+  margin: 0 0 6px 86px;
+  padding-left: 10px;
+  border-left: 2px dashed var(--line-strong);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.moving-view .more {
+  display: grid;
+  gap: 10px;
+  margin-left: 86px;
+  padding: 2px 0 14px;
+}
+
+.moving-view .more[hidden] {
+  display: none;
+}
+
+.moving-view :is(.about, .wording) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.moving-view .own {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.moving-view .own label {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.moving-view :is(select, input) {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.moving-view .passages li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.moving-view .passages .unsure {
+  padding-left: 10px;
+  border-left: 2px dashed var(--line-strong);
+}
+
+.moving-view .aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.moving-view .staying {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 8px 4px 2px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.moving-view .leaves li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.moving-view .decide {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  justify-items: start;
+}
+
+.moving-view .unrest {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: light-dark(#e9eeee, #263236);
+}
+
+/* Die Nachricht und ihr Anhang. Beide rollen für sich, der Knopf bleibt zu sehen. */
+.moving-view .letter {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+  min-height: 0;
+  padding-bottom: 16px;
+}
+
+.moving-view .letter[hidden] {
+  display: none;
+}
+
+.moving-view .letter > * {
+  flex: none;
+}
+
+.moving-view .letter .sheet {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 90px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.moving-view .letter .file {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.moving-view .vague {
+  visibility: hidden;
+}
+
+.moving-view .aside .letter {
+  padding-bottom: 0;
+}
+
+/* Ohne Anhang gehört der Platz daneben dazu. */
+.moving-view .sheet-side:has(+ .aside[hidden]) {
+  grid-column: 1 / -1;
+}
+
+/* Neben einer offenen Karte steht rechts unter links. */
+@container (max-width: 960px) {
+  .moving-view .body {
+    grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .moving-view .item {
+    grid-template-columns: 74px minmax(0, 1fr) minmax(0, 150px);
+  }
+}
+
+/* „Arbeitsregeln aufs Board holen“: dieselben zwei Spalten, links ein Haken je Absatz. */
+.bringing-view h3 {
+  overflow-wrap: anywhere;
+}
+
+.bringing-view .offered {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: start;
+  padding: 9px 0;
+}
+
+.bringing-view input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: var(--petrol);
+}
+
+.bringing-view .offered > :is(.hint, .own) {
+  grid-column: 2 / -1;
+}
+
+.bringing-view .off > .wording {
+  color: var(--quiet);
+}
+
+.bringing-view .own {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 0;
+}
+
+.bringing-view .own[hidden] {
+  display: none;
+}
+
+.bringing-view textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.bringing-view fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bringing-view legend {
+  padding: 0 0 6px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.bringing-view .boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.bringing-view .boxes label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.bringing-view .boxes input[type="checkbox"] {
+  margin: 0;
+}
+
+.bringing-view .main-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

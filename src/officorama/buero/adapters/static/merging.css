@@ -1,0 +1,84 @@
+/* „Zusammenführen“ an einer Karte und an einem Branch. */
+
+.merge-part {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.merge-part[hidden],
+.merge-part [hidden],
+.merge-part p:empty {
+  display: none;
+}
+
+.merge-part > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.merge-part :is(p, li) {
+  overflow-wrap: anywhere;
+}
+
+.merge-part .state {
+  font-size: 14px;
+}
+
+.merge-part[data-kind="failed"] .state {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.merge-part[data-kind="done"] .state {
+  color: light-dark(#2c6a49, #8fcfa9);
+  font-weight: 600;
+}
+
+.merge-part .quiet {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.merge-part .file-list {
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+
+.merge-part summary {
+  width: fit-content;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.merge-part pre {
+  max-height: 180px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: light-dark(#eef2f2, #182225);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.merge-part .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.merge-part .row:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.merge-part a.choice {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

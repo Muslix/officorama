@@ -1,0 +1,168 @@
+/* „Aufräumen“ in der Mediathek: Funde nach Art, unten, was damit geschieht. */
+
+.media-view .tidying {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.media-view .tidying[hidden] {
+  display: none;
+}
+
+.media-view .tidying > :is(.head, .said, .foot) {
+  flex: none;
+}
+
+.media-view .tidying > .said {
+  margin: 0 !important;
+}
+
+.media-view .findings {
+  flex: 1;
+  margin-top: 6px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.media-view .findings section {
+  margin-bottom: 24px;
+}
+
+.media-view .findings .kind {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.media-view .findings h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font: 600 16px/1.3 var(--display);
+}
+
+.media-view .findings section > .hint {
+  max-width: 820px;
+  margin: 2px 0 8px;
+}
+
+.media-view .finding {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.media-view .finding .pick-one {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 48px;
+  cursor: pointer;
+}
+
+.media-view .finding .pick-one input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--petrol);
+  cursor: pointer;
+}
+
+.media-view .finding .thumb {
+  height: 48px;
+  padding: 4px;
+}
+
+.media-view .finding .thumb img {
+  max-height: 40px;
+}
+
+.media-view .finding .thumb::before {
+  width: 24px;
+  height: 24px;
+}
+
+.media-view .finding .name {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.media-view .finding .name:not(:disabled):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.media-view .finding .name:disabled {
+  cursor: default;
+}
+
+.media-view .finding .name:focus-visible {
+  outline-offset: -2px;
+}
+
+.media-view .finding p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.media-view .settled {
+  margin-bottom: 16px;
+}
+
+.media-view .settled summary {
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-view .settled li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.media-view .settled li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.media-view .foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.media-view .foot p {
+  margin: 0;
+}
+
+.media-view .foot .hint {
+  flex: 1;
+}
+
+.media-view .foot .how-chosen {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,0 +1,211 @@
+/* „Sicherung“ über dem Raum. Rahmen und Überschrift wie bei den Tafeln (boards.css). */
+
+.backups-view {
+  container-type: inline-size;
+}
+
+.backups-view .body {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 290px;
+  gap: 24px;
+  min-height: 0;
+}
+
+.backups-view h3 {
+  font: 600 16px/1.3 var(--display);
+}
+
+.backups-view .hint {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.backups-view p:empty {
+  display: none;
+}
+
+.backups-view .left {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+
+.backups-view .standing {
+  font-size: 13px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.backups-view .standing.trouble {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.backups-view ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.backups-view .day {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.backups-view .day:hover {
+  background: light-dark(#e9eeee, #263236);
+}
+
+.backups-view .day:focus-visible {
+  outline-offset: -2px;
+}
+
+.backups-view .day[aria-current] {
+  background: var(--petrol);
+  color: var(--surface);
+}
+
+.backups-view .day strong {
+  display: block;
+  font-weight: 500;
+}
+
+/* „heute“ steht auch mitten im Satz. */
+.backups-view .day strong::first-letter {
+  text-transform: uppercase;
+}
+
+.backups-view .day span {
+  display: block;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.backups-view .day span:empty {
+  display: none;
+}
+
+.backups-view .day[aria-current] span {
+  color: inherit;
+}
+
+.backups-view .middle {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 6px 24px rgb(20 40 50 / 0.12);
+}
+
+.backups-view .middle[hidden],
+.backups-view .right[hidden] {
+  display: none;
+}
+
+.backups-view .middle > * {
+  flex: none;
+}
+
+.backups-view .changes {
+  flex: 0 1 auto;
+  align-self: stretch;
+  min-height: 60px;
+}
+
+.backups-view .changes[hidden] {
+  display: none;
+}
+
+.backups-view .changes li {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.backups-view .changes li:first-child {
+  border-top: 0;
+}
+
+.backups-view .changes strong {
+  display: block;
+  font-weight: 600;
+}
+
+.backups-view .changes span {
+  color: var(--quiet);
+}
+
+.backups-view .right {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-height: 0;
+  padding: 0 4px 4px 2px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.backups-view .right section {
+  display: grid;
+  gap: 8px;
+}
+
+.backups-view .target {
+  overflow-wrap: anywhere;
+}
+
+.backups-view .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backups-view a.choice {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.backups-view .wanted {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.backups-view .wanted input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--petrol);
+}
+
+/* Neben einer offenen Karte: Ordner und Kopie stehen unter den Tagen. */
+@container (max-width: 960px) {
+  .backups-view .body {
+    grid-template: minmax(0, 2fr) minmax(0, 3fr) / 270px minmax(0, 1fr);
+    gap: 14px 20px;
+  }
+
+  .backups-view .middle {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+}

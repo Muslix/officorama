@@ -1,0 +1,384 @@
+/* „Zahlen“ über dem Raum. Rahmen und Überschrift wie bei den Tafeln (boards.css). */
+
+.numbers-view {
+  container-type: inline-size;
+}
+
+.numbers-view .body {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+}
+
+.numbers-view .body.waiting {
+  visibility: hidden;
+}
+
+.numbers-view h3 {
+  font: 600 16px/1.3 var(--display);
+}
+
+.numbers-view h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+
+.numbers-view .hint {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.numbers-view p:empty,
+.numbers-view span:empty,
+.numbers-view [hidden] {
+  display: none !important;
+}
+
+.numbers-view ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.numbers-view .left {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 0;
+}
+
+.numbers-view .left > * {
+  flex: none;
+}
+
+.numbers-view .reforms {
+  flex: 0 1 auto;
+  min-height: 60px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.numbers-view .row {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.numbers-view .row:hover {
+  background: light-dark(#e9eeee, #263236);
+}
+
+.numbers-view .row:focus-visible {
+  outline-offset: -2px;
+}
+
+.numbers-view .row[aria-current] {
+  background: var(--petrol);
+  color: var(--surface);
+}
+
+.numbers-view .row strong {
+  display: block;
+  font-weight: 500;
+}
+
+.numbers-view .verdict {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+
+.numbers-view .verdict[data-verdict="geholfen"] {
+  color: var(--petrol);
+}
+
+.numbers-view .verdict[data-verdict="nicht_geholfen"] {
+  color: var(--amber);
+}
+
+.numbers-view .row[aria-current] .verdict {
+  color: inherit;
+}
+
+.numbers-view .choice[aria-current] {
+  border-color: var(--petrol);
+}
+
+.numbers-view .right {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 6px 24px rgb(20 40 50 / 0.12);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.numbers-view .right > div,
+.numbers-view .proposal {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.numbers-view .said {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.numbers-view .said.trouble {
+  color: var(--amber);
+}
+
+.numbers-view dl,
+.numbers-view dd {
+  margin: 0;
+}
+
+.numbers-view .averages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px 20px;
+  justify-self: stretch;
+}
+
+.numbers-view .averages dt,
+.numbers-view .averages .cases {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.numbers-view .averages dd:not(.cases) {
+  font: 600 18px/1.3 var(--display);
+}
+
+.numbers-view .scroll {
+  justify-self: stretch;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+
+.numbers-view table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.numbers-view :is(th, td) {
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers-view thead th {
+  border-top: 0;
+  font-weight: 600;
+  color: var(--quiet);
+  vertical-align: bottom;
+}
+
+.numbers-view :is(th, td):first-child {
+  min-width: 170px;
+  padding-left: 0;
+  text-align: left;
+}
+
+.numbers-view tbody th {
+  font-weight: 500;
+}
+
+.numbers-view td.unknown {
+  color: var(--quiet);
+}
+
+.numbers-view .rule {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--petrol);
+  border-radius: 0 8px 8px 0;
+  background: var(--background);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.numbers-view .ruling {
+  margin-bottom: 14px;
+}
+
+.numbers-view .halves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 40px;
+}
+
+.numbers-view .half {
+  display: grid;
+}
+
+.numbers-view .half strong {
+  font: 600 26px/1.3 var(--display);
+}
+
+.numbers-view .half span {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.numbers-view .verdict.big {
+  align-self: center;
+  padding: 6px 14px;
+  border: 1.5px solid currentcolor;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.numbers-view .file div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.numbers-view .file dt {
+  color: var(--quiet);
+}
+
+.numbers-view .remarks li {
+  padding: 3px 0 3px 12px;
+  border-left: 3px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.numbers-view .notes li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+.numbers-view .groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px 32px;
+  justify-self: stretch;
+}
+
+.numbers-view .groups li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.numbers-view .groups li:first-child {
+  border-top: 0;
+}
+
+.numbers-view .groups .what {
+  overflow-wrap: anywhere;
+}
+
+.numbers-view .groups .day {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.numbers-view .groups .amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers-view .groups .out :is(.what, .amount) {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.numbers-view .groups :is(.reason, .why) {
+  grid-column: 1 / -1;
+}
+
+.numbers-view .groups .reason {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.numbers-view :is(.line, .why) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.numbers-view :is(.line, .why) input {
+  flex: 1 1 220px;
+}
+
+.numbers-view .line {
+  width: min(100%, 560px);
+}
+
+.numbers-view .line .value {
+  flex: 0 1 90px;
+}
+
+.numbers-view :is(input, select, textarea) {
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.numbers-view textarea {
+  resize: vertical;
+}
+
+.numbers-view .proposal label {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 560px);
+}
+
+.numbers-view .proposal label span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.numbers-view .counted {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 560px);
+}
+
+.numbers-view .small {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 560px);
+}
+
+/* Neben einer offenen Karte. */
+@container (max-width: 860px) {
+  .numbers-view .body {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 14px;
+  }
+}

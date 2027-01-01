@@ -1,0 +1,332 @@
+/* Das Gespräch in der Karte (DESIGN.md, „Karte und Leisten“). Klein ist es ein Abschnitt unter anderen, groß steht es neben dem Raum. */
+
+.talk-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+
+#card .talk-head h3 {
+  margin: 0 auto 0 0;
+}
+
+/* Daran misst sich, wie hoch das Gespräch sein darf. */
+:is(#card, #helper) .body {
+  container-type: size;
+}
+
+/* So hoch, dass gleich nach dem Öffnen das Ende zu sehen ist, darüber noch, was sie gerade tut. Die Stelle hält `panels/talk.mjs`. */
+.talk .roller {
+  /* Sonst richteten sich die Namen, die nur Vorleseprogramme lesen, an der Seite aus, und die rollte. */
+  position: relative;
+  max-height: clamp(96px, 100cqh - var(--above, 135px) - var(--helped, 0px), 400px);
+  padding-right: 8px;
+  overflow-y: auto;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+}
+
+.need:not([hidden]) ~ .roller {
+  --above: 190px;
+}
+
+/* Darüber stehen die Helfer: ein Strich, zweimal 12 Punkte Abstand und je Helfer eine Zeile. */
+#card:not(.large) .helpers:not([hidden]) ~ .talk {
+  --helped: calc(25px + var(--helpers) * 26px);
+}
+
+.talk .roller:focus-visible {
+  outline-offset: 0;
+  border-radius: 4px;
+}
+
+.talk .end {
+  display: block;
+  height: 1px;
+}
+
+.part {
+  padding: 5px 0;
+}
+
+/* Was der Nutzer schrieb, steht mit einem Strich davor. So findet man seine Fragen beim Blättern. */
+.part.du {
+  margin: 6px 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--petrol);
+}
+
+.part .by {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.part .by span:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.part.frage .by span:first-child::after {
+  content: "?";
+}
+
+.part.fehler .whole {
+  color: var(--red);
+}
+
+.part.neubeginn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.part.neubeginn::before,
+.part.neubeginn::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/* Aus dem Markdown. Zeilenumbrüche bleiben, wie im Terminal. */
+.prose {
+  line-height: 1.5;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose p {
+  white-space: pre-line;
+}
+
+/* Was der Nutzer tippte, behält auch Einzüge und Abstände. */
+#card .part.du :is(p, h4, h5, h6, code) {
+  white-space: pre-wrap;
+}
+
+.prose > :not(.by) + *,
+.prose :is(li, blockquote) > * + * {
+  margin-top: 8px !important;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose :is(h4, h5, h6) {
+  margin: 0;
+  font: 650 15px/1.35 var(--display);
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose h4 {
+  font-size: 17px;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose :is(ul, ol) {
+  margin: 0;
+  padding: 0 0 0 1.5em;
+  list-style: disc;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose ol {
+  list-style: decimal;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose li {
+  display: list-item;
+  padding: 1px 0;
+}
+
+.prose li::marker {
+  color: var(--quiet);
+}
+
+.prose code,
+.prose pre {
+  border-radius: 4px;
+  background: var(--background);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+  hyphens: none;
+  overflow-wrap: anywhere;
+}
+
+.prose code {
+  padding: 1px 4px;
+}
+
+/* Lange Zeilen brechen um: Quer rollen müsste man sonst in jedem Block für sich. */
+.prose pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+
+.prose blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--quiet);
+}
+
+.prose hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose .address {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+/* In „Für dich“ haben Zeilen sonst eine Linie und Beiwerk in Grau. */
+#for-you-list .prose li {
+  border: 0;
+}
+
+#for-you-list .prose span {
+  display: inline;
+  font-size: inherit;
+}
+
+#for-you-list .prose span:not(.address) {
+  color: inherit;
+}
+
+/* Eine breite Tabelle rollt für sich, der Text daneben bleibt stehen. */
+.prose .table {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose table {
+  width: auto;
+  min-width: 100%;
+  table-layout: auto;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > :is(th, td) {
+  width: auto;
+  min-width: 72px;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > :is(th, td):last-child {
+  padding-right: 0;
+}
+
+:is(#card, #tasks, #ideas, #crew, #for-you-list) .prose tr > th {
+  color: var(--quiet);
+}
+
+.talk > .trouble {
+  font-size: 13px;
+  color: var(--red);
+}
+
+/* Bernstein: Darauf wartet jemand. */
+.need {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 2px 0 8px;
+}
+
+.need p {
+  flex: 1 1 180px;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* Groß: Der Raum rückt weiter zur Seite, bleibt aber zu sehen. */
+#card.large {
+  width: clamp(420px, 56vw, 900px);
+}
+
+#card.large .body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+#card.large .body > :not(.now, .asked, .talk) {
+  display: none;
+}
+
+#card.large .now {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+/* Eine lange Rückfrage rollt für sich, sonst bliebe vom Gespräch nichts übrig. Zwei Antworten samt dem Feld passen immer hinein.
+   Unten so viel Rand wie sonst die Karte: Daran klebt ihr Knopf. */
+#card.large .asked {
+  flex: none;
+  max-height: max(50%, 240px);
+  padding-bottom: 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* In einem niedrigen Fenster ist beides zusammen höher als der Platz. Dann rollt die Karte wie klein. */
+#card.large:has(.asked:not([hidden])) .body {
+  overflow-y: auto;
+}
+
+#card.large:has(.asked:not([hidden])) .does {
+  display: none;
+}
+
+#card.large .talk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#card.large .asked:not([hidden]) ~ .talk {
+  flex: 1 0 160px;
+}
+
+#card.large .talk .roller {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+/* Auch auf einem breiten Schirm bleiben die Zeilen lesbar kurz. */
+#card.large :is(.parts, .answering) {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+#card.large:not(:has(.asked:not([hidden]))) .writing textarea {
+  min-height: 84px;
+}
+
+/* Eine neue Antwort: ein Punkt in Petrol. Bernstein hieße, dass jemand wartet. */
+.news-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--petrol);
+}
+
+.tag > .news-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  overflow: visible;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.waiting .tag > .news-dot {
+  background: var(--petrol);
+}

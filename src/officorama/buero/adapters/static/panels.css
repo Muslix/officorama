@@ -1,0 +1,2687 @@
+/* Leiste oben, Karte rechts, Leiste unten. Farben und Schriften stehen in style.css. */
+
+header {
+  position: relative;
+}
+
+/* Unter 1280 Punkten, etwa bei 200 % Skalierung, überdecken sich Teile. Kleiner gestellt passt alles, dann geht der Satz weg. */
+#small-window {
+  display: none;
+  margin: 0;
+  padding: 3px 24px;
+  background: var(--track);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 1279px), (max-height: 559px) {
+  #small-window {
+    display: block;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 24px;
+}
+
+.bar p {
+  margin: 0;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+/* Reiter der Büros: Werden es zu viele, rollt die Reihe. */
+nav {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+#tabs {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+#tabs li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 150px;
+  border-radius: 9px;
+}
+
+#tabs li:has([aria-current="page"]) {
+  min-width: 180px;
+}
+
+/* Auch neben der Marke bleibt vom Namen genug zu lesen. */
+#tabs li:has(.mark:not([hidden])) {
+  min-width: 210px;
+}
+
+#tabs li:has([aria-current="page"]):has(.mark:not([hidden])) {
+  min-width: 240px;
+}
+
+.tab,
+.open,
+.edit {
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+  padding: 0 10px;
+}
+
+#building-tab {
+  flex: none;
+  width: auto;
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab:hover,
+.open:hover,
+.edit:hover {
+  background: light-dark(#e4e9e9, #1f2a2d);
+  color: var(--text);
+}
+
+#tabs li:has([aria-current="page"]),
+#building-tab[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.16);
+}
+
+.tab i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1px solid light-dark(#87969a, #6d7f82);
+  border-radius: 3px;
+}
+
+.tab strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+#tabs .tab[aria-current="page"]:hover {
+  background: none;
+}
+
+.tab[aria-current="page"] {
+  color: var(--text);
+}
+
+.tab[aria-current="page"] strong {
+  font-weight: 650;
+}
+
+.tab.gone strong {
+  text-decoration: line-through;
+}
+
+.tab kbd {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: 600 10px/14px Onest, system-ui, sans-serif;
+  text-align: center;
+}
+
+.count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--track);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.mark {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: light-dark(#ffffff, #1f1500);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Drei Punkte neben dem Reiter des Büros, in dem man ist. */
+.edit {
+  flex: none;
+  width: 28px;
+  background: radial-gradient(circle, currentcolor 1.6px, transparent 2px) center / 6px 6px;
+  background-clip: content-box;
+  padding: 13px 5px;
+}
+
+.edit:hover {
+  background: radial-gradient(circle, currentcolor 1.6px, transparent 2px) center / 6px 6px;
+  background-clip: content-box;
+}
+
+.open {
+  flex: none;
+  padding: 0 10px 0 6px;
+  color: var(--petrol);
+}
+
+.open::before {
+  content: "+";
+  display: inline-block;
+  width: 18px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+  vertical-align: -1px;
+}
+
+/* Solange die Verbindung steht, muss man das nicht lesen. */
+#connection:not(.lost) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#connection.lost {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--red);
+  text-overflow: ellipsis;
+}
+
+#clock {
+  flex: none;
+  margin-left: auto;
+}
+
+.switch {
+  flex: none;
+}
+
+#end {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#end:hover {
+  border-color: var(--petrol);
+}
+
+/* Zweite Zeile: was der Nutzer wissen will, bevor er in den Raum sieht. */
+#overview {
+  height: 36px;
+  padding-bottom: 8px;
+  font-size: 13px;
+}
+
+#waiting {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#waiting li {
+  flex: 0 1 auto;
+  min-width: 96px;
+  max-width: 640px;
+}
+
+/* Reicht der Platz nicht, teilen ihn sich Name und Frage zur Hälfte. Was die eine Seite nicht braucht, bekommt die andere. */
+.chip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--amber);
+  color: light-dark(#ffffff, #1f1500);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chip strong,
+.chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip strong {
+  font-weight: 700;
+}
+
+#more-waiting:empty,
+#nobody:empty {
+  display: none;
+}
+
+#for-you,
+#outages,
+#found,
+#squads-bar,
+#meeting,
+#closing,
+#evening-bar,
+#everyone,
+#release-all,
+#hold-all {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Bündig mit dem Rand, erst der Zeiger zeigt seine Fläche. */
+#for-you {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: -10px;
+  color: var(--text);
+}
+
+#for-you-count:empty {
+  display: none;
+}
+
+#outages {
+  flex: 0 100 auto;
+  min-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Auf einem breiten Schirm steht der Anfang des Satzes da und nicht nur der Name der Quelle. */
+@media (min-width: 1600px) {
+  #outages {
+    min-width: 300px;
+    text-align: left;
+  }
+}
+
+#for-you:hover,
+#outages:hover,
+#found:hover,
+#squads-bar:hover,
+#meeting:hover,
+#closing:hover,
+#evening-bar:hover,
+#everyone:hover,
+#release-all:hover,
+#hold-all:hover {
+  background: light-dark(#e4e9e9, #1f2a2d);
+  color: var(--text);
+}
+
+#meeting {
+  margin-left: auto;
+}
+
+/* Fällig: Das ist mehr als eine Zahl, aber niemand wartet deshalb. Also nicht in Bernstein. */
+#meeting.due {
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+#meeting[hidden] + #closing,
+#squads-bar {
+  margin-left: auto;
+}
+
+#squads-bar {
+  color: var(--text);
+}
+
+#found {
+  margin-left: auto;
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+#found:not([hidden]) ~ #squads-bar,
+#found:not([hidden]) ~ #meeting,
+#found:not([hidden]) ~ #closing,
+#squads-bar:not([hidden]) ~ #meeting,
+#squads-bar:not([hidden]) ~ #closing {
+  margin-left: 0;
+}
+
+/* Die Ampel: ein leerer Ring, solange etwas fehlt, gefüllt, wenn der PC aus kann. */
+#closing::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+#closing {
+  display: flex;
+  align-items: center;
+}
+
+#closing.ready {
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+#closing.ready::before {
+  background: currentcolor;
+}
+
+#evening-bar {
+  color: var(--text);
+}
+
+/* Rechts daneben, womit man allen zugleich etwas sagt. */
+#everyone {
+  position: relative;
+  margin-left: 4px;
+}
+
+#everyone::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px -8px;
+  border-left: 1px solid var(--line-strong);
+}
+
+#release-all {
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+#hold-all {
+  margin-right: -10px;
+}
+
+#steered {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--red);
+  text-overflow: ellipsis;
+}
+
+#steered.good {
+  color: var(--text);
+}
+
+#steered:empty {
+  display: none;
+}
+
+.list {
+  position: fixed;
+  inset: 88px 24px auto auto;
+  width: min(440px, calc(100vw - 48px));
+  max-height: calc(100vh - 220px);
+  margin: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgb(20 40 50 / 0.16), 0 12px 40px rgb(20 40 50 / 0.24);
+  font-size: 14px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+#for-you-list,
+#outage-list {
+  inset: 88px auto auto 24px;
+}
+
+#for-you-list {
+  width: min(520px, calc(100vw - 48px));
+  padding-bottom: 12px;
+}
+
+#for-you-list .title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+#for-you-list h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#for-you-list .note {
+  margin: 0 0 8px;
+}
+
+.list .entry {
+  position: relative;
+  padding: 4px 0;
+}
+
+/* Bernstein ist, was der Nutzer beantworten muss. Eine Warnung ist ein leerer Ring. */
+.entry::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.entry.urgent::before {
+  border-color: var(--amber);
+  background: var(--amber);
+}
+
+.go {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1px 16px;
+  width: calc(100% - 18px);
+  margin-left: 18px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.go {
+  cursor: pointer;
+}
+
+button.go:hover {
+  background: light-dark(#e9eeee, #263236);
+}
+
+.go strong {
+  font-weight: 600;
+}
+
+/* Beides zusammen bricht um wie ein Satz: Nebeneinander bliebe dem Büro neben einem langen Namen kein Platz. */
+.list .go .names {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.go .where {
+  display: inline;
+  margin-left: 4px;
+}
+
+.go .when {
+  white-space: nowrap;
+}
+
+.list .go .text {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.entry .answering {
+  margin: 2px 8px 10px 26px;
+}
+
+.entry .row {
+  margin: 2px 0 6px 26px;
+}
+
+.entry .pairs {
+  margin: 0 8px 8px 26px;
+  font-size: 13px;
+}
+
+.entry .pairs summary {
+  width: fit-content;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.entry .pairs ul {
+  margin: 4px 0 0;
+}
+
+.entry .pairs li {
+  overflow-wrap: anywhere;
+}
+
+.entry .said {
+  margin: 0 0 6px 26px !important;
+}
+
+.entry .said:empty {
+  margin: 0 !important;
+}
+
+#everyone-list,
+#meeting-list {
+  inset: 88px auto auto min(var(--left), calc(100vw - min(440px, 100vw - 48px) - 24px));
+}
+
+#end-list,
+#hidden-list {
+  inset: 44px 24px auto auto;
+}
+
+#opening-list,
+#edit-list {
+  inset: 44px auto auto min(var(--left), calc(100vw - min(440px, 100vw - 48px) - 24px));
+}
+
+/* Mitten über dem Raum: Dort hat der Nutzer eben auf einen Tisch gedrückt. Breiter als die anderen, damit die Rollen in zwei Spalten passen. */
+#start-list {
+  --wide: min(620px, 100vw - 48px);
+  inset: 88px auto auto calc(50vw - var(--wide) / 2);
+  width: var(--wide);
+  max-height: calc(100vh - 176px);
+}
+
+#start-list .main-button {
+  margin-top: 14px;
+}
+
+/* Modell und Aufwand, im Fenster zum Starten und in der Karte. */
+.model-fields {
+  display: grid;
+  gap: 6px;
+}
+
+.model-fields > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.model-fields > div[hidden] {
+  display: none;
+}
+
+.model-fields select,
+.model-fields input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+/* In der Karte ist es schmal: Dort steht die Beschriftung darüber, damit nichts gekürzt wird. */
+.model-form .model-fields > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.model-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  scroll-margin-bottom: 10px;
+}
+
+.model-form[hidden] {
+  display: none;
+}
+
+.command {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.command code {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.only {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.only[hidden] {
+  display: none;
+}
+
+#start-list .only .note {
+  margin: 0;
+}
+
+.only input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+#start-list .model-fields {
+  margin-top: 14px;
+}
+
+#start-list > .quiet-button {
+  display: block;
+  margin-top: 8px;
+}
+
+#start-list > .quiet-button[hidden] {
+  display: none;
+}
+
+#start-list .note:not(h2 + .note, .only .note) {
+  margin-top: 14px;
+}
+
+#start-list .known {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.list h3,
+.opening h3 {
+  margin: 14px 0 4px;
+  font: 600 13px/1.4 Onest, system-ui, sans-serif;
+  color: var(--quiet);
+}
+
+.list .note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.list .path {
+  margin-bottom: 12px;
+}
+
+.main-button {
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--petrol);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button:hover {
+  background: color-mix(in srgb, var(--petrol) 88%, var(--text));
+}
+
+.main-button:disabled,
+.quiet-button:disabled,
+.choice:disabled,
+#open-settings:disabled,
+#spending-button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* „Neue Rolle“: überall dasselbe Formular, so breit, wie Platz ist. */
+.new-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  width: 100%;
+  max-width: 820px;
+}
+
+.new-role[hidden],
+.new-role .asking[hidden],
+.new-role .model-fields > div[hidden] {
+  display: none;
+}
+
+.new-role :is(h3, .hint, .asking, .press) {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.new-role label {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.new-role > label:not(.asking) {
+  flex: 1 1 190px;
+}
+
+.new-role > label.does:not(.asking) {
+  flex: 2 1 330px;
+}
+
+.new-role .model-fields {
+  display: contents;
+}
+
+.new-role .model-fields > div {
+  flex: 1 1 190px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.new-role label > :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.new-role select:disabled {
+  border-style: dashed;
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.new-role .asking {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  color: var(--text);
+}
+
+.new-role .asking input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+.new-role .asking .hint {
+  grid-column: 2;
+}
+
+.new-role .press {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.new-role .hint {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+#start-list .new-role {
+  margin-top: 12px;
+}
+
+#start-list.making > :not(h2, .new-role, .said) {
+  display: none;
+}
+
+.opening .own {
+  margin-top: 16px;
+}
+
+.opening .said {
+  margin: 0;
+}
+
+.folders {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.list .folders li {
+  padding: 0;
+  border: 0;
+}
+
+.folder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder:hover {
+  background: light-dark(#e9eeee, #263236);
+}
+
+.folder strong,
+.folder .where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder strong {
+  font-weight: 600;
+}
+
+.folder .when,
+.folder .where {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--quiet);
+}
+
+.folder .where {
+  grid-column: 1 / -1;
+  line-height: 1.4;
+}
+
+.list h2 {
+  margin: 0 0 8px;
+  font: 600 16px/1.3 var(--display);
+}
+
+.list p {
+  margin: 0;
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.list li span {
+  display: block;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+/* Karte */
+
+:is(#card, #helper) {
+  --pad: 20px;
+  display: flex;
+  flex-direction: column;
+  width: 372px;
+  min-height: 0;
+  margin: 0 16px 8px 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 6px 24px rgb(20 40 50 / 0.12);
+  font-size: 14px;
+  /* Lange Wörter trennt der Browser nach Silben; nur was keine hat, etwa ein Pfad, bricht irgendwo. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Auftrag und Ergebnis eines Helfers stehen da, wie sie geschrieben wurden. */
+#helper .whole {
+  white-space: pre-wrap;
+}
+
+#helper .top > .quiet-button {
+  margin-top: 4px;
+  text-align: left;
+}
+
+/* Den Fokus hat der rollende Teil, zu sehen ist er an der ganzen Karte. */
+:is(#card, #helper) .body:focus-visible {
+  outline: none;
+}
+
+:is(#card, #helper):has(.body:focus-visible) {
+  outline: 1px solid var(--petrol);
+}
+
+:is(#card, #helper) h2,
+:is(#card, #helper) h3,
+:is(#card, #helper) p,
+:is(#card, #helper) ul {
+  margin: 0;
+  padding: 0;
+}
+
+:is(#card, #helper) .top {
+  position: relative;
+  padding: 16px var(--pad) 12px;
+  border-radius: 14px 14px 0 0;
+  border-top: 5px solid var(--role);
+}
+
+:is(#card, #helper) h2 {
+  padding-right: 36px;
+  font: 650 20px/1.2 var(--display);
+}
+
+.shut {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), currentcolor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center / 12px 12px no-repeat,
+    linear-gradient(-45deg, transparent calc(50% - 1px), currentcolor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center / 12px 12px no-repeat;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.shut:hover {
+  color: var(--text);
+}
+
+.role-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 4px;
+}
+
+.role-line .role {
+  min-width: 0;
+  color: var(--quiet);
+}
+
+.quiet-button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--petrol);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.said {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.said:not(:empty) {
+  margin-top: 6px !important;
+}
+
+.said.trouble {
+  color: var(--red);
+}
+
+.roles {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 10px;
+}
+
+/* Die Rollen zur Auswahl, jede mit einem Satz. Der Strich hat die Farbe ihres Tischs. */
+.known {
+  display: grid;
+  gap: 6px;
+}
+
+.known .choice {
+  display: grid;
+  align-content: start;
+  height: auto;
+  padding: 5px 10px 6px 14px;
+  background: linear-gradient(90deg, var(--role) 0 4px, transparent 4px);
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.known .choice strong {
+  font-weight: 600;
+}
+
+.known .choice span {
+  color: var(--quiet);
+}
+
+.known .choice[aria-pressed="true"] {
+  background: linear-gradient(90deg, var(--role) 0 4px, var(--petrol) 4px);
+}
+
+.known .choice[aria-pressed="true"] span {
+  color: inherit;
+}
+
+/* Solange der Nutzer in der Karte eine Rolle wählt, gehört sie der Liste. Sind es viele, rollt nur die Liste. */
+#card:has(.roles:not([hidden])) :is(.does, .body, .foot) {
+  display: none;
+}
+
+#card:has(.roles:not([hidden])) .top {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#card .roles:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-height: 0;
+}
+
+#card .roles > * {
+  flex: none;
+}
+
+#card .roles .vacates {
+  font-size: 13px;
+}
+
+#card .roles .vacates[hidden] {
+  display: none;
+}
+
+#card .roles .vacates p {
+  margin: 0;
+}
+
+#card .roles .known {
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 90px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#card .does {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Solange eine Frage offen ist, geht der Platz an ihre Antworten. Der ganze Satz steht im `title`. */
+#card:has(.asked:not([hidden])) .does {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.choice {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--petrol);
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--petrol);
+  background: var(--petrol);
+  color: var(--surface);
+}
+
+.own {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  width: 100%;
+}
+
+.own label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.own input {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin-top: 2px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+:is(#card, #helper) .body {
+  flex: 1 0 96px;
+  min-height: 0;
+  padding: 0 var(--pad) 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Hält die Stelle dann selbst (`keepReading`), beides zusammen rollte doppelt. */
+#card .body.reading {
+  overflow-anchor: none;
+}
+
+/* Ein Text, der sich aufklappen lässt: Der Anfang ist der Knopf, darunter steht dann der ganze. */
+.unfold {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: inherit;
+  cursor: pointer;
+}
+
+.unfold::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 4px);
+  left: 1px;
+  border: 4px solid transparent;
+  border-left: 6px solid var(--petrol);
+  border-right-width: 0;
+}
+
+.unfold[aria-expanded="true"]::before {
+  rotate: 90deg;
+}
+
+.unfold:hover {
+  background: color-mix(in srgb, var(--petrol) 8%, transparent);
+}
+
+/* Absätze und Listen stehen so da, wie sie geschrieben sind. */
+.whole {
+  white-space: pre-wrap;
+}
+
+.fold .whole {
+  cursor: pointer;
+}
+
+.fold .trouble {
+  color: var(--red);
+  font-size: 13px;
+}
+
+/* Hinter einer Zeit steht das Dreieck im Zwischenraum: Alle Texte beginnen auf derselben Linie. */
+.at + .fold .unfold {
+  width: calc(100% + 14px);
+  margin-left: -14px;
+}
+
+.letters .fold > p {
+  padding-left: 14px !important;
+}
+
+/* Unter dem rollenden Teil, immer zu sehen. Nur wenn Name und Meldungen maßlos lang sind, rollt auch er. */
+.foot {
+  display: grid;
+  /* Auch ein sehr langes Wort im Schreibfeld macht ihn nicht breiter als die Karte. */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  gap: 8px;
+  padding: 12px var(--pad) 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.foot .quiet-button {
+  justify-self: start;
+}
+
+.windows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.windows[hidden] {
+  display: none;
+}
+
+.foot .why {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.joining {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.joining[hidden],
+.joining [hidden] {
+  display: none;
+}
+
+/* Der Befehl ist lang: Er bekommt die ganze Breite und bricht um wie im Terminal, der Knopf steht darunter. */
+.joining .command {
+  display: grid;
+  gap: 6px;
+}
+
+.joining .command[hidden] {
+  display: none;
+}
+
+.joining code {
+  word-break: break-all;
+}
+
+/* Ohne Feld ist der Fuß eine Zeile: links der Grund, rechts was geht. */
+.foot.brief {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.foot.brief > * {
+  grid-column: 1 / -1;
+}
+
+.foot.brief > .why {
+  grid-column: 1;
+  order: -2;
+}
+
+.foot.brief > .main-button,
+.foot.brief > .windows {
+  grid-column: 2;
+  order: -1;
+}
+
+.anyway {
+  display: grid;
+  gap: 8px;
+}
+
+/* Nach der Karte, Ablösung und Nach Hause: Alles steht untereinander, der eine gefüllte Knopf erst, wenn nichts mehr fehlt. */
+:is(.relief, .fresh, .homeward):not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.relief form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  scroll-margin-bottom: 10px;
+}
+
+.relief label:not(.only) {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Was der Nutzer abschickt, soll er ganz sehen. */
+.relief form textarea {
+  max-height: min(260px, 30vh);
+}
+
+.relief .only {
+  align-items: start;
+  margin: 0;
+}
+
+.relief .only input {
+  flex: none;
+  margin-top: 2px;
+}
+
+#card :is(.relief, .fresh, .homeward) .lacking {
+  margin: 2px 0;
+  padding-left: 18px;
+}
+
+#card :is(.relief, .fresh, .homeward) .lacking li {
+  display: list-item;
+  list-style: disc;
+}
+
+:is(.relief, .fresh, .homeward) .said:empty {
+  display: none;
+}
+
+/* „Nach jeder Karte“ in „An alle“ */
+.after-card .only {
+  margin: 0 0 6px;
+}
+
+.after-card .small:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.after-card .small input {
+  flex: none;
+  width: 84px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.list .anyway {
+  margin-top: 12px;
+}
+
+/* Eine Rückfrage: je Frage ihre Antworten untereinander, darunter Platz für eine eigene. */
+.answering {
+  display: grid;
+  gap: 16px;
+}
+
+.answering[hidden] {
+  display: none;
+}
+
+.answering fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.answering legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.entry .answering legend {
+  font-size: 14px;
+}
+
+.answering .hint {
+  margin: -6px 0 0 !important;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.option {
+  position: relative;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option strong {
+  display: block;
+  font-weight: 600;
+}
+
+.option span {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.option:hover {
+  border-color: var(--petrol);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--petrol);
+  background: var(--petrol);
+}
+
+.option[aria-pressed="true"],
+.option[aria-pressed="true"] span {
+  color: var(--surface);
+}
+
+/* Ein Kästchen sagt: Hier geht mehr als eine. */
+.option.several {
+  padding-left: 36px;
+}
+
+.option.several::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentcolor;
+  border-radius: 3px;
+}
+
+.option.several[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 17px;
+  width: 4px;
+  height: 7px;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 40deg;
+}
+
+.answering.sent .option {
+  cursor: default;
+}
+
+.answering.sent .option:not([aria-pressed="true"]) {
+  border-color: var(--line);
+}
+
+.answering .other {
+  display: flex;
+  gap: 6px;
+}
+
+/* Fragen am Board: je Frage ihre Antworten, darunter ein Feld für eine eigene. */
+.asking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.asking[hidden],
+.asking [hidden] {
+  display: none;
+}
+
+/* Kurze Antworten stehen nebeneinander: Oft sind viele Fragen auf einmal offen. */
+.asking .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.asking .option {
+  padding-block: 5px 6px;
+}
+
+.asking [aria-disabled="true"] {
+  cursor: default;
+}
+
+.asking p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.entry .asking {
+  margin: 2px 8px 10px 26px;
+}
+
+:is(.answering, .asking) input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+:is(.answering, .asking) input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.asking .keep input {
+  flex: none;
+  height: auto;
+}
+
+/* Oft ist das Formular länger als der Platz. Der Knopf bleibt trotzdem immer zu sehen, bei einer einzelnen Frage samt dem Feld. */
+.answering :is(.end, .other):has(button) {
+  position: sticky;
+  /* Karte und Liste haben unten 16 Punkte Rand, dort schaute sonst die nächste Antwort hervor. */
+  bottom: -16px;
+  margin: -8px 0;
+  padding: 8px 0 16px;
+  background: var(--surface);
+}
+
+/* Näher an den Antworten darüber: So passen bei 1280 × 720 zwei davon ganz hinein. */
+.answering .other:has(button) {
+  margin: -6px 0 -7px;
+  padding: 6px 0 7px;
+}
+
+.answering .option,
+.answering:has(.end button) input {
+  scroll-margin-bottom: 64px;
+}
+
+.answering .end:not(:has(button)) {
+  margin-top: -8px;
+}
+
+.answering .said {
+  margin: 0 !important;
+}
+
+.answering .end button + .said:not(:empty) {
+  margin-top: 8px !important;
+}
+
+.writing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.writing label {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Wächst mit dem Text, bis die Karte ihren Platz braucht. */
+.relief textarea,
+.writing textarea {
+  display: block;
+  field-sizing: content;
+  width: 100%;
+  min-height: 56px;
+  max-height: 132px;
+  margin-top: 2px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: none;
+  scrollbar-width: thin;
+}
+
+.writing textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* Eine Datei schwebt darüber: Hier lässt sie sich loslassen. */
+.writing.aimed textarea {
+  border-color: var(--petrol);
+  outline: 2px solid var(--petrol);
+}
+
+.writing .enclosures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 188px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+/* Kacheln, keine Zeilen wie sonst in Karte und Listen. */
+#card .enclosures li,
+#everyone-list .enclosures li {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.enclosures .view-of {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Die Größe einer Datei steht unter dem Kreuz, nicht dahinter. */
+.enclosures .view-of:not(:has(canvas)) {
+  padding-top: 22px;
+}
+
+.enclosures canvas {
+  width: 100%;
+  height: 58px;
+  object-fit: contain;
+}
+
+.enclosures p {
+  margin: 2px 0 0 !important;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mit eigenem Grund, damit das Kreuz auf jedem Bild zu sehen ist. */
+.enclosures .shut {
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.writing textarea:disabled {
+  border-style: dashed;
+  background: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row .hint {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.row .hold {
+  min-width: 76px;
+  margin-left: auto;
+}
+
+.writing .said {
+  margin: 0 !important;
+}
+
+/* Leer soll die Zeile keinen Platz nehmen, muss für Vorleseprogramme aber da sein. */
+.writing .said:empty {
+  margin-top: -8px !important;
+}
+
+/* Nur eine Meldung, und meistens keine. */
+.writing.bare:has(.said:empty) {
+  margin-top: -8px;
+}
+
+.list .writing {
+  margin: 12px 0;
+}
+
+.list .writing + .row {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+#card .letters {
+  display: grid;
+  gap: 6px;
+  max-height: 132px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#card .letters li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.letters li > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* Zugeklappt eine Zeile. */
+.letters .start {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wer eine ganz liest, braucht dafür Platz. */
+#card .letters:has(.unfolded) {
+  max-height: 320px;
+}
+
+.letters .note {
+  color: var(--quiet);
+}
+
+.answers {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+:is(#card, #helper) section {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+:is(#card, #helper) h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font: 600 13px/1.4 Onest, system-ui, sans-serif;
+  color: var(--quiet);
+}
+
+#card .helpers li {
+  display: block;
+}
+
+/* Eine Zeile je Helfer, sonst bliebe dem Gespräch zu wenig. Ganz steht der Auftrag auf seiner Karte. */
+#card .helpers .quiet-button {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#card .helpers .ended .quiet-button {
+  color: var(--quiet);
+}
+
+/* „Als Nächstes“ unter der Aufgabe */
+#card p + h3 {
+  margin-top: 10px;
+}
+
+.stale {
+  font-weight: 400;
+}
+
+:is(#card, #helper) .quiet {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.condition {
+  color: var(--quiet);
+}
+
+.condition strong {
+  display: inline-block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.condition strong::first-letter {
+  text-transform: uppercase;
+}
+
+.waits .condition strong {
+  color: var(--amber);
+}
+
+#card .now .ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#card .now .still {
+  color: var(--amber);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+:is(#card, #helper) .sentence {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+:is(#card, #helper) ul {
+  list-style: none;
+}
+
+#card li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  padding: 2px 0;
+}
+
+/* Pfade ohne Leerzeichen dürfen überall umbrechen. */
+#card .files li {
+  display: block;
+  color: var(--quiet);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#card .files + p {
+  margin-top: 8px;
+}
+
+.at {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.who {
+  color: var(--quiet);
+}
+
+.who:not(:empty)::after {
+  content: ":";
+}
+
+#card table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#card th {
+  padding: 2px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+#card thead th {
+  color: var(--quiet);
+}
+
+#card thead th:not(:first-child) {
+  width: 54px;
+}
+
+#card thead th:last-child {
+  width: 74px;
+}
+
+#card td,
+#card thead th:not(:first-child) {
+  padding: 2px 0 2px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.measure {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.measure .meter {
+  width: 96px;
+  flex: none;
+}
+
+#card .total > * {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* Leiste unten */
+
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  min-width: 0;
+  padding: 8px 24px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+#load-stand {
+  margin: 0;
+  color: var(--quiet);
+}
+
+#load-stand {
+  grid-column: 1 / -1;
+}
+
+#load-stand:empty {
+  display: none;
+}
+
+#loads {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+#loads li {
+  position: relative;
+  container: cell / inline-size;
+  flex: 1 0 88px;
+  max-width: 200px;
+  min-width: 0;
+}
+
+#loads .machine {
+  --role: var(--petrol);
+  flex-basis: 150px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line-strong);
+  font-weight: 600;
+}
+
+#loads p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 20px;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+button.head {
+  cursor: pointer;
+}
+
+button.head:hover > span,
+button.head[aria-pressed="true"] > span {
+  text-decoration: underline;
+  text-decoration-color: var(--petrol);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.head > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wer für sie arbeitet, steht klein neben ihrem Namen. */
+.head small {
+  flex: none;
+  max-width: 55%;
+  padding: 0 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wo der Name sonst nicht mehr zu lesen wäre, steht nur, wie viele es sind. */
+@container cell (max-width: 130px) {
+  .head small {
+    font-size: 0;
+  }
+
+  .head small::after {
+    content: attr(data-count);
+    font-size: 11px;
+  }
+}
+
+/* Die Farbe des Tischs steckt im Rand der Taste, die Ziffer bleibt in Textfarbe lesbar. */
+.head kbd {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 3px solid var(--role);
+  border-radius: 4px;
+  font: 600 10px/12px Onest, system-ui, sans-serif;
+  text-align: center;
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 15px;
+}
+
+.amount .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.machine .amount .label {
+  position: static;
+  width: 26px;
+  height: auto;
+  clip-path: none;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.meter {
+  display: block;
+  height: 5px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.amount .meter {
+  flex: 1;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--petrol);
+}
+
+.other .meter i {
+  background: var(--quiet);
+}
+
+.amount .number {
+  flex: none;
+  min-width: 46px;
+  text-align: right;
+}
+
+.absent {
+  color: var(--quiet);
+}
+
+#spending-button {
+  --role: var(--line-strong);
+  display: block;
+  width: 176px;
+  align-self: start;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+#spending-button .amount .label {
+  position: static;
+  width: 40px;
+  height: auto;
+  clip-path: none;
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+#spending-button .amount .label:first-child:nth-last-child(2) {
+  flex: 1;
+  width: auto;
+}
+
+#spending-button:hover:enabled .head > span {
+  text-decoration: underline;
+  text-decoration-color: var(--petrol);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Ansicht „Verbrauch“ */
+
+#spending {
+  inset: auto 24px 100px auto;
+  /* Über einer großen Tafel hätte sie im Dunkeln sonst keine Kante. */
+  border: 1px solid var(--line);
+  width: min(960px, calc(100vw - 48px));
+  max-height: calc(100vh - 200px);
+  padding: 20px 24px;
+}
+
+#spending h2 {
+  font-size: 20px;
+}
+
+#spending h3 {
+  margin: 20px 0 6px;
+  font: 600 16px/1.3 var(--display);
+}
+
+#spending .quiet {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+#spending .limits li {
+  display: grid;
+  grid-template-columns: 80px 160px 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 4px 0;
+  border: 0;
+}
+
+#spending .limits + p {
+  margin-top: 4px;
+}
+
+#spending .limits span {
+  font-size: inherit;
+  color: inherit;
+}
+
+#spending .limits .resets {
+  color: var(--quiet);
+}
+
+#spending .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+#spending table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#spending table[aria-label] {
+  width: auto;
+  margin-top: 16px;
+}
+
+#spending th {
+  padding: 4px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+#spending thead th {
+  color: var(--quiet);
+  font-size: 13px;
+  vertical-align: bottom;
+  hyphens: manual;
+}
+
+/* Bündig mit den Zahlen in den Knöpfen darunter. */
+#spending table[aria-label] thead th:not(:first-child) {
+  padding-right: 11px;
+}
+
+#spending thead th:not(:first-child),
+#spending td {
+  padding-left: 14px;
+  text-align: right;
+}
+
+#spending td {
+  white-space: nowrap;
+}
+
+/* Ein Name ohne Trennstellen darf brechen, aber nicht zu einer Spalte aus Buchstaben werden. */
+#spending tbody th {
+  min-width: 120px;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+#spending tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.cell {
+  min-width: 84px;
+  height: 28px;
+  margin: 2px 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.cell:disabled {
+  color: var(--quiet);
+  cursor: default;
+}
+
+.cell:not(:disabled):hover {
+  border-color: var(--petrol);
+}
+
+.cell[aria-pressed="true"]:not(:disabled) {
+  background: var(--petrol);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+/* Pfade sind lang und dürfen umbrechen, Zahlen nicht. */
+#spending .early table {
+  width: 100%;
+  margin-top: 0;
+}
+
+#spending .early table thead th:not(:first-child) {
+  padding-right: 0;
+}
+
+#spending .early .quiet {
+  margin-top: 8px;
+}
+
+#spending .early :is(td, thead th):last-child {
+  width: 55%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Hier trägt der Titel, nicht die Zahl. */
+#spending .cards table {
+  width: 100%;
+}
+
+#spending .cards tbody th {
+  max-width: none;
+}
+
+#spending .cards :is(td, thead th):nth-child(2) {
+  max-width: 200px;
+  text-align: left;
+  white-space: normal;
+}
+
+#spending .cards .quiet {
+  margin-top: 8px;
+}
+
+/* Die Tischfarbe sagt, wer es ist, wie an den Tasten in der Leiste unten. */
+#spending :is(.people, .cards, .beginning, .early) tbody th {
+  padding-left: 12px;
+  border-left: 0;
+  background: linear-gradient(var(--role), var(--role)) 0 center / 4px 16px no-repeat;
+}
+
+.share .meter {
+  display: inline-block;
+  width: 72px;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+
+.share .number {
+  display: inline-block;
+  min-width: 40px;
+}
+
+.notes {
+  margin-top: 14px;
+}
+
+.notes p + p {
+  margin-top: 4px;
+}
+
+@media (max-width: 1500px) {
+  /* Wie das Programm heißt, steht auch im Fenstertitel; der Platz gehört den Reitern. */
+  .bar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bar {
+    gap: 12px;
+  }
+
+  .open {
+    width: 32px;
+    padding: 0;
+  }
+
+  .open::before {
+    width: 32px;
+  }
+
+  #squads-bar,
+  #meeting,
+  #closing,
+  #evening-bar,
+  #everyone,
+  #release-all,
+  #hold-all {
+    padding: 0 6px;
+  }
+
+  #hold-all {
+    margin-right: -6px;
+  }
+
+  /* Wer sonst noch wartet, steht in „Für dich“. */
+  #more-waiting {
+    display: none;
+  }
+
+  .open span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(#card, #helper) {
+    --pad: 16px;
+    width: 336px;
+  }
+}
+
+/* Neben „Team starten“ ist hier nur für zwei Platz, die man noch lesen kann, mit „Feierabend“ für einen. */
+@media (max-width: 1400px) {
+  #waiting:has(~ #squads-bar:not([hidden])) li:nth-child(n + 3),
+  #waiting:has(~ #squads-bar:not([hidden])):has(~ #evening-bar:not([hidden])) li:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+@media (max-height: 800px) {
+  .bar {
+    height: 42px;
+  }
+
+  #overview {
+    height: 32px;
+    padding-bottom: 6px;
+  }
+
+  .list {
+    top: 78px !important;
+  }
+
+  #opening-list,
+  #edit-list,
+  #end-list,
+  #hidden-list {
+    top: 40px !important;
+  }
+
+  /* Zwei Nachrichten, die übrigen rollen: Der Karte bleibt sonst zu wenig. */
+  #card .letters {
+    max-height: 84px;
+  }
+
+  .writing textarea {
+    max-height: 76px;
+  }
+
+  .writing .enclosures {
+    max-height: 90px;
+  }
+
+  footer {
+    padding: 6px 24px 8px;
+  }
+}
+
+/* Eine Änderung aus einem Meeting: entscheiden, oder vorher ändern. */
+.ruling {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.ruling[hidden],
+.ruling [hidden] {
+  display: none;
+}
+
+.ruling .options,
+.ruling .boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ruling .boxes {
+  gap: 6px 16px;
+}
+
+.ruling .amending {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.ruling textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.ruling fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ruling legend {
+  padding: 0 0 6px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.ruling label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: 14px;
+}
+
+.ruling input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+.entry .ruling,
+.entry .measured {
+  margin: 0 8px 8px 26px;
+}
+
+.entry .measured {
+  font-size: 13px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.entry .by-lead {
+  color: var(--text);
+}
+
+.entry .measured[hidden] {
+  display: none;
+}

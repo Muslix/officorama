@@ -1,0 +1,618 @@
+/* Aufgabenwand und schwarzes Brett: was im Raum daran steht und die großen Ansichten über dem Raum. */
+
+button.on-wall {
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.on-wall:hover,
+button.on-wall.pointed {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.on-wall.column {
+  place-content: center start;
+  font-size: calc(var(--scale) * 0.111px);
+  /* So klein setzt die Schrift ihre Buchstaben sonst weit auseinander, und „Nächstes“ passt nicht mehr. */
+  font-variation-settings: "opsz" 96;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: light-dark(#5a6866, #25373a);
+}
+
+.on-wall.column.fragen {
+  color: light-dark(#a55d00, #3d2800);
+  font-weight: 700;
+}
+
+/* Wer am Testrechner ist, steht darüber an der Wand. Der Strich hat die Farbe seines Tischs. */
+.plate {
+  place-content: center start;
+  padding: 0 4px 0 calc(6px + var(--scale) * 0.04px);
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--role) 0 4px, transparent 4px) light-dark(#f4f7f6, #26333a);
+  color: light-dark(#5a6866, #9fb0ad);
+  font-family: Onest, system-ui, sans-serif;
+  font-size: max(9px, calc(var(--scale) * 0.19px));
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.plate.used {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.plate span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Steht auf der Oberkante der Wand, über dem, was es betrifft, und verdeckt dort niemanden. */
+.above-wall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 4px 11px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.16), 0 3px 10px rgb(20 40 50 / 0.12);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.above-wall::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.above-wall.questions {
+  background: var(--amber);
+  color: light-dark(#ffffff, #1f1500);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.above-wall.questions:hover {
+  box-shadow: 0 0 0 2px var(--petrol), 0 3px 10px rgb(20 40 50 / 0.12);
+}
+
+/* Über dem Glas auf dem Besprechungstisch: wie viele neue Ideen darin liegen. */
+.jar-count {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--petrol);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.16), 0 3px 10px rgb(20 40 50 / 0.12);
+  font: 700 13px/24px Onest, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.jar-count:is(:hover, .pointed) {
+  background: var(--petrol);
+  color: var(--surface);
+}
+
+/* Die großen Ansichten */
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 24px 14px;
+  outline: none;
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(h2, h3, p),
+.board-view dl,
+.board-view dd {
+  margin: 0;
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) .title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+  padding-right: 40px;
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) h2 {
+  font: 600 20px/1.5 var(--display);
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) .where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(h2, .stale) {
+  flex: none;
+}
+
+:is(.board-view, .founding-view, .backups-view, .branches-view, .slim-view, .moving-view, .media-view, .diagnosis-view, .ideas-view, .numbers-view, .settings-view) :is(.where, .stale, .nothing) {
+  color: var(--quiet);
+}
+
+.board-view:has(> .nothing:not([hidden]) + .body:not([hidden])) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.board-view .body {
+  min-height: 0;
+  border: 6px solid light-dark(#dbe2e2, #2f3c40);
+  border-radius: 10px;
+}
+
+.board-view h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px 8px;
+  font: 600 16px/1.3 var(--display);
+}
+
+.board-view .how-many {
+  color: var(--quiet);
+}
+
+.board-view h3 small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13px/1.3 Onest, system-ui, sans-serif;
+  color: var(--quiet);
+}
+
+.board-view .cards {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 14px 14px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.board-view .cards:focus-visible {
+  outline-offset: -3px;
+}
+
+.board-view li {
+  min-width: 0;
+  padding: 9px 12px 11px;
+  border-top: 4px solid var(--role);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--role) 11%, var(--surface));
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.18), 0 2px 8px rgb(20 40 50 / 0.1);
+  hyphens: auto;
+  hyphenate-limit-chars: 13 5 4;
+  overflow-wrap: anywhere;
+}
+
+.board-view .fragen h3 {
+  font-weight: 700;
+}
+
+.board-view .fragen li .asking {
+  margin-top: 10px;
+  hyphens: manual;
+}
+
+.board-view .top {
+  display: flex;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+  margin-bottom: 3px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.board-view .top > * {
+  min-width: 0;
+}
+
+.board-view .top > :empty {
+  display: none;
+}
+
+.board-view .number {
+  flex: none;
+  max-width: 40%;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.board-view .date {
+  flex: none;
+  max-width: 50%;
+  margin-left: auto;
+}
+
+.board-view button.author {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.board-view button.author:hover {
+  text-decoration-color: currentcolor;
+}
+
+.board-view .text {
+  font-weight: 600;
+}
+
+.board-view dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.board-view dl:empty,
+.board-view .note:empty {
+  display: none;
+}
+
+.board-view dt,
+.board-view .note {
+  color: var(--quiet);
+}
+
+.board-view .note {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* Das Brett ist mit Filz bespannt, die Zettel sind weiß und haben eine Nadel in der Farbe dessen, der sie schrieb. */
+.board-view .felt {
+  display: grid;
+  background: light-dark(#55706f, #202d2e);
+}
+
+.board-view .felt .cards {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  align-items: start;
+  gap: 18px;
+  padding: 20px;
+}
+
+.board-view .felt .cards:focus-visible {
+  outline-color: light-dark(#ffffff, #5fb3b0);
+}
+
+.board-view .felt li {
+  position: relative;
+  padding-top: 18px;
+  border-top: 0;
+  background: light-dark(#fbfbf8, #2b373a);
+}
+
+.board-view .felt li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--role);
+  box-shadow: 0 2px 2px rgb(20 40 50 / 0.3);
+}
+
+/* Mit Board steht am Brett das Wissen: oben suchen und eintragen, darunter die Zettel. */
+.board-view .with-knowledge {
+  align-content: start;
+  overflow: auto;
+}
+
+.knowledge {
+  display: grid;
+  min-width: 0;
+}
+
+.knowledge[hidden],
+.knowledge [hidden] {
+  display: none;
+}
+
+.knowledge .cards {
+  overflow: visible;
+}
+
+.knowledge :is(.tools, .hints, .news-line, .new-insight) {
+  margin: 14px 20px 0;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.knowledge .tools {
+  position: sticky;
+  z-index: 1;
+  top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  box-shadow: 0 1px 4px rgb(20 40 50 / 0.2);
+}
+
+/* Über der Suche schaut beim Rollen kein Zettel hervor. */
+.knowledge .tools::before {
+  content: "";
+  position: absolute;
+  inset: -14px 0 100%;
+  background: light-dark(#55706f, #202d2e);
+}
+
+.knowledge .tools input[type="search"] {
+  flex: 1 1 200px;
+}
+
+.knowledge .tools .main-button {
+  margin-left: auto;
+}
+
+.knowledge :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.knowledge .field-line textarea {
+  height: auto;
+  padding: 7px 10px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.knowledge ::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+:is(.knowledge .tick, .asking .keep) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  font-size: 13px;
+  accent-color: var(--petrol);
+  cursor: pointer;
+}
+
+.knowledge .hints {
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.knowledge .hints p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.knowledge .news-line {
+  padding: 7px 12px;
+  font-size: 14px;
+}
+
+.knowledge .news-line:empty,
+.knowledge > .nothing:empty {
+  display: none;
+}
+
+.knowledge .news-line.trouble {
+  color: var(--red);
+}
+
+.knowledge .new-insight {
+  display: grid;
+  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+  gap: 10px 12px;
+  max-width: 760px;
+  padding: 12px 14px 14px;
+}
+
+.knowledge .new-insight > :is(h3, fieldset, .actions, .field-line:nth-of-type(n + 3)) {
+  grid-column: 1 / -1;
+}
+
+.knowledge .new-insight h3 {
+  padding: 0;
+  font-size: 15px;
+}
+
+.knowledge .field-line {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.knowledge :is(.field-line > span, legend) {
+  padding: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.knowledge fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.knowledge :is(.actions, .steps) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.knowledge .steps {
+  margin-top: 10px;
+}
+
+.knowledge .steps:empty,
+.board-view .more:empty {
+  display: none;
+}
+
+.knowledge .steps .choice {
+  padding: 3px 9px 4px;
+  font-size: 13px;
+}
+
+.board-view .more {
+  margin-top: 4px;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.knowledge .number {
+  max-width: none;
+}
+
+.knowledge li.outdated :is(.text, .more) {
+  color: var(--quiet);
+}
+
+.knowledge li.outdated .text {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.knowledge li.unread .note {
+  color: light-dark(#8a4d00, #f0b45c);
+}
+
+/* Was jemandem auffiel, liegt auf einer eigenen, dunkleren Fläche über den Einträgen. */
+.knowledge .observed {
+  margin: 14px 20px 0;
+  padding-bottom: 14px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.16);
+}
+
+.observed .observed-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 10px 14px 0;
+  color: #ffffff;
+}
+
+.observed .observed-head h3 {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-right: auto;
+  padding: 0;
+  font-size: 16px;
+  color: inherit;
+}
+
+.observed .observed-head :is(.how-many, .choice) {
+  color: inherit;
+}
+
+.observed .observed-head .choice {
+  border-color: rgb(255 255 255 / 0.6);
+  background: transparent;
+}
+
+.observed .observed-head .choice:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.observed .top {
+  flex-wrap: wrap;
+}
+
+.observed .how-many:empty {
+  display: none;
+}
+
+.observed .new-insight {
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  margin: 10px 14px 0;
+}
+
+.observed .cards {
+  padding: 12px 14px 0;
+}
+
+.observed li.settled .text {
+  color: var(--quiet);
+}
+
+.observed > .nothing {
+  padding: 8px 14px 0;
+  color: #ffffff;
+}
+
+.observed > .nothing:empty {
+  display: none;
+}
+
+.board-view .felt .knowledge > .nothing {
+  padding: 24px 20px;
+  color: #ffffff;
+}

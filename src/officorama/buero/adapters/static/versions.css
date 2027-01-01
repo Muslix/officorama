@@ -1,0 +1,126 @@
+/* Neue Versionen: der Streifen über dem Raum und der Teil unter „Einstellungen“, „Über“. */
+
+/* Eine ruhige Zeile: kein Bernstein und kein Rot, solange nichts schiefging. */
+#update {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 28px;
+  align-items: center;
+  margin: 0 24px 10px;
+  padding: 8px 14px 8px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+#update[hidden],
+#update [hidden],
+.versions [hidden],
+:is(#update, .versions) .trouble:empty {
+  display: none;
+}
+
+#update :is(h2, h3, p),
+.versions :is(h5, p) {
+  margin: 0;
+}
+
+#update .about-update {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+}
+
+#update h2 {
+  flex: none;
+  font: 650 16px/1.3 var(--display);
+}
+
+/* Nur Neuigkeiten kürzt die Zeile: Dafür gibt es „Was ist neu?“. */
+#update[data-kind="news"] .what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#update .what {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#update .press {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+:is(#update, .versions) .main-button {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 8px;
+}
+
+:is(#update, .versions) .trouble,
+#update[data-kind="trouble"] h2 {
+  color: var(--red);
+}
+
+:is(#update, .versions) .trouble {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:is(#update, .versions) .more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 8px 28px;
+}
+
+#update .more {
+  grid-column: 1 / -1;
+  max-height: 180px;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+:is(#update h3, .versions h5) {
+  padding: 0;
+  font: 600 14px/1.5 Onest, system-ui, sans-serif;
+}
+
+:is(#update, .versions) ul {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+}
+
+:is(#update, .versions) li {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.versions {
+  display: grid;
+  gap: 14px;
+}
+
+.versions > div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.versions .row {
+  align-items: center;
+  gap: 16px;
+}
+
+/* Hier geht etwas verloren, das soll niemand überlesen. */
+.versions .warning {
+  color: var(--amber);
+  font-weight: 600;
+}

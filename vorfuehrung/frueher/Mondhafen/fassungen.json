@@ -1,0 +1,52 @@
+[
+  {
+    "commit": "rover-2",
+    "titel": "Rover mit glattem Dach",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 27
+  },
+  {
+    "commit": "rover-1",
+    "titel": "Erster Rover",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 51
+  },
+  {
+    "commit": "rover-blau",
+    "branch": "grafik/rover-blau",
+    "titel": "Rover in Blau",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 1
+  },
+  {
+    "commit": "hafen-1",
+    "titel": "Hafen bei Vollmond",
+    "docs": [
+      "grafik/stimmung.md"
+    ],
+    "vor_stunden": 26
+  },
+  {
+    "commit": "hafen-morgen",
+    "branch": "grafik/hafen-am-morgen",
+    "titel": "Hafen im Morgenlicht",
+    "docs": [
+      "grafik/stimmung.md"
+    ],
+    "vor_stunden": 1
+  },
+  {
+    "commit": "film-1",
+    "titel": "Der Rover fährt an der Kuppel vorbei",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 28
+  }
+]

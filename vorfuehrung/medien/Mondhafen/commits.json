@@ -1,0 +1,92 @@
+[
+  {
+    "ordner": "assets/sprites/fahrzeuge",
+    "titel": "Rover fährt in acht Richtungen",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 20
+  },
+  {
+    "ordner": "assets/sprites/gebaeude",
+    "titel": "Kuppel mit Bau und Arbeit",
+    "docs": [
+      "grafik/kuppel.md"
+    ],
+    "vor_stunden": 44
+  },
+  {
+    "ordner": "assets/sprites/dinge",
+    "titel": "Drei Kisten für den Hafen",
+    "docs": [
+      "grafik/kisten.md"
+    ],
+    "vor_stunden": 70
+  },
+  {
+    "ordner": "assets/klaenge",
+    "titel": "Schleuse und Wind klingen",
+    "vor_stunden": 93
+  },
+  {
+    "ordner": "entwuerfe/hafen_bei_nacht.png",
+    "titel": "Stimmungsbild vom Hafen",
+    "docs": [
+      "grafik/stimmung.md"
+    ],
+    "vor_stunden": 2
+  },
+  {
+    "ordner": "entwuerfe/logo.svg",
+    "titel": "Ein Logo für den Hafen",
+    "vor_stunden": 120
+  },
+  {
+    "ordner": "entwuerfe/rover_faehrt.webm",
+    "titel": "Der Rover fährt zur Kuppel",
+    "docs": [
+      "grafik/rover.md"
+    ],
+    "vor_stunden": 5
+  },
+  {
+    "ordner": "assets/sprites/figuren",
+    "titel": "Die Lotsin geht, winkt mit der Fackel und stolpert",
+    "docs": [
+      "grafik/lotsin.md"
+    ],
+    "vor_stunden": 50
+  },
+  {
+    "ordner": "assets/sprites/effekte",
+    "titel": "Staub bei der Landung",
+    "docs": [
+      "grafik/effekte.md"
+    ],
+    "vor_stunden": 62
+  },
+  {
+    "ordner": "assets/sprites/fahrzeuge/schlepper",
+    "titel": "Schlepper mit bis zu zwei Kisten",
+    "docs": [
+      "grafik/schlepper.md"
+    ],
+    "vor_stunden": 47
+  },
+  {
+    "ordner": "entwuerfe/funkfeuer.gif",
+    "titel": "Funkfeuer blinkt",
+    "docs": [
+      "grafik/effekte.md"
+    ],
+    "vor_stunden": 75
+  },
+  {
+    "ordner": "probefilme",
+    "titel": "Probefilme für Kran und Kuppel",
+    "docs": [
+      "grafik/kuppel.md"
+    ],
+    "vor_stunden": 46
+  }
+]

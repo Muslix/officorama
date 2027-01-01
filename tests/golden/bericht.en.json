@@ -1,0 +1,402 @@
+{
+  "projekt": "E:\\Beispiel\\Mein Spiel",
+  "von": "2026-12-28T12:00:00+01:00",
+  "bis": "2026-12-28T14:00:00+01:00",
+  "protokolle": 3,
+  "zeilen": 71,
+  "warnungen": [
+    "Small period: calls: 23, fewer than 100. A single incident shifts every rate per 100 calls a lot."
+  ],
+  "zahlen": {
+    "nachrichten": {
+      "titel": "Messages",
+      "wert": 2,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 8.7,
+      "gezaehlt": "Each message to a session or a helper once, when it was sent. Failed ones don't count.",
+      "aufgeteilt_nach": "Pair",
+      "teile": [
+        {
+          "name": "Grafik → Spiel",
+          "wert": 1
+        },
+        {
+          "name": "Spiel → Grafik",
+          "wert": 1
+        }
+      ]
+    },
+    "nachrichten_mit_wort": {
+      "titel": "Messages with “Platz”, “Slot”",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "The text contains at least one of them, even as part of a word. Upper and lower case are the same.",
+      "aufgeteilt_nach": "Word",
+      "teile": [
+        {
+          "name": "Platz",
+          "wert": 1
+        },
+        {
+          "name": "Slot",
+          "wert": 1
+        }
+      ]
+    },
+    "commits": {
+      "titel": "Commits",
+      "wert": 5,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 21.74,
+      "gezaehlt": "By author date, without merges. Each one counts once: on the main branch, otherwise on the first branch that has it.",
+      "aufgeteilt_nach": "Branch",
+      "teile": [
+        {
+          "name": "tor",
+          "wert": 3
+        },
+        {
+          "name": "main",
+          "wert": 2
+        }
+      ]
+    },
+    "gemeinsame_dateien": {
+      "titel": "Files changed in two open branches",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": null,
+      "gezaehlt": "As of the end of the period, each branch compared with the main branch. Uncommitted changes don't count.",
+      "aufgeteilt_nach": "File (branches)",
+      "teile": [
+        {
+          "name": "spiel/welt.gd (licht, tor)",
+          "wert": 2
+        }
+      ]
+    },
+    "aufrufe": {
+      "titel": "Tool calls",
+      "wert": 23,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": null,
+      "gezaehlt": "Each call once, when it began, including those of helpers.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 17
+        },
+        {
+          "name": "Grafik",
+          "wert": 6
+        }
+      ]
+    },
+    "gescheitert": {
+      "titel": "Failed calls",
+      "wert": 4,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 17.39,
+      "gezaehlt": "Results with an error. What the user stopped doesn't count.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 4
+        }
+      ]
+    },
+    "laengste_fehlerreihe": {
+      "titel": "Longest run of failed calls",
+      "wert": 4,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": null,
+      "gezaehlt": "How many calls of the same session failed one after another, with no success in between.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 4
+        }
+      ]
+    },
+    "wiederholungen": {
+      "titel": "Repetitions",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "Runs in which the same call with the same input came at least three times in a row. A run counts once.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 1
+        }
+      ]
+    },
+    "zusammenfassungen": {
+      "titel": "Context summaries",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "How often the context of a session was summarised, without helpers.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 1
+        }
+      ]
+    },
+    "zusammenfassungen_mitten": {
+      "titel": "Context summaries in the middle of a task",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "Those of them where at least two different tools appear both in the 10 calls before and in the 5 after.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 1
+        }
+      ]
+    },
+    "wartezeit": {
+      "titel": "Time spent waiting for the user",
+      "wert": 0,
+      "einheit": "Sekunden",
+      "je_100_aufrufe": 0,
+      "gezaehlt": "Time from a question to its answer. Approvals in the terminal are not in the transcript and are missing here.",
+      "aufgeteilt_nach": "Session",
+      "teile": []
+    },
+    "offene_rueckfragen": {
+      "titel": "Questions without an answer",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": null,
+      "gezaehlt": "Still open at the end of the period, including those of a session that has ended since.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 1
+        }
+      ]
+    },
+    "offene_wartezeit": {
+      "titel": "Waiting time of the open questions",
+      "wert": 600,
+      "einheit": "Sekunden",
+      "je_100_aufrufe": null,
+      "gezaehlt": "From the question to the end of the period, not included in the waiting time above.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 600
+        }
+      ]
+    },
+    "korrigiert": {
+      "titel": "Corrected by the user",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "Messages from the user while the session was still working.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 1
+        }
+      ]
+    },
+    "abgebrochen": {
+      "titel": "Stopped by the user",
+      "wert": 1,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 4.35,
+      "gezaehlt": "Interrupted with Esc or a call rejected. Both at once count once.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Grafik",
+          "wert": 1
+        }
+      ]
+    },
+    "verbrauch": {
+      "titel": "Usage, weighted",
+      "wert": 59850,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 260217.39,
+      "gezaehlt": "Tokens of all responses including helpers, weighted by the price list. 1 is one input token of Opus 5.6.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 45600
+        },
+        {
+          "name": "Grafik",
+          "wert": 14250
+        }
+      ]
+    },
+    "neu_eingelesen": {
+      "titel": "Of that, read again after context summaries",
+      "wert": 1350,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 5869.57,
+      "gezaehlt": "Input and cache writes of the first response after each context summary, weighted.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 1350
+        }
+      ]
+    },
+    "anteil_neu_eingelesen": {
+      "titel": "Share of usage spent on reading again",
+      "wert": 2.26,
+      "einheit": "Prozent",
+      "je_100_aufrufe": null,
+      "gezaehlt": "The line above divided by the weighted usage."
+    },
+    "antworten": {
+      "titel": "Model responses",
+      "wert": 21,
+      "einheit": "Anzahl",
+      "je_100_aufrufe": 91.3,
+      "gezaehlt": "Each response once, even if it appears in several lines or transcripts.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 16
+        },
+        {
+          "name": "Grafik",
+          "wert": 5
+        }
+      ]
+    },
+    "eingabe": {
+      "titel": "Input tokens",
+      "wert": 2100,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 9130.43,
+      "gezaehlt": "Not weighted, without cache.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 1600
+        },
+        {
+          "name": "Grafik",
+          "wert": 500
+        }
+      ]
+    },
+    "cache_schreiben": {
+      "titel": "Tokens written to the cache",
+      "wert": 21000,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 91304.35,
+      "gezaehlt": "Not weighted, for 5 minutes and for 1 hour together.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 16000
+        },
+        {
+          "name": "Grafik",
+          "wert": 5000
+        }
+      ]
+    },
+    "cache_lesen": {
+      "titel": "Tokens read from the cache",
+      "wert": 210000,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 913043.48,
+      "gezaehlt": "Not weighted.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 160000
+        },
+        {
+          "name": "Grafik",
+          "wert": 50000
+        }
+      ]
+    },
+    "ausgabe": {
+      "titel": "Output tokens",
+      "wert": 4200,
+      "einheit": "Tokens",
+      "je_100_aufrufe": 18260.87,
+      "gezaehlt": "Not weighted.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 3200
+        },
+        {
+          "name": "Grafik",
+          "wert": 1000
+        }
+      ]
+    },
+    "godot_zeit": {
+      "titel": "Running time of Godot",
+      "wert": 1500,
+      "einheit": "Sekunden",
+      "je_100_aufrufe": 6521.74,
+      "gezaehlt": "How long Godot ran for a session. Measured only while the office was running.",
+      "aufgeteilt_nach": "Session",
+      "teile": [
+        {
+          "name": "Spiel",
+          "wert": 1500
+        }
+      ]
+    },
+    "blender_zeit": {
+      "titel": "Running time of Blender",
+      "wert": 0,
+      "einheit": "Sekunden",
+      "je_100_aufrufe": 0,
+      "gezaehlt": "How long Blender ran for a session. Measured only while the office was running.",
+      "aufgeteilt_nach": "Session",
+      "teile": []
+    },
+    "buero_lief": {
+      "titel": "The office was running",
+      "wert": 3600,
+      "einheit": "Sekunden",
+      "je_100_aufrufe": null,
+      "gezaehlt": "How much of the period the office measured."
+    }
+  },
+  "fehler": [
+    {
+      "text": "Zeile #: Farbe | fehlt",
+      "anzahl": 3
+    },
+    {
+      "text": "Sperre belegt",
+      "anzahl": 1
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+## --help
+usage: officorama [-h] {messen,weiter,fenster,start,pruefen} ...
+
+positional arguments:
+  {messen,weiter,fenster,start,pruefen}
+    messen              Last je Sitzung einmal messen und ausgeben
+    weiter              alle angehaltenen Sitzungen weiterlaufen lassen
+    fenster             zeigt jedes versteckte Terminal, auch wenn kein Büro läuft (nur unter
+                        Windows)
+    start               das Büro starten
+    pruefen             Zahlen über einen Zeitraum, für die Prüfer-Sitzung
+
+options:
+  -h, --help            show this help message and exit
+## messen --help
+usage: officorama messen [-h]
+
+options:
+  -h, --help  show this help message and exit
+## weiter --help
+usage: officorama weiter [-h]
+
+options:
+  -h, --help  show this help message and exit
+## fenster --help
+usage: officorama fenster [-h]
+
+options:
+  -h, --help  show this help message and exit
+## start --help
+usage: officorama start [-h] [--port PORT] [--vorfuehrung] [--zeit SEKUNDEN] [--sprache {de,en}]
+                        [--ohne-board] [--neuere-version] [--nach-absturz] [--neue-fassung]
+                        [--erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]]
+                        [--nach-meetings] [--fenster] [--nach-update]
+
+options:
+  -h, --help            show this help message and exit
+  --port PORT
+  --vorfuehrung, --demo
+                        erfundene Daten statt der echten Sitzungen
+  --zeit SEKUNDEN       die Vorführung an dieser Stelle anhalten, für Bilder und Tests
+  --sprache, --language {de,en}
+                        die Vorführung in dieser Sprache beginnen, für Bilder und Tests
+  --ohne-board          die Vorführung mit leerem Board, die Aufgaben stehen noch in AUFGABEN.md
+  --neuere-version      die Vorführung mit einer ungeprüften Version
+  --nach-absturz        die Vorführung nach einem Absturz des Büros
+  --neue-fassung        die Vorführung mit einer neuen Version von Officorama
+  --erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]
+                        die Vorführung vom ersten Start an, noch ohne Büro, und was dabei fehlt
+  --nach-meetings       die Vorführung nach drei Meetings am Board
+  --fenster             mit eigenem Fenster und ohne Konsole, für „Officorama starten.bat“ (nur
+                        Windows)
+  --nach-update         mit --fenster: ein offenes Fenster behalten
+## pruefen --help
+usage: officorama pruefen [-h] [--von ZEIT] [--bis ZEIT] [--vergleich [ZEIT]] [--wort WORT]
+                          [--ordner ORDNER] [--runden] [--json]
+
+Zählt aus Protokollen und Git, was in einem Zeitraum geschah. Urteilt nicht.
+
+options:
+  -h, --help          show this help message and exit
+  --von ZEIT          Beginn, gehört dazu
+  --bis ZEIT          Ende, gehört nicht dazu (jetzt)
+  --vergleich [ZEIT]  mit dem gleich langen Zeitraum direkt davor vergleichen, oder mit dem ab
+                      ZEIT
+  --wort WORT         Nachrichten mit diesem Wort zählen, mehrfach
+  --ordner ORDNER     Ordner des Projekts (sonst das Projekt, in dem man steht)
+  --runden            die Zahlen zeigen, die je Meeting abgelegt sind
+  --json              JSON statt Markdown

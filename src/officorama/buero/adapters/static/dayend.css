@@ -1,0 +1,132 @@
+/* „Tagesabschluss“ über dem Raum: eine Seite, links wie es bei jedem weitergeht, rechts der Rest. Rahmen wie bei den anderen
+   Ansichten (founding.css), die Ampel wie beim Feierabend (evening.css). */
+
+.dayend-view .body {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 12px;
+}
+
+.dayend-view [hidden],
+.dayend-view p:empty,
+.dayend-view ul:empty,
+.dayend-view span:empty {
+  display: none !important;
+}
+
+.dayend-view h3,
+.dayend-view p {
+  margin: 0;
+}
+
+.dayend-view .title select {
+  align-self: center;
+}
+
+.dayend-view .sheet {
+  display: grid;
+  flex: 0 1 auto;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(100%, 1080px);
+  min-height: 0;
+  padding: 16px 20px 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.dayend-view .light {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  font-size: 14px;
+}
+
+.dayend-view .light.ready {
+  background: color-mix(in srgb, var(--petrol) 14%, transparent);
+}
+
+.dayend-view .light strong {
+  font: 600 16px/1.3 var(--display);
+}
+
+.dayend-view .pages {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.dayend-view .aside {
+  display: grid;
+  gap: 16px;
+}
+
+.dayend-view section {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.dayend-view ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayend-view .steps li {
+  display: grid;
+  gap: 2px;
+}
+
+.dayend-view .done li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 0 6px;
+  padding: 3px 0;
+}
+
+.dayend-view .done .by {
+  grid-column: 2;
+}
+
+.dayend-view .questions {
+  display: grid;
+  gap: 6px;
+}
+
+.dayend-view time,
+.dayend-view .task,
+.dayend-view .with,
+.dayend-view .by {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.dayend-view .unknown p:not(.lacks, .with) {
+  color: var(--quiet);
+}
+
+.dayend-view .lacks {
+  font-size: 13px;
+  color: var(--amber);
+}
+
+.dayend-view .again {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+@container (width < 720px) {
+  .dayend-view .pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

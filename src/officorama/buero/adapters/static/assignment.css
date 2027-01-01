@@ -1,0 +1,92 @@
+/* Der erste Auftrag im Fenster zum Starten: oben die Vorlagen, unter Modell und Aufwand der Text. */
+
+#start-list .templates {
+  margin-top: 12px;
+}
+
+#start-list .templates h3 {
+  margin: 0;
+}
+
+#start-list .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#start-list .chips .choice {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Die eigenen haben einen gestrichelten Rand und stehen in derselben Reihe: Zusammen sind es wenige. */
+#start-list .chips .mine:not([aria-pressed="true"]) {
+  border-style: dashed;
+}
+
+.assignment {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.assignment [hidden] {
+  display: none;
+}
+
+.assignment label {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.assignment :is(textarea, input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.assignment :is(textarea, input)::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* Wächst mit dem Text, bis der Rest des Fensters keinen Platz mehr hätte. */
+.assignment textarea {
+  field-sizing: content;
+  min-height: 48px;
+  max-height: 148px;
+  resize: vertical;
+  scrollbar-width: thin;
+}
+
+.assignment :is(.topic, .keeping) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.assignment .topic {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+#start-list .assignment .note:not(h2 + .note, .only .note) {
+  margin: 0;
+}
+
+.assignment .handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}

@@ -1,0 +1,51 @@
+Erfundene Daten für `officorama start --vorfuehrung`. Nie echte Protokolle, Namen oder Pfade des Nutzers.
+
+`arbeitstag.json` ist ein Tag von 14 bis 17 Uhr in zwei Büros, der in drei Minuten durchläuft und dann als nächster Tag von vorn beginnt. Eine Sekunde ist eine Minute:
+Sekunde 62 ist 15:02 Uhr. `arbeitstag.en.json` nennt zu jedem deutschen Text darin den englischen (`--sprache en`); wer hier einen Text ändert, ändert ihn auch dort, sonst wird ein Test rot. Für `--ohne-board` steht derselbe Tag in `AUFGABEN.md` und `AUFGABEN.en.md`. `ABLAUF.md` und `ABLAUF.en.md` sind die Regeln des Mondhafens, die sich in der Ansicht „Team“ aufs Board holen lassen; eine davon hängt dort schon. Im `ablauf` steht je Zeile, wann (`sekunde`) wer (`wer`) was tut (`was`); der Schlüssel `ab` heißt „ab dieser Sekunde sichtbar“.
+Wer `schreibt`, hat danach etwas Uncommittetes in seinem `worktree` (ohne: im Hauptordner). `commit` räumt es auf, `push` bringt die Commits zur Gegenstelle. Mit `raeumt_weg` löscht die Person etwas; wer putzt, trägt danach den Müllsack hinaus. `docs` nennt, was sich
+dabei unter `docs` ändert. `uebergabe` ist, was sie danach für die nächste Sitzung ans Board schreibt; `uebergaben` eines Büros sind die von gestern, `vor_stunden` zählt vom Beginn des Tages zurück. Am Ende des Tages muss die Feierabend-Ampel grün sein.
+`brett` und `entschieden` stehen für das, was noch in `BRETT.md` und `AUFGABEN.md` steht und sich ins Wissen holen lässt.
+`fragen` in einer Zeile mit `fragt` sind die Fragen einer Rückfrage mit ihren `antworten`, je mit `name` und `erklaerung`; `mehrere` erlaubt mehr als eine. Wer sie im Büro beantwortet, sieht die Person weiterarbeiten.
+Wer steuerbar ist, hat ein verstecktes Terminal; zeigen und verstecken gilt, bis das Programm endet. Mit `meldet_sich_nicht` hat der Nutzer jemanden gestartet, und Claude Code fragt im Terminal erst etwas (Vereinsseite, ab Sekunde 143). Mit `markiert` hat er in ein Terminal geklickt: Die Sitzung steht still und rührt sich auf seine nächste Nachricht nicht (Vereinsseite, ab Sekunde 157).
+`uebergibt` und `uebernimmt` sind die Schritte einer Ablösung, die nicht im Tag stehen: was jemand tut, sobald die Bitte um die Übergabe ankommt, und was die frische Sitzung nach ihrem Start tut. `sekunde` zählt hier von diesem
+Augenblick an. Die Bitte erkennt die Vorführung daran, dass sie über die Ablösung kam, nicht am Text.
+`rollen` im `team` sind die Rollen am Board, wie sie einmal aus der Tabelle in `ABLAUF.md` kamen; ohne `aufgabe` gilt der eingebaute Satz.
+`board` ist, was am Anfang am Board hängt; `gebaut_von` und `von` sind Schlüssel aus `personen`. Das Drehbuch ändert daran nichts, nur wer in der Vorführung etwas anklickt.
+Morgens (`--zeit 1`) hängen die Karten in Arbeit noch bei den Sitzungen von gestern: Unter „Team starten“ steht, welche mitkommt. Eine verwaiste Karte mit „An … geben“ zeigt `--zeit 82`, sobald jemand dort die Rolle des Testers bekommt, der mit Karte 16 schon gegangen ist.
+`sicherungen` darin sind die Sicherungen von früheren Tagen, als Unterschied zum Beginn des Tages: `ohne` nennt, was es damals noch nicht gab, `titel` und `spalten`, was anders war.
+`gemessen` an einer fertigen Karte ist, woraus ihre Zahlen entstehen: wann sie genommen, abgegeben, `wieder_offen` und fertig war, in Stunden vor dem Beginn des Tages, dazu `angehalten` in Sekunden, `nachrichten` und `gelesen` in Tokens; ohne `gelesen` ist es dort „nicht messbar“. Der Verbrauch kommt aus `antworten`, wie in der Ansicht „Verbrauch“. Die `sicherungen` müssen dazu passen.
+`aenderungen` am Board sind Änderungen am Ablauf (Spec 7.1), je mit ihren Fällen `vorher` und `nachher` oder mit der Zahl des Boards, an der sie gemessen wird. `pruefung` im `team` sind die Zeilen aus `PRUEFUNG.md`, die das Board noch nicht hat. `regeln` sind die Arbeitsregeln (Spec 6), ohne `von` die des Nutzers; mit `ab` schlägt sie jemand erst im Lauf des Tages vor. `wiederkehrend` sind die wiederkehrenden Karten (Spec 3.9): `jeden` ist `tag`, `woche` oder `monat`, `vor_stunden`, wann sie eingetragen wurden, `karte` die letzte, die daraus wurde. Fällig wird im Lauf des Tages keine. `auftraege` sind die Aufträge des Nutzers, `karten` die Nummern der Karten, die die Leitung daraus machte; ohne sie ist er noch neu. `aufgeteilt` ist, womit sie meldete, dass alle Wünsche darin Karten sind.
+`gespraeche` nennt je Person, was sie und der Nutzer einander schrieben: `art` heißt wie in der Schnittstelle (Spec 5), eine negative `sekunde` liegt vor dem Beginn des Tages, `dauer` ist, wie lange die Schritte bis dahin brauchten, und mit `fertig` endete ihr Zug.
+`antwort` sagt jeder, dem der Nutzer aus dem Büro schreibt, drei Sekunden später.
+`ueberschneidungen` nennt, wer von `ab` bis `bis` mit wem dieselben Dateien ändert. Eine davon ist `docs/STATUS.md`: Die ändern alle, also steht sie nicht in der Warnung.
+Mit `branches` statt `wer` sind es zwei Branches, an denen niemand sitzt und die beim Zusammenführen zusammenstoßen. Fünf solche Paare auf einmal werden ein Eintrag.
+`branches` eines Büros sind die Branches von früher für die Git-Ansicht, je mit ihren `commits`; die von heute ergeben sich aus dem `ablauf`. `uebernommen` heißt `ganz` oder `inhaltlich` (nach einem Squash), und `zusammengefuehrt` ist der Commit dazu in `main`.
+`forgejo` ist, was auf dem erfundenen Server eines Büros liegt: `origin`, offene `pull_requests` und die letzten `laeufe` auf dem Hauptbranch, `vor_stunden` wie oben. Zu sehen ist es erst, wenn man das Büro in der Git-Ansicht verbindet; dabei gilt jedes Token, und ins Netz geht nichts.
+`einblicke` sagen je Titel eines Commits (`satz`), was er ändert. Ohne `aenderung` ist eine Datei kein Text; `bild` nennt dann, welche Datei unter `medien` sie zeigt.
+`hilfsprogramme` in `last` sind die Shells, aus denen Godot gestartet ist. Sie laufen, solange jemand Godot hat.
+`helfer` sind die Aufträge an Codex und die Unteragenten: `fuer` nennt die Person, die sie geschickt hat (ohne weiß es niemand), `ab` und `bis` die Zeit, `ende`, wie es ausging. Die Tokens wachsen bis dahin gleichmäßig. `codex_limits` ist der Stand des anderen Abos.
+`warnungen` nennen einen Satz aus `shared/texts/` mit seinen Werten (`satz`, `werte`), denn sie sagt das Programm und nicht eine Person.
+`nur_in_datei` nennt die `rolle`, deren Übergabe von `ab` bis `bis` nur in einer alten Datei steht (ist gerade niemand mit ihr da, sagt der Hinweis das), `alte_dateien`, wann die alten Dateien nur noch wegzuräumen sind.
+`gestern` nennt Commits vom Vortag, den neuesten zuerst: `vor_stunden` zählt vom Beginn des Tages zurück.
+`zuletzt` nennt die Ordner, die „Büro eröffnen“ vorschlägt, den neuesten zuerst; wer schon ein Büro hat, fehlt dort. Der Ordnerdialog „wählt“ den ersten davon.
+Die Vereinsseite hat kein Team: Dort lässt sich „Team einrichten“ ausprobieren. Rollen und Regeln stehen danach nur im Speicher, bis das Programm endet. `tische` sagt, was dort auf dem Tisch einer Rolle steht, `{"Rolle": "ausstattung"}`.
+`dateien` nennt, was in den oberen zwei Ebenen eines Ordners liegt, Ordner mit `/` am Ende. Daran erkennt das Büro, was dort entsteht: Die Vereinsseite ist eine Webseite. Unter `zuletzt` stehen auch ein Spiel mit
+Klängen (Leuchtturm), Texte (Rezepte) und ein leerer Ordner (Fähre); eröffnet man sie, passt der Vorschlag dazu.
+`rollen_geaendert` ist, was der Nutzer an den Rollen ändern wollte, als sie noch in `ABLAUF.md` standen: Beim Start übernimmt das Büro es mit der Tabelle. `rollen_ausgeblendet` sind die, die er ausgeblendet hat. `teams` sind seine festen Teams, das Standardteam zuerst. `vorlagen` sind seine eigenen Vorlagen für den ersten Auftrag. `fortsetzbar` nennt je Büro die Sitzungen von früher, die sich fortsetzen lassen, die neueste zuerst. `fruehere` zählen dagegen nur noch im Verbrauch mit. Wen der Nutzer startet, der bleibt bis zum Ende dieses Tages; wer nach dem Drehbuch ging
+und fortgesetzt wird, macht dort weiter, wo das Drehbuch ihn wieder erwartet.
+
+`vortage` nennt die Tage davor, die der Tagesverlauf kennt: `vor_tagen` zählt zurück, `zu` nennt, von welcher bis zu welcher Sekunde das Büro an diesem Tag zu war. Jeder läuft ab wie heute; fehlt ein Tag dazwischen, war das Büro ganz zu.
+Die Commits aus `gestern` fehlen dort, denn sie kamen, als es schon zu war.
+
+`medien/<Name des Büros>` ist, was dessen Mediathek zeigt (Spec 3.11); die Vereinsseite hat mit Absicht keine. Bilder und Klänge sind selbst gemacht, `CREDITS.md` darin ist erfunden. `commits.json` nennt je Commit,
+aus welchem `ordner` er etwas geändert hat; `docs` entscheidet wie bei echten, von welcher Rolle er ist.
+Die Sprites decken das Format aus Spec 3.11 ab: `lotse` hat vier Bewegungen und beim Sterben eine größere Zelle, `rover` einen Turm und Scheinwerfer, `schlepper` zwei Regler und `wrap_rows`, `landung` ist dicht gepackt (`rects`),
+und `kuppel_work` und `kuppel_build` sind Szenen aus Stücken (`pieces`): Bei der Arbeit baut ein Kran in drei Stufen eine Kapsel, mit zwei Szenen im Leerlauf, einer anderen Schleife, einer Einlage, Klängen, `state` und `unload`. `kuppel` darunter hat mit Absicht keine JSON.
+`spiel/` und `daten/` darin sind erfundener Code, der manche Medien nennt und manche nicht, damit „Aufräumen“ von jeder Art etwas findet; `kiste_4` ist dafür eine Kopie, `kiste_5` viel zu groß.
+`funkfeuer.gif` bewegt sich, ebenso die beiden WebP in `probefilme`; mit `rover_faehrt.webm` sind das die vier Filme.
+`frueher/<Name des Büros>` stellt das Git der Mediathek nach: `fassungen.json` nennt je Fassung den Commit, seinen Ordner daneben und, wenn sie aus einem Branch kommt, dessen Namen. Der Rover hat zwei frühere und eine im Branch, der Hafen je eine, der Film eine frühere.
+`medien/en.json` nennt zu jedem Büro und jedem Titel darin den englischen (`--sprache en`); die Namen der Dateien bleiben.
+
+`--neuere-version` stellt eine neuere Version von Claude Code nach, bei der ein Zustand und die Tokens nicht mehr zu lesen sind, `--nach-absturz` ein Büro, das beim vorigen Mal abstürzte (Spec 3.14). Beides steht in `demo_diagnosis.py`, nicht im Drehbuch.
+
+`--erster-start` beginnt ohne Büro, wie beim allerersten Mal (Spec 12.2): `bereit` (ohne Angabe), `ohne-claude`, `ohne-anmeldung` oder `ohne-ordner`. Was dabei fehlt, steht in `demo_first_start.py`, nicht im Drehbuch.

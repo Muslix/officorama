@@ -1,0 +1,689 @@
+/* „Tagesverlauf“ über dem Raum und der Streifen „Während du weg warst“. */
+
+/* Unter dem Raum: links die Wege in den Tag, zum Team und zur Sicherung, dahinter das letzte Ereignis.
+   `office.mjs` lässt dort einen Rand frei. Rechts bleibt Platz für die Gäste ohne Tisch. */
+#below {
+  position: absolute;
+  left: 24px;
+  bottom: 6px;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  max-width: calc(100% - 260px);
+}
+
+#ways {
+  display: flex;
+  flex: none;
+  gap: 16px;
+}
+
+/* Reicht der Platz nicht, wird nur das Ereignis gekürzt. */
+#event {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+#building {
+  bottom: 30px;
+}
+
+#day {
+  --names: 176px;
+  /* Rechts ist Platz für die halbe letzte Uhrzeit und für eine Marke am Ende des Tages. */
+  --room: 30px;
+  --hatch: repeating-linear-gradient(-45deg, light-dark(#c9d3d3, #34434799) 0 1px, transparent 1px 6px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 24px 8px;
+  outline: none;
+}
+
+#day h2,
+#day h3,
+#day p {
+  margin: 0;
+}
+
+#day > .shut {
+  top: 2px;
+}
+
+#day > .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 40px;
+}
+
+#day h2 {
+  margin-right: 12px;
+  font: 600 16px/1.3 var(--display);
+}
+
+#day .date {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-width: 262px;
+}
+
+#day .date strong {
+  font: 700 20px/1.2 var(--display);
+}
+
+#day .date span {
+  color: var(--quiet);
+}
+
+#day .leaf {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#day .leaf:hover:not(:disabled) {
+  background: var(--track);
+}
+
+#day .leaf:disabled {
+  color: var(--line-strong);
+  opacity: 0.5;
+  cursor: default;
+}
+
+#day .leaf::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: solid currentcolor;
+  border-width: 0 0 2px 2px;
+  translate: 2px 0;
+  rotate: 45deg;
+}
+
+#day .leaf.on::before {
+  translate: -2px 0;
+  rotate: -135deg;
+}
+
+#day input {
+  width: 240px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+#day input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+#day .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 8px 0 6px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--quiet);
+  list-style: none;
+}
+
+#day .legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#day .sample {
+  width: 18px;
+  height: 10px;
+}
+
+#day .arbeitet {
+  background: var(--petrol);
+  fill: var(--petrol);
+}
+
+/* Der Nutzer war dran: dasselbe Bernstein wie überall. */
+#day .wartet_auf_dich {
+  background: var(--amber);
+  fill: var(--amber);
+}
+
+#day .hold {
+  background: var(--line-strong);
+  fill: var(--line-strong);
+}
+
+/* Wer frei ist, hat nur einen dünnen Strich: So unterscheidet er sich nicht allein durch die Farbe. */
+#day .frei {
+  background: linear-gradient(light-dark(#a9b8b9, #57696d), light-dark(#a9b8b9, #57696d)) center / 100% 4px no-repeat;
+  fill: light-dark(#a9b8b9, #57696d);
+}
+
+/* Nur ein Rahmen: Sie war da, aber was sie tat, ist nicht zu lesen. */
+#day .unbekannt {
+  border: 1px dashed var(--quiet);
+  fill: none;
+  stroke: var(--quiet);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+#day .gap {
+  background: var(--hatch);
+}
+
+#day .glyph {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: currentcolor;
+}
+
+#day .legend .glyph {
+  color: var(--text);
+}
+
+#day .roll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+#day .scale {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 22px;
+  padding-left: var(--names);
+  background: var(--background);
+}
+
+#day .hours,
+#day .signs,
+#day .zones {
+  position: relative;
+  height: 100%;
+  padding-right: var(--room);
+}
+
+#day .hours span {
+  position: absolute;
+  left: calc(var(--x) * (100% - var(--room)));
+  bottom: 3px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--quiet);
+  translate: -50%;
+}
+
+#day .plot {
+  position: relative;
+}
+
+#day .plot h3 {
+  padding: 10px 0 4px;
+  font: 600 15px/1.3 var(--display);
+}
+
+/* Stunden, Lücken und Meetings gehen durch alle Zeilen. */
+#day .under {
+  position: absolute;
+  inset: 0 var(--room) 0 var(--names);
+}
+
+#day .under i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+#day .under .hour {
+  border-left: 1px solid var(--line);
+}
+
+#day .under .meets {
+  border-left: 1px dashed var(--line-strong);
+}
+
+#day .under .now {
+  border-left: 2px solid var(--petrol);
+}
+
+#day .lines {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#day .line {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  align-items: center;
+  padding: 5px 0;
+}
+
+#day .line + .line {
+  border-top: 1px solid var(--line);
+}
+
+#day .line .whom {
+  min-width: 0;
+  padding: 0 14px 0 11px;
+  background: linear-gradient(var(--role), var(--role)) 0 center / 4px 26px no-repeat;
+}
+
+#day .line .name {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 600 14px/1.3 Onest, system-ui, sans-serif;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#day button.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#day .line small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--quiet);
+}
+
+#day .track {
+  min-width: 0;
+}
+
+#day .signs {
+  height: 20px;
+}
+
+#day .band {
+  margin-right: var(--room);
+}
+
+#day .band svg {
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+#day .messages {
+  position: relative;
+  height: 16px;
+}
+
+#day .messages > svg {
+  position: absolute;
+  top: 3px;
+  width: calc(100% - var(--room));
+  height: 10px;
+  overflow: visible;
+}
+
+#day .strokes {
+  stroke: var(--quiet);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+#day .sign {
+  position: absolute;
+  left: calc(var(--x) * (100% - var(--room)));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 26px;
+  height: 20px;
+  margin-left: -7px;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: 600 11px/1 Onest, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#day .sign:hover {
+  background: color-mix(in srgb, var(--petrol) 18%, transparent);
+}
+
+#day .sign.held {
+  background: color-mix(in srgb, var(--petrol) 32%, transparent);
+}
+
+#day .sign:focus-visible {
+  z-index: 1;
+  outline-offset: 0;
+}
+
+/* Bei den Nachrichten steht schon ein Strich je Stück; hier zählt nur die Fläche. */
+#day .messages .sign {
+  height: 16px;
+  margin-left: -3px;
+}
+
+#day .messages .sign > * {
+  display: none;
+}
+
+#day .tip {
+  position: absolute;
+  z-index: 3;
+  max-width: min(440px, 60%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 4px 16px rgb(20 40 50 / 0.2);
+  max-height: calc(100% - 8px);
+  overflow: hidden;
+  font-size: 13px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+#day .tip.pinned {
+  max-height: min(280px, 60%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 8px;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+
+#day .tip p + p {
+  margin-top: 4px;
+}
+
+#day .tip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#day .tip li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 18px;
+}
+
+#day .tip li + li {
+  margin-top: 4px;
+}
+
+/* Wer eine Nachricht ganz liest, braucht dafür Platz. */
+#day .tip:has(.unfolded) {
+  width: 600px;
+  max-width: 60%;
+  max-height: min(480px, 100% - 8px);
+}
+
+#day .tip .rest,
+#day .note {
+  color: var(--quiet);
+}
+
+#day > .nothing {
+  padding: 14px 0 10px;
+}
+
+#day .note {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+#day .hits {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+#day .hits li + li {
+  border-top: 1px solid var(--line);
+}
+
+#day .hit {
+  display: flex;
+  gap: 26px;
+  padding: 7px 8px;
+}
+
+#day .hit .when {
+  flex: none;
+  align-self: start;
+  width: 108px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--petrol);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#day .hit .when:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#day .hit .where {
+  flex: none;
+  width: 130px;
+  overflow: hidden;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Auch hier steht das Dreieck im Zwischenraum. */
+#day .hit .unfold {
+  width: calc(100% + 14px);
+  margin-left: -14px;
+}
+
+#day .hit .fold,
+#day .hit > .whole {
+  flex: 1;
+  min-width: 0;
+  max-width: 900px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Über dem Raum, nie darauf: Er rückt nach unten, solange der Streifen dasteht. */
+#absence {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  gap: 4px 28px;
+  align-items: start;
+  margin: 0 24px 10px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+#absence h2,
+#absence h3,
+#absence p {
+  margin: 0;
+}
+
+#absence h2 {
+  margin-bottom: 2px;
+  font: 650 17px/1.3 var(--display);
+}
+
+#absence .span,
+#absence .spent {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+#absence > .nothing {
+  grid-area: 1 / 2;
+}
+
+#absence .columns-of-absence {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 28px;
+}
+
+#absence h3 {
+  margin-bottom: 2px;
+  font: 600 14px/1.5 Onest, system-ui, sans-serif;
+}
+
+/* Offene Fragen warten auf ihn, das ist Bernstein. */
+#absence .fragen h3 {
+  color: var(--amber);
+}
+
+/* Zwei Einträge stehen ganz da, der dritte angeschnitten: So sieht man, dass die Spalte rollt. */
+#absence ul {
+  /* Zwei Einträge mit je zwei Zeilen Text und vom dritten die halbe erste Zeile. */
+  max-height: 124px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+#absence .news {
+  display: block;
+  width: 100%;
+  padding: 1px 4px 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+#absence .news:not(:disabled) {
+  cursor: pointer;
+}
+
+#absence .news:not(:disabled):hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#absence .news:focus-visible {
+  outline-offset: -2px;
+}
+
+#absence .news strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 400;
+  line-height: 1.35;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+#absence .news span {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--quiet);
+}
+
+#absence .press {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+#absence .press .read {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--petrol);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-height: 800px) {
+  #absence {
+    margin-bottom: 6px;
+    padding-block: 7px 8px;
+  }
+
+  #absence ul {
+    max-height: 89px;
+  }
+
+  /* So stehen auch hier zwei Einträge ganz da; der volle Text steht im Hinweis. */
+  #absence .news strong {
+    -webkit-line-clamp: 1;
+  }
+
+  #day .line {
+    padding-block: 2px;
+  }
+}
+
+@media (max-width: 1500px) {
+  #day {
+    --names: 156px;
+  }
+}

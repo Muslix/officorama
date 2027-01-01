@@ -1,0 +1,653 @@
+[
+  {
+    "name": "einstieg",
+    "description": "Was du zum Anfangen brauchst.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "aufgaben",
+    "description": "Was für dich ansteht.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spalte": {
+          "enum": [
+            "ideen",
+            "als_naechstes",
+            "in_arbeit",
+            "pruefen",
+            "fertig"
+          ],
+          "description": "Stattdessen alles darin"
+        },
+        "ab": {
+          "type": "integer"
+        },
+        "auftrag": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "karte",
+    "description": "Karte, Frage oder Wissen ganz lesen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "alles": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "nummer"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "nehmen",
+    "description": "Karte übernehmen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nummer"
+      ]
+    }
+  },
+  {
+    "name": "melden",
+    "description": "Stand oder Entscheidung zur Karte.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "uebergabe": {
+          "type": "boolean",
+          "description": "An die nächste Sitzung: was fertig ist, fehlt, zu beachten ist. `nummer` 0: für die Rolle"
+        },
+        "aufgeteilt": {
+          "type": "integer",
+          "description": "Auftrag"
+        },
+        "dateien": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "abgeben",
+    "description": "Fertige Karte prüfen lassen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "bemerkung": {
+          "type": "string"
+        },
+        "zurueck": {
+          "type": "boolean",
+          "description": "Unfertig zurücklegen"
+        },
+        "dateien": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "nummer"
+      ]
+    }
+  },
+  {
+    "name": "pruefen",
+    "description": "Karte eines anderen beurteilen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "gut": {
+          "type": "boolean"
+        },
+        "grund": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "nummer",
+        "gut"
+      ]
+    }
+  },
+  {
+    "name": "vorschlagen",
+    "for": "team",
+    "description": "Dem Nutzer eine Idee vorschlagen. Lies vorher `aufgaben` mit `spalte: ideen`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "titel": {
+          "type": "string"
+        },
+        "nutzen": {
+          "type": "string",
+          "description": "Was der Nutzer davon hat"
+        },
+        "aufwand": {
+          "enum": [
+            "klein",
+            "mittel",
+            "gross"
+          ]
+        },
+        "erster_schritt": {
+          "type": "string"
+        },
+        "beschreibung": {
+          "type": "string"
+        },
+        "fertig_wenn": {
+          "type": "string"
+        },
+        "dateien": {
+          "type": "array"
+        },
+        "braucht": {
+          "type": "array",
+          "description": "12, oder \"12: Ja\": nur bei Ja frei"
+        }
+      },
+      "required": [
+        "titel"
+      ]
+    }
+  },
+  {
+    "name": "fragen",
+    "description": "Dem Nutzer eine Frage hinlegen. Wer die Antwort braucht, fragt selbst.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "frage": {
+          "type": "string"
+        },
+        "antworten": {
+          "type": "array",
+          "description": "Zwei bis vier"
+        },
+        "empfehlung": {
+          "type": "string",
+          "description": "Eine davon, wörtlich"
+        },
+        "hintergrund": {
+          "type": "string"
+        },
+        "karte": {
+          "type": "integer"
+        },
+        "dateien": {
+          "type": "array",
+          "description": "Bild, Film, Klang"
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rolle"
+        }
+      },
+      "required": [
+        "frage",
+        "antworten",
+        "empfehlung"
+      ]
+    }
+  },
+  {
+    "name": "wissen",
+    "description": "Entscheidungen, Techniken, Stolperfallen suchen, oder mit `titel` eintragen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "suche": {
+          "type": "string"
+        },
+        "titel": {
+          "type": "string"
+        },
+        "art": {
+          "enum": [
+            "technik",
+            "stolperfalle"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "beleg": {
+          "type": "string"
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rollen"
+        },
+        "ueberholt": {
+          "type": "integer",
+          "description": "Nummer, die nicht mehr gilt"
+        }
+      }
+    }
+  },
+  {
+    "name": "aufgefallen",
+    "description": "Melden, was andere wissen sollten. Ohne `punkte`: lesen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "punkte": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "art": {
+                "enum": [
+                  "jetzt",
+                  "technik",
+                  "stolperfalle",
+                  "ablauf"
+                ],
+                "description": "jetzt: trifft `fuer` sofort, ablauf: fürs Meeting"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "beleg": {
+                "type": "string",
+                "description": "Zeit, Fehler, Commit"
+              },
+              "fuer": {
+                "type": "string",
+                "description": "Rollen"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "anlegen",
+    "for": "lead",
+    "description": "Eine Karte anlegen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "titel": {
+          "type": "string"
+        },
+        "beschreibung": {
+          "type": "string"
+        },
+        "fertig_wenn": {
+          "type": "string"
+        },
+        "dateien": {
+          "type": "array"
+        },
+        "braucht": {
+          "type": "array"
+        },
+        "spalte": {
+          "enum": [
+            "ideen",
+            "als_naechstes"
+          ]
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rolle"
+        },
+        "auftrag": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "titel"
+      ]
+    }
+  },
+  {
+    "name": "ordnen",
+    "for": "lead",
+    "description": "Eine Karte verteilen, umsortieren, zurückstellen, zurückholen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "spalte": {
+          "enum": [
+            "ideen",
+            "als_naechstes"
+          ]
+        },
+        "prioritaet": {
+          "enum": [
+            "dringend",
+            "hoch",
+            "normal",
+            "niedrig"
+          ]
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rolle, leer: niemand"
+        },
+        "vor": {
+          "type": "integer"
+        },
+        "nach": {
+          "type": "integer"
+        },
+        "braucht": {
+          "type": "array",
+          "description": "Statt der bisherigen. \"12: Ja\": nur bei Ja frei"
+        },
+        "grund": {
+          "type": "string"
+        },
+        "auftrag": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nummer"
+      ]
+    }
+  },
+  {
+    "name": "regeln",
+    "description": "Alle Arbeitsregeln für dich.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "regel_vorschlagen",
+    "for": "lead",
+    "description": "Dem Nutzer eine Arbeitsregel vorschlagen. Sie gilt erst mit seinem Ja.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rollen, leer: alle"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "regel_entscheiden",
+    "for": "lead",
+    "description": "Über die Änderung aus dem Meeting entscheiden, wenn der Nutzer es dir überlässt. Ohne Angaben: lesen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "nummer": {
+          "type": "integer"
+        },
+        "gut": {
+          "type": "boolean"
+        },
+        "was": {
+          "type": "string"
+        },
+        "fuer": {
+          "type": "string"
+        },
+        "grund": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "zahlen",
+    "for": "examiner",
+    "description": "Was fertige Karten brauchten und ob Änderungen am Ablauf geholfen haben.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "aenderung": {
+          "type": "integer",
+          "description": "Nur diese, mit allen Fällen"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "aenderung",
+    "for": "examiner",
+    "description": "Eine Änderung am Ablauf eintragen, mit dem, woran man sie misst. Mit `nummer` nur ein Hinweis zu einer bestehenden.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "was": {
+          "type": "string"
+        },
+        "gemessen_an": {
+          "type": "string",
+          "description": "dauer, als_naechstes, in_arbeit, pruefen, auf_dich, wieder_offen, nachrichten, verbrauch oder gelesen zählt das Board je Karte. Sonst in Worten, was du selbst zählst"
+        },
+        "je": {
+          "type": "string",
+          "description": "Wenn du selbst zählst: je Test, je Lieferung"
+        },
+        "vorher": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fall": {
+                "type": "string"
+              },
+              "wert": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fall",
+              "wert"
+            ]
+          },
+          "description": "Wenn du selbst zählst: die Fälle davor"
+        },
+        "ab_faellen": {
+          "type": "integer",
+          "description": "Urteil ab so vielen Fällen danach, sonst 5"
+        },
+        "besser": {
+          "enum": [
+            "weniger",
+            "mehr"
+          ]
+        },
+        "seit": {
+          "type": "string",
+          "description": "Sonst ab jetzt"
+        },
+        "hinweis": {
+          "type": "string",
+          "description": "Was sich sonst geändert hat"
+        },
+        "nummer": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  {
+    "name": "fall",
+    "for": "examiner",
+    "description": "Einen selbst gezählten Fall eintragen, oder mit `nummer` und `zaehlt_nicht` einen herausnehmen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "aenderung": {
+          "type": "integer"
+        },
+        "fall": {
+          "type": "string"
+        },
+        "wert": {
+          "type": "number"
+        },
+        "nummer": {
+          "type": "integer"
+        },
+        "zaehlt_nicht": {
+          "type": "string",
+          "description": "Warum, leer: zählt wieder"
+        }
+      },
+      "required": [
+        "aenderung"
+      ]
+    }
+  },
+  {
+    "name": "meeting",
+    "for": "chair",
+    "description": "Das laufende Meeting leiten. Ohne Angaben: was auszuwerten ist. Mit `zusammenfassung`: das Ergebnis eintragen, höchstens eine Änderung.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "zusammenfassung": {
+          "type": "string",
+          "description": "Was die Beiträge sagen, in ein, zwei Sätzen"
+        },
+        "widersprueche": {
+          "type": "string",
+          "description": "Wo sie sich widersprechen"
+        },
+        "urteil": {
+          "type": "string",
+          "description": "Ob half, was zur Probe läuft, und woran man es sieht"
+        },
+        "was": {
+          "type": "string",
+          "description": "Die Änderung als Regel, ein Satz, höchstens 200 Zeichen"
+        },
+        "fuer": {
+          "type": "string",
+          "description": "Rollen mit Komma, leer: alle"
+        },
+        "gemessen_an": {
+          "type": "string",
+          "description": "dauer, als_naechstes, in_arbeit, pruefen, auf_dich, wieder_offen, nachrichten, verbrauch oder gelesen zählt das Board je Karte. Sonst in Worten"
+        },
+        "je": {
+          "type": "string",
+          "description": "Sonst in Worten: je Test, je Lieferung"
+        },
+        "vorher": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fall": {
+                "type": "string"
+              },
+              "wert": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "fall",
+              "wert"
+            ]
+          },
+          "description": "Und die Fälle davor"
+        },
+        "ab_faellen": {
+          "type": "integer",
+          "description": "Urteil ab so vielen Fällen danach, sonst 5"
+        },
+        "besser": {
+          "enum": [
+            "weniger",
+            "mehr"
+          ]
+        },
+        "beitraege": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Aus diesen entstand sie"
+        },
+        "schliessen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nummer": {
+                "type": "integer"
+              },
+              "grund": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nummer",
+              "grund"
+            ]
+          },
+          "description": "Beiträge, die sich erledigt haben. Der Rest bleibt vorgemerkt"
+        }
+      }
+    }
+  }
+]

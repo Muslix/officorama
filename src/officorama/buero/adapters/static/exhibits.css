@@ -1,0 +1,246 @@
+/* Kacheln unter einem Text am Board (Spec 3.9) und klein in „Für dich“ und der Karte einer Person. Abspielknöpfe: `media.css`. */
+.exhibits {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  container: exhibits / inline-size;
+}
+
+:is(.exhibits, .peek, .exhibits .screen, .exhibit .choice, .wondering, .mentions)[hidden] {
+  display: none;
+}
+
+.exhibit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.exhibit-press,
+.peek {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.exhibit-press, .peek):hover {
+  border-color: var(--petrol);
+}
+
+.exhibit-press:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+:is(.exhibit, .peek) .thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 84px;
+  height: 56px;
+  border-radius: 5px;
+  background: light-dark(#dfe6e6, #263236);
+  overflow: hidden;
+}
+
+.peek .thumb {
+  width: 48px;
+  height: 36px;
+}
+
+.peek .thumb[hidden] {
+  display: none;
+}
+
+:is(.exhibit, .peek) .thumb :is(img, video) {
+  max-width: 100%;
+  max-height: 100%;
+  opacity: 0;
+}
+
+:is(.exhibit, .peek) .thumb.ready :is(img, video) {
+  opacity: 1;
+}
+
+/* Was kein Bild hat, und solange es fehlt: sein Zeichen. */
+:is(.exhibit, .peek) .thumb:not(.ready)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  background: var(--quiet);
+  mask: url("symbols/picture.svg") center / contain no-repeat;
+}
+
+:is(.exhibit, .peek) .thumb[data-kind="klang"]::before {
+  mask-image: url("symbols/sound.svg");
+}
+
+:is(.exhibit, .peek) .thumb[data-kind="film"]::before {
+  mask-image: url("symbols/film.svg");
+}
+
+/* Ein kleines Dreieck wie auf einem Abspielknopf: Hier bewegt sich etwas. */
+:is(.exhibit, .peek) .moving-mark {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+:is(.exhibit, .peek) .thumb.moves .moving-mark {
+  display: grid;
+}
+
+:is(.exhibit, .peek) .moving-mark::before {
+  content: "";
+  border: solid transparent;
+  border-width: 4px 0 4px 6px;
+  border-left-color: var(--petrol);
+  translate: 1px 0;
+}
+
+.exhibit .called {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.exhibit .called strong,
+.peek .called {
+  overflow-wrap: anywhere;
+}
+
+.peek .called {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.exhibit .called .hint {
+  color: var(--quiet);
+}
+
+.exhibit .called .remark {
+  font-weight: 600;
+}
+
+.exhibit .called span:empty {
+  display: none;
+}
+
+.exhibit .screen {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.exhibit .screen > :is(img, canvas, video) {
+  justify-self: center;
+  max-width: 100%;
+  max-height: min(60vh, 520px);
+  border-radius: 6px;
+}
+
+.exhibits .playing {
+  flex-wrap: wrap;
+}
+
+.exhibits .playing input[type="range"] {
+  flex: 1 1 90px;
+}
+
+.exhibits .choice {
+  justify-self: start;
+  height: auto;
+  min-height: 30px;
+  padding-block: 4px;
+  text-align: left;
+}
+
+.exhibits .play {
+  text-align: center;
+}
+
+.asking > .exhibits {
+  padding-bottom: 8px;
+}
+
+.exhibit .said {
+  margin: 0;
+  font-size: 13px;
+}
+
+.exhibit .said:empty {
+  display: none;
+}
+
+.asking > .peek,
+.wondering .peek {
+  margin-top: 8px;
+}
+
+#card .wondering li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wondering ul,
+.mentions ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mentions .link {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.mentions h4 {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.mentions .link {
+  font-weight: 400;
+}
+
+/* In der schmalen Spalte der Fragen steht das Bild über seinem Namen. */
+@container exhibits (max-width: 230px) {
+  .exhibit-press {
+    display: grid;
+  }
+
+  .exhibit .thumb {
+    width: 100%;
+    height: 88px;
+  }
+}
+
+/* Wer sich in einer Frage etwas ansieht, braucht Platz dafür: Ihre Spalte wird so lange breiter. */
+.kanban .lanes:has(.fragen .exhibit.shown) {
+  grid-template-columns: minmax(340px, 2.2fr) repeat(5, minmax(156px, 1fr));
+}

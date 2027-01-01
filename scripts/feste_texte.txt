@@ -1,0 +1,2 @@
+# Dateien, in denen noch feste deutsche Texte stehen, und wie viele (ADR 0024). Die Liste wird nur kürzer:
+# Neue Texte gehören in beide Kataloge. Nach einem Umzug: uv run python scripts/check_texts.py --kuerzen

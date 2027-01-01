@@ -1,0 +1,156 @@
+/* Der allererste Start: links der leere Raum und was das Büro liest, rechts der Weg zum ersten Ordner. */
+
+#empty.first {
+  grid-template: minmax(180px, 1fr) auto / minmax(0, 1fr) minmax(0, 560px);
+  align-items: start;
+  gap: 16px 48px;
+  padding: 8px 56px 20px 24px;
+  overflow-y: auto;
+}
+
+#empty.first .empty-room {
+  min-height: 180px;
+}
+
+/* Was erst mit einem Büro etwas sagt, fehlt hier: Wer neu ist, soll nur die Schritte sehen. Ist etwas nicht lesbar,
+   bleibt das stehen. */
+body:has(#empty.first) :is(#overview:has(#outages[hidden]), #overview > :not(#outages), #below, footer) {
+  display: none;
+}
+
+#empty.first .invitation {
+  grid-area: 1 / 2 / span 2 / auto;
+  max-height: none;
+  overflow: visible;
+}
+
+#empty.first .invitation > p:not(.no-project) {
+  margin-bottom: 12px;
+}
+
+.promises {
+  padding-left: 16px;
+}
+
+.promises h2 {
+  margin: 0 0 6px;
+  font: 600 16px/1.3 var(--display);
+}
+
+.promises ol {
+  display: grid;
+  gap: 4px;
+  max-width: 72ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+/* Zu zweit nebeneinander: So passt alles ohne Rollen in ein kleines Fenster. */
+#empty.first .folders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+  margin-right: 0;
+}
+
+/* Feine Linien trennen die Zeilen, keine Kästen. */
+.first-steps .step {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 42px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.first-steps :is(h3, p),
+.invitation .folder-step {
+  margin: 0;
+}
+
+.first-steps h3,
+.invitation .folder-step {
+  font: 600 14px/1.4 Onest, system-ui, sans-serif;
+}
+
+.first-steps p {
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.first-steps .switch {
+  justify-self: start;
+}
+
+/* Was fehlt, wartet auf den Nutzer. */
+.first-steps [data-state="missing"] .standing {
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.first-steps [data-state="there"] .standing {
+  color: var(--petrol);
+}
+
+.first-steps [data-state] .standing,
+.first-steps :is(.how, .command) {
+  grid-column: 2 / -1;
+}
+
+.first-steps code {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--track);
+  color: var(--text);
+}
+
+/* Unter dem, was fehlt, bündig mit den Sätzen dort. */
+.first-steps > .choice {
+  margin: 2px 0 12px 126px;
+}
+
+.first-steps .said {
+  font-size: 13px;
+}
+
+.first-steps .said:empty {
+  display: none;
+}
+
+.first-steps .said.trouble {
+  color: var(--red);
+}
+
+.invitation .folder-step {
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+#empty .invitation .no-project {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* In der Vorführung neben dem echten Büro: eine ruhige Zeile mit dem Weg zurück. */
+#visit {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0 24px 10px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+#visit a {
+  flex: none;
+  font-weight: 600;
+  color: var(--petrol);
+}

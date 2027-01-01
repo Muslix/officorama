@@ -1,0 +1,38 @@
+# Kodierung, Zeilenenden und Einrückung für alle Editoren (ADR 0011).
+# Geprüft mit scripts/check_editorconfig.py (in scripts/ci.sh docs).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Python und was ruff, Alembic und uv mit vier Leerzeichen schreiben
+[*.{py,pyi,toml,ini,cfg,mako}]
+indent_size = 4
+
+# Markdown: Listen rücken je nach Marker ein („1. “ braucht drei Leerzeichen)
+[*.md]
+indent_size = unset
+
+# Make verlangt Tabs
+[{Makefile,*.mk}]
+indent_style = tab
+
+# Windows PowerShell 5.1 erkennt UTF-8 nur am BOM, cmd liest die Startdatei mit CRLF
+[*.ps1]
+charset = utf-8-bom
+indent_size = 4
+
+[*.bat]
+end_of_line = crlf
+
+# Fremde, minifizierte Dateien unverändert lassen (Herkunft in HERKUNFT.md)
+[*.min.{js,css}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset

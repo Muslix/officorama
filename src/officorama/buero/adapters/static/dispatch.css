@@ -1,0 +1,38 @@
+/* Nächste Aufgabe von selbst (Spec 8): der Schalter mit zwei Grenzen und der Abschnitt in der Karte. */
+.dispatch .limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  margin-top: 10px;
+}
+
+.dispatch .quantity {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.dispatch .quantity input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.dispatch .choice {
+  margin-top: 10px;
+}
+
+.next-card .choice {
+  margin-top: 8px;
+}
+
+:is(.dispatch, .next-card) .said:empty {
+  display: none;
+}

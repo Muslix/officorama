@@ -1,0 +1,68 @@
+## --help
+usage: officorama [-h] {messen,weiter,fenster,start,pruefen} ...
+
+positional arguments:
+  {messen,weiter,fenster,start,pruefen}
+    messen              measure the load of each session once and print it
+    weiter              resume all sessions on hold
+    fenster             shows every hidden terminal, even when no office is running (Windows only)
+    start               start the office
+    pruefen             numbers for a period, for the examiner session
+
+options:
+  -h, --help            show this help message and exit
+## messen --help
+usage: officorama messen [-h]
+
+options:
+  -h, --help  show this help message and exit
+## weiter --help
+usage: officorama weiter [-h]
+
+options:
+  -h, --help  show this help message and exit
+## fenster --help
+usage: officorama fenster [-h]
+
+options:
+  -h, --help  show this help message and exit
+## start --help
+usage: officorama start [-h] [--port PORT] [--vorfuehrung] [--zeit SECONDS] [--sprache {de,en}]
+                        [--ohne-board] [--neuere-version] [--nach-absturz] [--neue-fassung]
+                        [--erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]]
+                        [--nach-meetings] [--fenster] [--nach-update]
+
+options:
+  -h, --help            show this help message and exit
+  --port PORT
+  --vorfuehrung, --demo
+                        made-up data instead of the real sessions
+  --zeit SECONDS        stop the demo at this point, for pictures and tests
+  --sprache, --language {de,en}
+                        begin the demo in this language, for pictures and tests
+  --ohne-board          the demo with an empty board, the tasks are still in AUFGABEN.md
+  --neuere-version      the demo with a version that has not been tested
+  --nach-absturz        the demo after a crash of the office
+  --neue-fassung        the demo with a new version of Officorama
+  --erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]
+                        the demo from the first start, with no office yet, and what is missing
+  --nach-meetings       the demo after three meetings on the board
+  --fenster             with its own window and no console, for “Officorama starten.bat” (Windows
+                        only)
+  --nach-update         with --fenster: keep a window that is already open
+## pruefen --help
+usage: officorama pruefen [-h] [--von TIME] [--bis TIME] [--vergleich [TIME]] [--wort WORT]
+                          [--ordner ORDNER] [--runden] [--json]
+
+Counts from transcripts and Git what happened in a period. Does not judge.
+
+options:
+  -h, --help          show this help message and exit
+  --von TIME          beginning, included
+  --bis TIME          end, not included (now)
+  --vergleich [TIME]  compare with the period of the same length just before, or with the one
+                      starting at TIME
+  --wort WORT         count messages with this word, can be repeated
+  --ordner ORDNER     folder of the project (otherwise the project you are in)
+  --runden            show the numbers stored at each meeting
+  --json              JSON instead of Markdown

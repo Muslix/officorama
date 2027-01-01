@@ -1,0 +1,286 @@
+/* „Feierabend“ über dem Raum: links wer Bescheid bekommt, rechts die Worte; danach wie weit jeder ist. Zeilen und Rahmen wie bei
+   „Team einrichten“ (founding.css). */
+
+.evening-view .body {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+
+.evening-view .before {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: 330px minmax(0, 640px);
+  gap: 24px;
+  width: 100%;
+  min-height: 0;
+}
+
+.evening-view .meeting[hidden],
+.evening-view .home[hidden],
+.evening-view .home small:empty,
+.evening-view .meeting p:empty,
+.evening-view .before[hidden],
+.evening-view .after[hidden],
+.evening-view .foreign[hidden],
+.evening-view .others[hidden],
+.evening-view .wording[hidden] {
+  display: none;
+}
+
+.evening-view .left {
+  grid-template-rows: minmax(0, max-content);
+}
+
+.evening-view h3,
+.evening-view p {
+  margin: 0;
+}
+
+.evening-view .right {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  align-items: start;
+  gap: 12px;
+  max-height: 100%;
+  padding: 16px 20px 18px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.evening-view .right > * {
+  flex: none;
+}
+
+/* Auch in einem kleinen Fenster immer zu sehen. */
+.evening-view .right > .main-button {
+  position: sticky;
+  bottom: 0;
+}
+
+.evening-view .after {
+  flex: 0 1 auto;
+  width: min(100%, 820px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.evening-view .after > .choosing {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.evening-view .after > .row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.evening-view .meeting {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 14px;
+}
+
+.evening-view .meeting strong {
+  flex: 1 1 auto;
+}
+
+.evening-view .foreign,
+.evening-view .others {
+  margin-top: 16px;
+}
+
+.evening-view .team-roles label > span {
+  display: grid;
+}
+
+.evening-view .doing,
+.evening-view .hint,
+.evening-view .lacks,
+.evening-view small {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.evening-view .foreign li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.evening-view .others li {
+  display: grid;
+  justify-items: start;
+}
+
+.evening-view .foreign strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evening-view .foreign .quiet-button {
+  flex: none;
+}
+
+.evening-view .wording {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-weight: 600;
+}
+
+.evening-view textarea {
+  field-sizing: content;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  max-height: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: none;
+}
+
+.evening-view .minutes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evening-view .minutes input {
+  width: 72px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.evening-view .home {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px;
+  cursor: pointer;
+}
+
+.evening-view .home > span {
+  display: grid;
+}
+
+.evening-view .home input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--petrol);
+}
+
+.evening-view .progress .top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.evening-view .top .quiet-button,
+.evening-view .others .quiet-button {
+  min-width: 0;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--line-strong);
+}
+
+.evening-view .stage {
+  flex: none;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.evening-view .fertig .stage,
+.evening-view .geht .stage,
+.evening-view .zu_hause .stage {
+  color: var(--petrol);
+}
+
+/* Wer den Abend aufhält, steht oben und fällt auf. */
+.evening-view .holds {
+  margin-bottom: 6px;
+  outline: 1px solid var(--amber);
+  outline-offset: -1px;
+}
+
+.evening-view .why {
+  font-size: 14px;
+}
+
+.evening-view .why:empty,
+.evening-view .lacks:empty,
+.evening-view .handles:empty {
+  display: none;
+}
+
+.evening-view .lacks {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.evening-view .lacks li {
+  padding: 0;
+  background: none;
+}
+
+.evening-view .handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+
+.evening-view .light {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  font-size: 14px;
+}
+
+.evening-view .light.ready {
+  background: color-mix(in srgb, var(--petrol) 14%, transparent);
+}
+
+@container (width < 720px) {
+  .evening-view .before {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden auto;
+  }
+
+  .evening-view .before > .right {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,157 @@
+/* Das Meeting: die Leiste am Raum, solange es läuft, Schilder und Sprechblasen am Tisch und das Ganze als Text. */
+
+/* Rechts unten neben dem Raum ist immer Platz, solange sie schmal bleibt, und der Besprechungstisch ist gleich darüber. */
+#meeting-bar {
+  position: absolute;
+  right: 24px;
+  bottom: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 10px 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(20 40 50 / 0.16), 0 3px 10px rgb(20 40 50 / 0.12);
+}
+
+#meeting-bar[hidden] {
+  display: none;
+}
+
+#meeting-bar p {
+  display: grid;
+  grid-column: 1 / -1;
+  margin: 0 4px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+#meeting-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+/* „Pause“ und „Weiter“ sind gleich breit: Sonst rutschen die anderen Knöpfe unter dem Zeiger weg. */
+#meeting-bar .choice:first-of-type {
+  min-width: 76px;
+}
+
+.people.meeting .tag span:empty {
+  display: none;
+}
+
+.speech.long {
+  max-width: 300px;
+}
+
+.speech.long span {
+  -webkit-line-clamp: 7;
+}
+
+#meeting-list .note + .row {
+  margin-top: 12px;
+}
+
+#meeting-list .worth {
+  margin-top: 16px;
+}
+
+#meeting-list [hidden] {
+  display: none;
+}
+
+/* Als Text */
+#minutes .body {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 20px max(24px, calc(50% - 380px));
+  overflow: hidden auto;
+  background: var(--surface);
+  hyphens: auto;
+  hyphenate-limit-chars: 13 5 4;
+  overflow-wrap: anywhere;
+}
+
+#minutes .body[hidden],
+#minutes [hidden] {
+  display: none;
+}
+
+#minutes h3 {
+  padding: 0;
+}
+
+#minutes .decision {
+  padding: 14px 18px 16px;
+  border-radius: 10px;
+  background: light-dark(#0f5c5e, #dcebea);
+  color: light-dark(#ffffff, #14282a);
+}
+
+#minutes .decision p {
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* Noch nicht entschieden, darum nur ein Rahmen. */
+#minutes .proposal {
+  border: 1.5px dashed var(--petrol);
+  background: none;
+  color: var(--text);
+}
+
+#minutes .proposal .note {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+#minutes ol {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#minutes li {
+  padding: 0 0 0 14px;
+  border-top: 0;
+  border-left: 4px solid var(--role);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#minutes .author {
+  color: var(--text);
+  font-weight: 600;
+}
+
+#minutes .text {
+  font-weight: 400;
+}
+
+#minutes .silent .text {
+  color: var(--quiet);
+}
+
+/* Die beschlossene Änderung am schwarzen Brett: petrol wie im Raum, damit sie zwischen den Zetteln auffällt. */
+.board-view .felt li.decision {
+  background: light-dark(#0f5c5e, #dcebea);
+}
+
+/* Die Nadel der Leitung wäre darauf nicht zu sehen. */
+.board-view .felt li.decision::before {
+  background: light-dark(#dcebea, #0f5c5e);
+}
+
+.board-view .felt li.decision,
+.board-view .felt li.decision :is(p, dt, dd, span, button.author) {
+  color: light-dark(#ffffff, #14282a);
+}
