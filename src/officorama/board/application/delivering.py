@@ -8,7 +8,7 @@ from datetime import datetime
 
 from officorama.board.domain.actors import THE_OFFICE, Actor, Meant
 from officorama.board.domain.card import Column
-from officorama.board.domain.dispatch import MATTERS, Dispatch, dispatch_of, fits
+from officorama.board.domain.dispatch import MATTERS, Dispatch, Ready, dispatch_of, fits
 from officorama.board.domain.history import Entry, What
 from officorama.board.domain.rules import held_by
 from officorama.board.ports.store import Sheet, Store
@@ -32,9 +32,10 @@ class Delivering:
         to: Actor,
         crew: Collection[Actor],
         spared: Collection[str] = (),
+        may_go: Callable[[Ready, Dispatch], bool] = lambda _card, _dispatch: True,
     ) -> bool:
         """`False`, wenn sie inzwischen niemandem mehr zuzustellen ist oder `to` schon etwas hat.
-        `spared`: siehe `checkers`."""
+        `spared`: siehe `checkers`. `may_go` fragt es zuletzt, mit dem Board von jetzt."""
         with self._store.changing(office) as sheet:
             dispatch = _dispatch(sheet)
             card = next((each for each in dispatch.ready if each.number == number), None)
@@ -42,6 +43,8 @@ class Delivering:
                 each.to.id == to.id for each in dispatch.out
             )
             if card is None or busy or not fits(card, to, crew, spared):
+                return False
+            if not may_go(card, dispatch):
                 return False
             self._note(sheet, number, to, What.DELIVERED)
         return True
@@ -72,11 +75,26 @@ class Delivering:
             card = ready.get(number)
             if card is None or not card.troubled or card.with_lead:
                 return False
-            if not card.checking:
-                known = sheet.contents().cards[number]
-                sheet.save_cards((replace(known, meant_for=Meant(lead)),))
-            self._note(sheet, number, THE_OFFICE, What.TO_LEAD)
+            self._pass_to_lead(sheet, card, lead)
         return True
+
+    def waited(self, office: str, number: int, files: str, lead: str = LEAD) -> bool:
+        """Sie wartete zu lange auf `files`. Auch eine, die schon für die Leitung ist, geht danach
+        hinaus."""
+        with self._store.changing(office) as sheet:
+            ready = {each.number: each for each in _dispatch(sheet).ready}
+            card = ready.get(number)
+            if card is None or card.held_back is None:
+                return False
+            self._pass_to_lead(sheet, card, lead, files)
+        return True
+
+    def held_back(self, office: str, number: int, files: str) -> bool:
+        """Ab jetzt zählt, wie lange sie nur wegen `files` wartet."""
+        return self._mark(office, number, What.HELD_BACK, files)
+
+    def let_go(self, office: str, number: int) -> bool:
+        return self._mark(office, number, What.LET_GO)
 
     def to_nobody(self, office: str, number: int, person: str) -> bool:
         """`person` bekommt keine Karten mehr: Diese verteilt wieder die Leitung. `False`, wenn sie
@@ -92,6 +110,21 @@ class Delivering:
             self._note(sheet, number, THE_OFFICE, What.ASSIGNED)
         return True
 
+    def _mark(self, office: str, number: int, what: What, files: str = "") -> bool:
+        with self._store.changing(office) as sheet:
+            for each in _dispatch(sheet).ready:
+                waits = each.held_back is not None
+                if each.number == number and waits is (what is What.LET_GO):
+                    self._note(sheet, number, THE_OFFICE, what, files)
+                    return True
+        return False
+
+    def _pass_to_lead(self, sheet: Sheet, card: Ready, lead: str, files: str = "") -> None:
+        if not card.checking:
+            known = sheet.contents().cards[card.number]
+            sheet.save_cards((replace(known, meant_for=Meant(lead)),))
+        self._note(sheet, card.number, THE_OFFICE, What.TO_LEAD, files)
+
     def _close(self, office: str, number: int, person: str, what: What) -> bool:
         """`False`, wenn sie nicht mehr bei ihm unterwegs ist, etwa weil er sie gerade nahm."""
         with self._store.changing(office) as sheet:
@@ -101,8 +134,8 @@ class Delivering:
                     return True
         return False
 
-    def _note(self, sheet: Sheet, number: int, who: Actor, what: What) -> None:
-        sheet.add(Entry(number, self._now(), who, what))
+    def _note(self, sheet: Sheet, number: int, who: Actor, what: What, text: str = "") -> None:
+        sheet.add(Entry(number, self._now(), who, what, text))
 
 
 def _dispatch(sheet: Sheet) -> Dispatch:

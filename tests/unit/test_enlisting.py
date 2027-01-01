@@ -15,8 +15,9 @@ from officorama.board.adapters.board_file import BoardFile
 from officorama.board.application.counting import Counting
 from officorama.board.application.delivering import Delivering
 from officorama.board.domain.actors import USER, Meant
-from officorama.board.domain.card import Column
+from officorama.board.domain.card import Column, Texts
 from officorama.board.domain.history import What
+from officorama.board.domain.rules import Draft
 from officorama.buero.adapters.demo import demo
 from officorama.buero.adapters.office_boards import OfficeBoards
 from officorama.buero.application.building import Building, Pace
@@ -108,6 +109,17 @@ def test_one_click_starts_a_fresh_session_in_its_own_folder(pc: Pc) -> None:
     assert "Branch karte-1-groesserer-kran" in task
     assert pc.desk.history(number)[-1] is What.DELIVERED
     assert pc.desk.detail(number).entries[-1].who.id == "neu"
+
+
+def test_who_changes_the_same_files_stands_in_the_task(pc: Pc) -> None:
+    """Von Hand geht es trotzdem, wie bei „Nächste Karte geben“ (ADR 0091)."""
+    crane = Draft(Texts("Kran", files=("game/hafen/kran.gd",)), Column.NEXT, meant_for=FOR_GAME)
+    first, number = (pc.desk.board.create("hafen", crane, USER) for _ in range(2))
+    pc.desk.board.take("hafen", first, GAME)
+    with pc.open() as site:
+        assert site.post(f"karten/{number}/starten", {}).status_code == 204
+    [task] = pc.starts.assignments
+    assert f"Achtung, hier ist gerade noch jemand: Karte {first} ändert game/hafen/kran.gd." in task
 
 
 def test_two_clicks_at_once_start_one_session(pc: Pc) -> None:

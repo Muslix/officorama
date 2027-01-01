@@ -5,7 +5,7 @@ Schritt, darum hat er eine feste Länge. Was nicht hineinpasst, fehlt nie still:
 man es liest.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import replace
 from datetime import datetime
 
@@ -107,7 +107,7 @@ class Briefing:
             lists = [
                 self._knowledge(about),
                 self._more_cards(mine[1:]),
-                self._shared(card),
+                shared_with(card, self._contents, self._words),
                 self._declined(),
                 self._to_split(),
                 self._answers(),
@@ -250,20 +250,6 @@ class Briefing:
         if len(cards) > ROWS:
             yield self._words("entry.more_cards", count=len(cards) - ROWS)
 
-    def _shared(self, card: Card) -> Iterator[str]:
-        """Wer gerade an denselben Dateien arbeitet, soweit es an den Karten steht."""
-        found = at_same_files(card, self._contents)
-        for other, files in found[:ROWS]:
-            yield self._words(
-                "entry.shared",
-                who=named(other.holder) if other.holder else "",
-                number=called(other),
-                files=cut(", ".join(files), FILES),
-            )
-        if len(found) > ROWS:
-            rest = [other for other, _ in found[ROWS:]]
-            yield self._words("entry.shared_more", numbers=numbers_of(rest))
-
     def _declined(self) -> Iterator[str]:
         """Sonst schlüge er dem Nutzer dasselbe noch einmal vor. Alle, mit Grund, nennt
         `aufgaben`."""
@@ -299,3 +285,18 @@ class Briefing:
 def _length(lines: Sequence[str]) -> int:
     """Mit dem Umbruch hinter jeder."""
     return sum(len(line) + 1 for line in lines if line)
+
+
+def shared_with(card: Card, contents: Contents, words: Callable[..., str]) -> Iterator[str]:
+    """Wer gerade an denselben Dateien arbeitet, soweit es an den Karten steht."""
+    found = at_same_files(card, contents)
+    for other, files in found[:ROWS]:
+        yield words(
+            "entry.shared",
+            who=named(other.holder) if other.holder else "",
+            number=called(other),
+            files=cut(", ".join(files), FILES),
+        )
+    if len(found) > ROWS:
+        rest = [other for other, _ in found[ROWS:]]
+        yield words("entry.shared_more", numbers=numbers_of(rest))

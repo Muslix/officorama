@@ -28,6 +28,7 @@ from officorama.board.adapters.board_paper import PLACE as COPY
 from officorama.board.adapters.board_paper import BoardPaper
 from officorama.board.adapters.folder_file import FolderFiles
 from officorama.board.adapters.step_file import StepFiles
+from officorama.board.adapters.work_file import WorkFiles
 from officorama.board.application.board import Board
 from officorama.board.application.copying import Copying
 from officorama.board.application.counting import Counting
@@ -620,6 +621,7 @@ def connected(
         helpers=open_helpers(offices, staff),
         git=checkouts,
         steps=StepFiles(own_folder()),
+        work=WorkFiles(own_folder(), now),
         folders=FolderFiles(own_folder()),
         grounds=GitGrounds(),
         merger=ProjectMerging(Merging(GitBench(own_folder() / "zusammenfuehren", (COPY,)))),

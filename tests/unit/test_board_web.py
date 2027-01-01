@@ -543,8 +543,8 @@ def test_the_demo_has_a_board_that_looks_like_the_example() -> None:
     assert (tally["fragen"], tally["wieder_offen"]) == (2, 1)
     # Dringendes steht in jeder Spalte vor weniger Dringendem.
     assert (moved["platz"], new["nummer"], moved["verlauf"][-1]["zeit"]) == (
-        3,
-        25,
+        4,
+        27,
         "2026-12-28T15:02:00+01:00",
     )
     assert {card["nummer"]: card["wartet_auf"] for card in cards if card["wartet_auf"]} == {

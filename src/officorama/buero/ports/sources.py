@@ -44,7 +44,7 @@ from officorama.buero.ports.safety import Guard
 from officorama.buero.ports.settings import Autostart, SettingsMemory
 from officorama.buero.ports.slimming import Slimmer
 from officorama.buero.ports.starts import Starts
-from officorama.buero.ports.steps import FolderNotes, StepNotes
+from officorama.buero.ports.steps import FolderNotes, StepNotes, WorkNotes
 from officorama.buero.ports.talks import Talks
 from officorama.buero.ports.terminals import TerminalRoom
 from officorama.diagnose.application.diagnostics import Diagnostics
@@ -161,6 +161,9 @@ class Sources:
     """Branches und Verlauf zum Ansehen; `None`, wo es kein Git gibt."""
     steps: StepNotes | None = None
     """Sagt dem Einstieg, wer erst den Hauptbranch einholen soll; `None`: Er weiß es nicht."""
+    work: WorkNotes | None = None
+    """Sagt dem Werkzeug `nehmen`, wer gerade welche Dateien ändert; `None`: Es weiß nur, was am
+    Board steht."""
     folders: FolderNotes | None = None
     """Sagt den Werkzeugen der Sitzungen, wo ihre Person gerade baut; `None`: Sie wissen nur, wo
     sie begann."""

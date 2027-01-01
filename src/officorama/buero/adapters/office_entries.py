@@ -11,6 +11,7 @@ from typing import Annotated, cast
 
 from pydantic import AwareDatetime, BaseModel, Field, TypeAdapter, ValidationError
 
+from officorama.board.domain.named_files import SHARED_FILES
 from officorama.buero.adapters.evening_json import evening_as_json, evening_from
 from officorama.buero.adapters.extras_json import EXTRAS, extras_as_json, extras_from
 from officorama.buero.adapters.kept_json import (
@@ -40,7 +41,6 @@ from officorama.buero.domain.merging import (
 from officorama.buero.domain.models import OfficeModels
 from officorama.buero.domain.offices import free_wall, name_of
 from officorama.buero.domain.outfits import Outfit
-from officorama.buero.domain.overlaps import SHARED_FILES
 from officorama.buero.domain.readings import Office, Offices, WallColour
 from officorama.buero.domain.rhythm import MEETING_AFTER, MOST_BETWEEN, Rhythm
 from officorama.buero.domain.slimming import OfficeSlim

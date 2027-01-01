@@ -2,7 +2,7 @@
 
 - Status: angenommen
 - Datum: 2026-12-29
-- Ergänzt durch: [ADR 0064](0064-wer-prueft-und-wer-zurueckholt.md) (wer prüft, und was geschieht, wenn jemand anderes schneller urteilt), [ADR 0066](0066-dem-hauptbranch-folgen.md) (erst aufholen, dann die Karte), [ADR 0070](0070-von-selbst-weitermachen.md) (was mit Karten geschieht, deren Sitzung weg ist)
+- Ergänzt durch: [ADR 0064](0064-wer-prueft-und-wer-zurueckholt.md) (wer prüft, und was geschieht, wenn jemand anderes schneller urteilt), [ADR 0066](0066-dem-hauptbranch-folgen.md) (erst aufholen, dann die Karte), [ADR 0070](0070-von-selbst-weitermachen.md) (was mit Karten geschieht, deren Sitzung weg ist), [ADR 0091](0091-dieselben-dateien.md) (Karten an denselben Dateien gehen nacheinander hinaus)
 
 ## Kontext
 

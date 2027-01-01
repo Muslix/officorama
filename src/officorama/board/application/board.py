@@ -37,7 +37,7 @@ from officorama.board.domain.commission import (
     progress_of,
     robbed,
 )
-from officorama.board.domain.dispatch import MATTERS, dispatch_of
+from officorama.board.domain.dispatch import MATTERS, dispatch_of, to_build
 from officorama.board.domain.gates import answers_in
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.handing_over import number_for
@@ -91,6 +91,7 @@ from officorama.board.domain.rules import (
     taken,
     waits_for,
 )
+from officorama.board.domain.same_files import Obstacles, Work, in_the_way
 from officorama.board.domain.searching import Hit
 from officorama.board.domain.stints import BEGINS, ENDS, last_begun
 from officorama.board.domain.wording import LONGEST_HANDOVER, block, note
@@ -360,6 +361,13 @@ class Board:
     def take(self, office: str, number: int, actor: Actor) -> None:
         """Nehmen es zwei zugleich, bekommt sie einer, der andere `Reason.TAKEN`."""
         self._step(office, number, actor, taken, What.TAKEN)
+
+    def in_the_way(self, office: str, number: int, actor: Actor, work: Work) -> Obstacles:
+        """Wer außer `actor` gerade ändert, was diese Karte braucht."""
+        with self._store.reading(office) as sheet:
+            contents = sheet.contents()
+            card = to_build(card_of(contents, number))
+            return in_the_way(card, actor.id, dispatch_of(contents, sheet.every(MATTERS)), work)
 
     def give_back(
         self,

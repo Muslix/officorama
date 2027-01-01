@@ -262,7 +262,7 @@
   --role: var(--amber);
 }
 
-.kanban .lane li :is(.top, .waits, .note, .project, .background) {
+.kanban .lane li :is(.top, .waits, .unknown-files, .note, .project, .background) {
   font-size: 13px;
 }
 
@@ -315,7 +315,7 @@
   outline-offset: 1px;
 }
 
-.kanban .lane li :is(.waits, .note, .project, .background) {
+.kanban .lane li :is(.waits, .unknown-files, .note, .project, .background) {
   margin-top: 4px;
   color: var(--quiet);
 }

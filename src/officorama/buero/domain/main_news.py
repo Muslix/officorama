@@ -4,8 +4,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import replace
 
 from officorama.board.domain.catching_up import named_files
+from officorama.board.domain.named_files import is_shared
 from officorama.buero.domain.commits import card_in, card_of_branch
-from officorama.buero.domain.overlaps import is_shared
 from officorama.git.domain.drift import Arrival
 from officorama.shared.language import Language, Sentence, sentence, speaking
 from officorama.steuerung.domain.post import without_password

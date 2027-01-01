@@ -484,3 +484,67 @@ def test_a_conflict_between_commits_counts_without_anybody_there(harbour: Harbou
         write(worktree, "kai.gd", f"{number}")
     assert warned(harbour) == [("hafen.gd",)]
     assert warned(harbour, harbour.crane.folder, harbour.light.folder) == [("hafen.gd", "kai.gd")]
+
+
+# Was jeder anders hat als der Hauptbranch, auch wo sich nichts überschneidet
+
+
+def touched(harbour: Harbour) -> dict[str, tuple[list[str], list[str]]]:
+    """Je Branch oder Ordner, was committet ist und was nicht."""
+    return {
+        each.strand.branch or Path(each.strand.worktree or "").name: (
+            sorted(each.committed),
+            sorted(each.uncommitted),
+        )
+        for each in harbour.read().touched
+    }
+
+
+def test_every_branch_says_what_it_changed(harbour: Harbour) -> None:
+    assert touched(harbour) == {}
+    harbour.crane.commit("hafen.gd", "2", 1)
+    write(harbour.crane, "kai.gd", "2")
+    write(harbour, "kai.gd", "3")
+    assert touched(harbour) == {
+        "Hafen": ([], ["kai.gd"]),
+        "kran": (["hafen.gd"], ["kai.gd"]),
+    }
+    harbour.git("checkout", "--", "kai.gd")
+    harbour.git("worktree", "remove", "--force", str(harbour.crane.folder))
+    assert touched(harbour) == {"kran": (["hafen.gd"], [])}
+    harbour.git("merge", "--quiet", "kran", minute=2)
+    assert touched(harbour) == {}
+
+
+def test_a_renamed_file_is_named_old_and_new(harbour: Harbour) -> None:
+    harbour.crane.git("mv", "hafen.gd", "port.gd")
+    assert touched(harbour) == {"kran": ([], ["hafen.gd", "port.gd"])}
+    harbour.crane.git("commit", "--quiet", "-m", "Umbenannt", minute=1)
+    assert touched(harbour) == {"kran": (["hafen.gd", "port.gd"], [])}
+
+
+def test_a_new_folder_is_named_even_if_nobody_looked_inside(harbour: Harbour) -> None:
+    write(harbour.crane, "schiff/bug.gd", "1")
+    assert touched(harbour) == {"kran": ([], ["schiff/"])}
+    harbour.light.commit("schiff/heck.gd", "1", 1)
+    assert touched(harbour) == {
+        "kran": ([], ["schiff/bug.gd"]),
+        "licht": (["schiff/heck.gd"], []),
+    }
+
+
+def test_what_a_merge_brings_in_nobody_changed_here(harbour: Harbour) -> None:
+    harbour.crane.commit("hafen.gd", "2", 1)
+    harbour.commit("hafen.gd", "3", 2)
+    harbour.commit("kai.gd", "3", 3)
+    with pytest.raises(subprocess.CalledProcessError):
+        harbour.crane.git("merge", "main", minute=4)
+    # `kai.gd` ist dort fertig. An `hafen.gd` löst noch jemand den Konflikt.
+    assert touched(harbour) == {"kran": (["hafen.gd"], ["hafen.gd"])}
+
+
+def test_an_office_in_a_subfolder_names_files_from_there(harbour: Harbour) -> None:
+    harbour.crane.commit("hafen.gd", "2", 1)
+    harbour.light.commit("spiele/insel/welt.gd", "2", 1)
+    harbour.project = GitProject(harbour.folder / "spiele" / "insel", lambda: NOW)
+    assert touched(harbour) == {"licht": (["welt.gd"], [])}

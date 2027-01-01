@@ -6,15 +6,13 @@ dazu, wer dort arbeitet und welche Dateien ohnehin alle ändern.
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from fnmatch import fnmatchcase
 
+from officorama.board.domain.named_files import SHARED_FILES, is_shared
 from officorama.buero.domain.commits import inside, is_working_there, seated
 from officorama.buero.domain.readings import Checkout, Checkouts, Office, Person
 from officorama.git.domain.repository import Strand, Worktree
 from officorama.shared.language import Sentence, sentence
 
-SHARED_FILES = ("docs/team/", "docs/STATUS.md")
-"""Diese ändern alle ständig. Der Nutzer kann je Büro andere nennen."""
 SHOWN = 5
 """So viele Dateien nennt das Büro höchstens."""
 
@@ -138,14 +136,3 @@ def _party(strand: Strand, worktrees: Sequence[Worktree], people: Sequence[Perso
         in_main_folder=place.main,
         present=any(map(is_working_there, seated(place, worktrees, people))),
     )
-
-
-def is_shared(file: str, rules: Iterable[str]) -> bool:
-    return any(_meets(file.casefold(), rule.replace("\\", "/").casefold()) for rule in rules)
-
-
-def _meets(file: str, rule: str) -> bool:
-    """`*` steht für alles. Endet die Angabe mit `/`, ist der ganze Ordner gemeint; ohne `/` gilt
-    sie in jedem Ordner."""
-    pattern = rule.replace("[", "[[]") + ("*" if rule.endswith("/") else "")
-    return fnmatchcase(file if "/" in rule else file.rsplit("/", 1)[-1], pattern)

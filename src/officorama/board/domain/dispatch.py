@@ -3,8 +3,8 @@ und Datenbank: Alles steht an den Karten und in ihrem Verlauf, darum gilt es auc
 Neustart."""
 
 from collections import defaultdict
-from collections.abc import Collection, Iterable
-from dataclasses import dataclass
+from collections.abc import Collection, Iterable, Iterator, Mapping
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from officorama.board.domain.actors import Actor, Meant
@@ -35,6 +35,8 @@ MATTERS = (
     What.WITHDRAWN,
     What.TO_LEAD,
     What.SPARED,
+    What.HELD_BACK,
+    What.LET_GO,
 )
 """Aus diesen Einträgen folgt, was unterwegs ist und was zu oft liegen blieb."""
 TOO_OFT = 2
@@ -68,6 +70,13 @@ class Ready:
     sie jemand nimmt oder neu verteilt."""
     handed_in: HandedIn | None = None
     """Welchen Stand es zu prüfen gibt."""
+    files: tuple[str, ...] = ()
+    """Was sie ändern wird, so wie es jemand schrieb. Leer: unbekannt."""
+    held_back: datetime | None = None
+    """Seit wann sie nur deshalb nicht hinausgeht, weil jemand dieselben Dateien ändert."""
+    waived: bool = False
+    """Deswegen kam sie zur Leitung. Was die danach entscheidet, gilt: Sie wartet darauf nicht
+    noch einmal."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,11 +101,31 @@ class Overtaken:
 
 
 @dataclass(frozen=True, slots=True)
+class Stake:
+    """Eine Karte, an deren Dateien gerade gearbeitet wird oder deren Branch noch nicht im
+    Hauptbranch ist."""
+
+    number: int
+    files: tuple[str, ...] = ()
+    worker: str | None = None
+    """Kennung dessen, der sie hat, zuletzt hatte oder gleich bekommt."""
+    branch: str = ""
+    """Auf dem ihr abgegebener Stand liegt."""
+    at_work: bool = False
+    """In Arbeit, beim Prüfen oder gerade zugestellt: Dann zählt auch, was an ihr steht."""
+    running: bool = False
+    """In Arbeit: Ihr Branch ist der, auf dem gerade `worker` ist."""
+    behind: frozenset[int] = frozenset()
+    """Worauf sie wartet, auch über andere hinweg."""
+
+
+@dataclass(frozen=True, slots=True)
 class Dispatch:
     ready: tuple[Ready, ...] = ()
     """Die nächste zuerst."""
     out: tuple[Out, ...] = ()
     overtaken: tuple[Overtaken, ...] = ()
+    stakes: tuple[Stake, ...] = ()
 
 
 NOTHING = Dispatch()
@@ -125,7 +154,46 @@ def dispatch_of(contents: Contents, entries: Iterable[Entry]) -> Dispatch:
         tuple(each for _, each in sorted(ready, key=lambda row: row[0])),
         tuple(sorted(out, key=lambda each: each.since)),
         tuple(overtaken),
+        tuple(_stakes(contents, {each.number: each.to.id for each in out})),
     )
+
+
+def _stakes(contents: Contents, out: Mapping[int, str]) -> Iterator[Stake]:
+    """`out`: Karten, die gerade unterwegs sind, und zu wem."""
+    for card in contents.cards.values():
+        handed = card.handed_in
+        branch = handed.tip.branch if handed and handed.tip and not handed.reached.is_final else ""
+        at_work = card.column in (Column.RUNNING, Column.CHECKING) or card.number in out
+        if card.hidden or not (at_work or branch):
+            continue
+        builder = card.builders[-1].id if card.builders else None
+        # Wer sie nur prüft, ändert ihre Dateien nicht.
+        given = out.get(card.number) if card.column is Column.NEXT else None
+        yield Stake(
+            card.number,
+            card.texts.files if at_work else (),
+            card.holder.id if card.holder else given or builder,
+            branch,
+            at_work=at_work,
+            running=card.column is Column.RUNNING,
+            behind=_behind(card, contents) if card.column is Column.NEXT else frozenset(),
+        )
+
+
+def _behind(card: Card, contents: Contents) -> frozenset[int]:
+    found: set[int] = set()
+    left = [card]
+    while left:
+        for number in waits_for(left.pop(), contents):
+            if number not in found:
+                found.add(number)
+                left += [contents.cards[number]] if number in contents.cards else []
+    return frozenset(found)
+
+
+def to_build(card: Card) -> Ready:
+    """Wie eine, die gerade zu bekommen ist, auch wenn sie schon jemand nahm."""
+    return replace(_ready(card, _Trail()), checking=False)
 
 
 def fits(card: Ready, actor: Actor, crew: Collection[Actor], spared: Collection[str] = ()) -> bool:
@@ -179,16 +247,22 @@ class _Trail:
         self.returned = 0
         self.with_lead = False
         self.bounced = ""
+        self.held_back: datetime | None = None
+        self.waived = False
         self.overtaken: dict[str, Overtaken] = {}
         """Je Person, der die Karte zum Prüfen zugestellt war, als jemand anderes urteilte."""
 
     def follow(self, entry: Entry) -> None:
+        if entry.what in (What.HELD_BACK, What.LET_GO):
+            self.held_back = entry.at if entry.what is What.HELD_BACK else None
+            return
         if entry.what in _ABOUT_ONE:
             self.overtaken.pop(entry.who.id, None)
             closes = entry.what is not What.DELIVERED
             if closes and self.out and self.out.who.id != entry.who.id:
                 return  # Es betrifft eine frühere Zustellung, nicht die von jetzt.
         out, self.out = self.out, None
+        self.held_back = None
         match entry.what:
             case What.DELIVERED:
                 self.out = entry
@@ -199,12 +273,14 @@ class _Trail:
             case What.ASSIGNED | What.TO_LEAD:
                 self.left = self.returned = 0
                 self.with_lead = entry.what is What.TO_LEAD
+                self.waived |= self.with_lead and bool(entry.text)
                 self.bounced = self.bounced if self.with_lead else ""
             case _:
                 if out and entry.what in _VERDICTS and entry.who.id != out.who.id:
                     late = Overtaken(Out(entry.number, out.who, out.at), entry.who, entry.at)
                     self.overtaken[out.who.id] = late
                 self.left = 0
+                self.waived = False
                 # Holt der Nutzer sie zurück, hat er etwas anderes mit ihr vor.
                 gave_back = entry.what is What.GIVEN_BACK and not entry.who.is_user
                 if entry.what is What.BOUNCED:
@@ -235,6 +311,9 @@ def _ready(card: Card, trail: _Trail) -> Ready:
         tester_built=_tester_built(card),
         bounced=trail.bounced,
         handed_in=card.handed_in if checking else None,
+        files=card.texts.files,
+        held_back=trail.held_back,
+        waived=trail.waived,
         with_lead=trail.with_lead if checking else bool(card.meant_for and card.meant_for.leads),
         # Wer sie prüft, kann nichts dafür, dass sie schon zurückkam.
         troubled=trail.left >= TOO_OFT or (not checking and trail.returned >= TOO_OFT),
