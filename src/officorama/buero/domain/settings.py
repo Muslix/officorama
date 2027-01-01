@@ -95,6 +95,8 @@ class Line:
 class Lines:
     most: int
     longest: int
+    understood: Callable[[tuple[str, ...]], tuple[str, ...]] = lambda rows: rows
+    """Macht aus den Zeilen, wie sie gelten. Wirft `SpokenError`, wenn eine nicht geht."""
 
     def check(self, value: object) -> Plain:
         if not isinstance(value, (list, tuple)):
@@ -104,7 +106,10 @@ class Lines:
         kept = tuple(dict.fromkeys(row for row in rows if row))
         if len(kept) > self.most:
             raise UnfitValueError(sentence("setting.too_many", most=self.most))
-        return kept
+        try:
+            return self.understood(kept)
+        except SpokenError as error:
+            raise UnfitValueError(error.why) from error
 
 
 @dataclass(frozen=True, slots=True)

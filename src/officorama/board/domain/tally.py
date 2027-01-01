@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from officorama.board.domain.actors import Meant
-from officorama.board.domain.card import Card, Column, Contents
+from officorama.board.domain.card import Card, Column, Contents, Priority
 from officorama.board.domain.dispatch import NOTHING, Dispatch
 from officorama.board.domain.finishing import Coming, Finished, coming
 from officorama.board.domain.gate_notices import Notice
@@ -30,6 +30,7 @@ class CardInBrief:
     person: str | None
     """Kennung dessen, der daran arbeitet oder zuletzt daran gearbeitet hat."""
     reopened: int = 0
+    priority: Priority = Priority.NORMAL
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,7 +211,7 @@ def _new_ideas(cards: Sequence[Card], proposed: Sequence[Entry]) -> NewIdeas | N
 
 def _in_brief(card: Card) -> CardInBrief:
     builder = card.builders[-1].id if card.builders else None
-    return CardInBrief(card.number, card.texts.title, builder, card.reopened)
+    return CardInBrief(card.number, card.texts.title, builder, card.reopened, card.priority)
 
 
 EMPTY = tally(Contents(), 0)

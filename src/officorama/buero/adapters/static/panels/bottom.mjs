@@ -29,7 +29,7 @@ export function bottomBar(element, pick) {
     return cell;
   }
 
-  function update(cell, { kind, name, about, key, away, person, amounts }, { selected, loadOpen, unread }) {
+  function update(cell, { kind, name, about, key, away, person, amounts, queued = "", slots = null }, { selected, loadOpen, unread }) {
     const [head, ...values] = cell.children;
     const absent = values.pop();
     head.children[0].hidden = !key;
@@ -41,9 +41,12 @@ export function bottomBar(element, pick) {
     write(head.children[2], helpers);
     head.children[2].hidden = !helpers;
     head.children[2].dataset.count = `+${person ? workingHelpers(person).length : 0}`;
-    head.title = [about || name, helpers && words("aide.with", { helpers })].filter(Boolean).join("\n");
+    head.title = [about || name, queued, helpers && words("aide.with", { helpers })].filter(Boolean).join("\n");
     if (kind === "machine") {
-      head.title = words("load.open_hint");
+      // Beim Rechner steht daneben, wie viele auf einen Platz warten, und darunter, wer.
+      write(head.children[2], slots.short);
+      head.children[2].hidden = !slots.short;
+      head.title = [words("load.open_hint"), slots.long].filter(Boolean).join("\n");
       head.setAttribute("aria-expanded", String(loadOpen));
     }
     if (person) {

@@ -36,6 +36,7 @@ Du willst Pixelgrafik, dein Büro selbst einrichten oder brauchst Linux oder mac
 - **Direkt anschreiben.** Schreib einer Session oder allen, zieh Bilder rein, halte sie an oder starte mit einem Klick das ganze Team.
 - **Feierabend.** Alle machen ihre Arbeit fertig, schreiben eine Übergabe und gehen nach Hause. Vorher gibt es ein kurzes Meeting: Was soll sich ändern?
 - **Auslastung pro Session.** CPU, GPU, RAM und Grafikspeicher der letzten Stunde, auch von Godot, Blender oder Testläufen, die eine Session gestartet hat.
+- **Platz für schwere Programme.** Du sagst, wie viele Blender oder Godot zugleich laufen dürfen. Die übrigen Sessions stellen sich an und werden geweckt, wenn sie dran sind.
 - **Verbrauch.** Tokens pro Person und pro Karte. Wenn deine Statuszeile [das Wochenlimit weitergibt](docs/anleitung.md#last-und-verbrauch), siehst du auch, ob es noch reicht.
 - **Git.** Du siehst alle Branches und wo sich zwei in die Quere kommen, bevor es Konflikte gibt. Mergen geht per Knopfdruck, und Pull Requests von GitHub oder Forgejo kannst du dazuschalten.
 - **Mediathek.** Alle Bilder, Sounds, Videos und Sprites des Projekts, und was davon neu oder geändert ist.

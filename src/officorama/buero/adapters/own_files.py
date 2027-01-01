@@ -31,7 +31,7 @@ from officorama.buero.domain.day_end import DayEnd, DayEnds
 from officorama.buero.domain.known_settings import BACKUPS, LANGUAGE, RETENTION, TERMINALS
 from officorama.buero.domain.readings import Desk, Offices, Places
 from officorama.buero.domain.settings import Plain, Setting
-from officorama.buero.ports.alerts import AlertMemory, Crowd, Pair, Remembered
+from officorama.buero.ports.alerts import AlertMemory, Overload, Pair, Remembered
 from officorama.buero.ports.day_ends import DayEndMemory
 from officorama.buero.ports.memory import Memory, PlaceMemory
 from officorama.buero.ports.settings import SettingsMemory
@@ -56,7 +56,7 @@ _PEOPLE = TypeAdapter(tuple[Acquaintance, ...])
 _DAY_ENDS = TypeAdapter[DayEnds](dict[str, tuple[DayEnd, ...]])
 
 
-class _Crowd(BaseModel):
+class _Overload(BaseModel):
     since: AwareDatetime = Field(alias="seit")
     until: AwareDatetime = Field(alias="bis")
 
@@ -69,7 +69,8 @@ class _Pair(BaseModel):
 
 class _Alerts(BaseModel):
     understood: dict[str, AwareDatetime] = Field(alias="verstanden")
-    crowd: _Crowd | None = Field(alias="gedraenge")
+    overload: _Overload | None = Field(alias="gedraenge")
+    """Der Name ist von früher, als es vor vielen Sitzungen warnte."""
     pairs: dict[str, _Pair] = Field(alias="ueberschneidungen", default_factory=dict[str, _Pair])
 
 
@@ -261,10 +262,10 @@ class AlertsFile(AlertMemory):
             # Schlimmstenfalls kommt eine Warnung noch einmal.
             logger.warning("%s war nicht verständlich und beginnt von vorn", ALERTS)
             return Remembered({})
-        crowd = saved.crowd
+        overload = saved.overload
         return Remembered(
             saved.understood,
-            crowd and Crowd(crowd.since, crowd.until),
+            overload and Overload(overload.since, overload.until),
             {
                 key: Pair(pair.office, frozenset(pair.files), pair.since)
                 for key, pair in saved.pairs.items()
@@ -272,10 +273,10 @@ class AlertsFile(AlertMemory):
         )
 
     def save(self, remembered: Remembered) -> None:
-        crowd = remembered.crowd
+        overload = remembered.overload
         saved = _Alerts(
             verstanden=dict(remembered.understood),
-            gedraenge=crowd and _Crowd(seit=crowd.since, bis=crowd.until),
+            gedraenge=overload and _Overload(seit=overload.since, bis=overload.until),
             ueberschneidungen={
                 key: _Pair(buero=pair.office, dateien=sorted(pair.files), seit=pair.since)
                 for key, pair in remembered.pairs.items()

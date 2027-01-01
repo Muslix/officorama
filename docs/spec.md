@@ -486,14 +486,23 @@ der Karte anzeigen. Was die Prozesse zu viel melden, geht bei „Übriges“ ab,
 **Programme** heißen, wie der Nutzer sie nennt („Godot“, „Blender“, „Python“, „Node“, „Claude“, „Codex“, „Git“), je Zeile zusammengefasst; Shells, `conhost.exe` und Ähnliches sind „Hilfsprogramme“.
 Unbekannte heißen wie ihre Datei. Die Namen stehen in `last/domain/programs.py`.
 
-### 3.6 Godot-Plätze
+### 3.6 Plätze für schwere Programme
 
-Zwei je Büro, wenn in dessen Ordner oder eine Ebene darunter eine `project.godot` liegt. Belegt ist ein Platz, solange ein Prozess `Godot_v…_win64.exe` (auch `win32`, `windows_arm64` und `godot.windows.…exe` aus Steam) einer Sitzung des Büros läuft (die
-`_console.exe` daneben zählt nicht, ein bloßes `godot.exe` auch nicht). Wer sitzt, behält seinen Platz. Ein Godot ohne Sitzung, etwa vom Nutzer selbst gestartet, belegt keinen und steht nur in der Last.
-`officorama messen` kennt keine Büros und zeigt die Plätze des ganzen PCs.
+In den Einstellungen (3.15) steht je Programm, wie viele davon auf diesem PC zugleich laufen dürfen, etwa „Blender: 2“, höchstens 16. Ab Werk ist das nur „Godot: 2“. Warum so: [ADR 0092](adr/0092-plaetze.md).
 
-Warteschlange: Ordner `tor` und `beide` unter `%LOCALAPPDATA%\Temp\wc_godot_sperre`. „beide“ heißt: Jemand wartet auf beide Plätze. `tor` zählt nur, wenn auf dem PC beide Plätze belegt sind,
-`beide`, wenn mindestens einer belegt ist; sonst ist der Ordner nur liegen geblieben. Wer wartet, steht dort nicht. Die Sperre gilt für den ganzen PC, also zeigt sie jedes Büro mit Godot-Plätzen.
+- **Gezählt wird, was läuft,** auch was ohne Platz gestartet wurde oder keiner Sitzung gehört. Das Programm und seine eigenen Kindprozesse sind eines. Bei Godot zählt jeder Prozess `Godot_v…_win64.exe` (auch `win32`, `windows_arm64` und `godot.windows.…exe` aus Steam); die `_console.exe` daneben nicht, ein bloßes `godot.exe` auch nicht.
+- **Ein Platz** gilt für das, was dieselbe Sitzung danach startet, und ist frei, sobald das Programm oder die Sitzung endet. Wer ihn zwei Minuten lang nicht benutzt, verliert ihn.
+- **Die Schlange** geht der Reihe nach. Eine dringende Karte gilt, als hätte sie 30 Minuten früher gefragt, eine hohe 10, eine niedrige 10 später. Wer länger wartet, kommt vor jeder neuen dran.
+- **Mehrere auf einmal:** Wer zwei Plätze braucht, bekommt beide oder keinen. Was läuft, rechnet fertig, bis dahin fängt niemand Neues an.
+- **Hold:** Stehen alle auf Hold, vergibt das Büro nichts. Steht nur jemand aus der Schlange darauf, lässt er die anderen vor und behält seine Stelle.
+- **Das Büro beendet nie ein Programm.** Ist es zu oder kann es gerade nicht messen, vergibt es nichts, und Skripte laufen mit einer Warnung ohne Platz weiter.
+- **Zu sehen:** neben „Rechner“ in der Leiste, wie viele worauf warten, mit dem Zeiger darauf und in der Ansicht „Last“, wer, dazu je Programm „1 von 2 Plätzen belegt“. In der Karte der Person steht „wartet auf Blender, Platz 2“. Das zählt nicht als hängen (11).
+- **Ein Vorschlag** steht in den Einstellungen: Programme, die das Büro laufen sah und die mindestens 1 GB Arbeits- oder Kartenspeicher brauchten, mit einer Zahl, die in den PC passt. Begrenzt wird erst, was der Nutzer einträgt.
+
+Wie eine Sitzung oder ein Skript einen Platz holt, steht in Abschnitt 8. Anfragen und Antworten liegen in `schlange.db` im eigenen Ordner.
+
+**Testrechner im Raum:** zwei je Büro, wenn in dessen Ordner oder eine Ebene darunter eine `project.godot` liegt, und einer, wenn der Nutzer nur ein Godot erlaubt. Dort sitzt, wessen Sitzung in diesem Büro ein Godot laufen hat. Wer sitzt, behält seinen Platz. Ein Godot ohne Sitzung, etwa vom Nutzer selbst gestartet, belegt dort keinen.
+Das Schild dort sagt, ob jemand aus diesem Büro auf Godot wartet. `officorama messen` kennt keine Büros und zeigt die Godot-Plätze des ganzen PCs.
 
 ### 3.7 Verbrauch und Limit
 
@@ -847,6 +856,9 @@ Alles steht in `einstellungen.json`, nur der Autostart bei Windows selbst. Warum
 | `terminals` | `im_hintergrund` oder `mit_fenster` (8) | `im_hintergrund` |
 | `sicherungen` | Ordner für die Sicherungen (3.10) | der eigene |
 | `aufbewahrung` | so viele Tage bleibt eine Sicherung, 7 bis 365 | `30` |
+| `plaetze` | je Programm, wie viele zugleich laufen dürfen, höchstens 20 Zeilen (3.6) | `Godot: 2` |
+| `last_voll` | ab so viel Prozent gilt der PC als voll, 50 bis 100 (11) | `90` |
+| `last_dauer` | nach so vielen Sekunden warnt das Büro davor, 10 bis 600 (11) | `60` |
 | `nach_updates_sehen` | ob das Büro von selbst nach neuen Versionen sieht (12) | `true` |
 
 Je Büro lassen sich Name, Wandfarbe, die Sprache im Projekt (`sprache_im_projekt`, 4), Modell und Aufwand für alle, was nach jeder Karte geschieht (8), wann Meeting ist, nach wie vielen fertigen Aufgaben es fällig wird (`meeting_ab`, 1 bis 1.000, ab Werk 5) und wer danach über die Änderung entscheidet (6), „Nächste Aufgabe von selbst“ mit ihren beiden Grenzen (8), gemeinsame Dateien, die Kopie ins Projekt, ob „Für dich“ Pull Requests nennt (3.16), der Prüfbefehl vor dem Zusammenführen mit seinem Zeitlimit, ob es Geprüftes von selbst zusammenführt (3.4), ob das Büro sagt, was im Hauptbranch neu ist (8), ab wie vielen Commits ein Branch aufholen soll (3.4) und ob Neues in der Mediathek unter „Für dich“ steht (11) ändern; wie das in der Datei steht, sagt der Anfang von Abschnitt 3. Rollen mit eigenem Modell behalten es.
@@ -971,6 +983,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
       "id": "…", "name": "Weiter am Spiel", "rolle": "Spiel",
       "tisch": "leitung | spiel | grafik | industrie | performance | tester | frei_1 | frei_2 | frei_3",
       "zustand": "arbeitet | wartet_auf_dich | hold | frei | weg | unbekannt", "steuerbar": true, "stumm": false, "terminal": "versteckt | sichtbar | fehlt", "markiert": false, "ohne_sitzung": false, "hold": "haelt_an | angehalten",
+      "wartet_auf_platz": {"programm": "Blender", "rang": 1, "anzahl": 1},
       "post": [{"id": "…", "text": "…", "gekuerzt": true, "anhaenge": 1, "geschrieben": "…", "zugestellt": "…", "ohne_zug": false, "hinweis": false}],
       "rueckfrage": {"id": "…", "fragen": [{"frage": "…", "mehrere": false, "antworten": [{"name": "Rot", "erklaerung": "…"}]}]},
       "taetigkeit": "liest | schreibt | testet | rendert | denkt | fasst_zusammen | nichts",
@@ -1042,6 +1055,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
             "aufholen": [{"branch": "karte-8-anlegen", "wer": "Spiel", "stand": "wartet | gebeten | liegen_geblieben", "grund": "ohne_rolle | nicht_da | nicht_frei", "karten": 3}]}
   }],
   "rechner": {"cpu": 31, "ram_mb": 24000, "ram_gesamt_mb": 65000, "gpu": 55, "vram_mb": 6000, "vram_gesamt_mb": 16376},
+  "plaetze": [{"programm": "Blender", "plaetze": 2, "belegt": 2, "warten": [{"person": "…", "programm": "Blender", "rang": 1, "anzahl": 1}]}],
   "andere_last": [{"name": "Übriges", "sitzung": "…", "cpu": 9, "ram_mb": 15000, "gpu": 5, "vram_mb": 300,
                    "programme": [{"name": "…", "anzahl": 1, "cpu": 9, "ram_mb": 15000, "gpu": 5, "vram_mb": 300}]}],
   "limits": {"woche": {"prozent": 11, "neu_um": "…", "je_stunde": 0.4, "aufgebraucht_um": "…"},
@@ -1061,7 +1075,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
 - **`einstellungen`** ist, was jedes offene Fenster sofort beachtet (3.15). `aenderung` steigt mit jeder Änderung und beginnt nach einem Neustart wieder bei 0.
 - **Unbekannt ist `null`, nicht 0:** `rolle`, `tisch` (alle besetzt), `aufgabe` und ihre `nr`, `last`, `kontext`, `voll_bei`, `rueckblick`, `text` eines Beitrags („nichts Neues“),
   `modell` (noch keine Antwort) und sein `aufwand` (keine Stufen), `hold` (gilt nicht), `terminal` (kein eigenes im Hintergrund, 8; `fehlt` heißt, es ging nicht auf), `rueckfrage` (keine offen, oder nur im Terminal zu beantworten), `abloesung` (nicht gebeten) und ihr `hinweis`, `frisch` (keine Karte abgegeben) und darin alles, was gerade nicht gilt, `zugestellt` (wartet noch), `rechner`, `limits` und jedes Limit, `sitzung` („WSL“ und „Übriges“ sind keine), `cache_warm_bis`, `verbrauch` und
-  `verbrauch_heute` (noch nicht gelesen, oder es fehlen Tokens, 3.14), `personen` in einer Zeit des Verbrauchs und `verbrauch` einer Karte (es fehlen Tokens), `seit_rueckblick` (es gab keinen), `person` und `buero`, wo es keine gibt, `godot_schlange`, wenn niemand ansteht.
+  `verbrauch_heute` (noch nicht gelesen, oder es fehlen Tokens, 3.14), `personen` in einer Zeit des Verbrauchs und `verbrauch` einer Karte (es fehlen Tokens), `seit_rueckblick` (es gab keinen), `person` und `buero`, wo es keine gibt, `godot_schlange`, wenn niemand ansteht, `wartet_auf_platz`, wenn sie auf nichts wartet, und `person` unter `warten`, wenn es ein Skript außerhalb jeder Sitzung ist.
   `godot` ist leer, wenn das Büro das nicht hat. `team` ist `null`, solange am Board keine Rollen dieses Büros stehen: Dann lässt es sich einrichten (10). `rueckblick_ab`: Nach so vielen fertigen Aufgaben ist ein Meeting fällig (3.15).
   `regeldateien` ist `null`, wenn in den Dateien des Teams keine Regel steht, die der Nutzer noch nicht gesehen hat. Sonst nennt es, in welchen, wie viele Absätze (`neu`) und wann er zuletzt welche holte (`null`: noch nie, dann gelten die Dateien noch).
   `rollentabelle` ist `null`, wenn darin keine Tabelle der Rollen mehr steht oder das Büro noch keine Rollen übernommen hat. Sonst nennt sie, wann und welche es übernahm (`null` und leer, wenn sie später dazukam), `ausgelassen`, was hier keine Rolle sein kann, und unter `anders`, was dort steht und nicht gilt.
@@ -2184,7 +2198,7 @@ Zur Kontrolle, am 28.12.2026 kurz nach Mitternacht von Hand gezählt, Zeitraum a
 
 ## 8. Steuerung
 
-Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Zwei Ausnahmen gibt es: „Nächste Aufgabe von selbst“ schaltet er selbst ein, und stille Hinweise wecken niemanden (beide unten). Wie es technisch geht und was am PC geprüft ist: [ADR 0003](adr/0003-briefkasten.md).
+Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Drei Ausnahmen gibt es: „Nächste Aufgabe von selbst“ schaltet er selbst ein, stille Hinweise wecken niemanden (beide unten), und wer auf einen Platz für ein schweres Programm wartet, wird geweckt, sobald er dran ist (3.6). Wie es technisch geht und was am PC geprüft ist: [ADR 0003](adr/0003-briefkasten.md).
 
 - **Sitzung starten:** leeren Tisch anklicken, Rolle wählen (die des Teams, siehe 4; vorgeschlagen ist, wer hier sitzt, an einem Tisch ohne Rolle zuerst eine aus dem Team ohne eigenen Platz, etwa der Prüfer, sonst die erste, die noch niemand hat, oder mit „Neue Rolle …“ eine neue, die dann gleich gewählt ist, 10), neu beginnen oder eine der fünf neuesten beendeten Sitzungen dieser Rolle fortsetzen, in dem Ordner, in dem sie zuletzt lief. Wer heute schon da war und
   ging, lässt sich auch über die Karte fortsetzen. Läuft mit der Rolle schon jemand, fragt das Büro nach; ein gescheiterter Start zählt dabei nicht. Eine laufende Sitzung setzt es nie ein zweites Mal fort; ist unklar, welche laufen, setzt es keine fort und sagt
@@ -2283,8 +2297,10 @@ Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Zwei Ausnah
   - **Aufholen als erster Schritt:** Ist es für ihren Branch nötig (3.4), steht das in ihrer nächsten Karte, beim Weitermachen und im Einstieg vor allem anderen, mit den Dateien, die zusammenstoßen. Eine Karte, die vom Zusammenführen zurückkommt, sagt es schon selbst.
     Startet das Büro jemanden im Worktree eines alten Branches, beim Fortsetzen und beim Ablösen, sieht es vorher nach, damit es schon im ersten Einstieg steht. Es gilt auch, wenn der Branch im Hauptbranch schon angekommen ist, denn wer dort weiterarbeitet, baut sonst auf altem Stand. Hat er mit dem Hauptbranch keinen gemeinsamen Anfang, sagt es nichts.
   - **Zeigen:** `fragen`, `melden` und `abgeben` nehmen unter `dateien` bis zu zehn Bilder, Filme oder Klänge, die der Nutzer dort sehen soll (3.9). Fehlt eine, liegt sie außerhalb oder ist sie kein Medium, antwortet das Werkzeug damit, und nichts davon wird geschrieben.
+  - **Platz holen:** Mit `platz` holt sich eine Sitzung einen Platz, bevor sie ein schweres Programm startet (3.6), mit `anzahl` mehrere zugleich. Sie bekommt „Frei“ oder ihre Nummer in der Schlange und soll dann etwas anderes tun: Ist sie dran, weckt das Büro sie mit einer Nachricht. Mit `anzahl` 0 gibt sie ihn oder ihre Stelle zurück. Ohne Grenze für das Programm ist immer frei.
+    Skripte nehmen `officorama platz blender -- <Befehl>`, für zwei zugleich mit `--anzahl 2`. Der Befehl wartet, startet, gibt den Platz danach frei und endet wie das Gestartete. Antwortet das Büro nicht, startet er mit einer Warnung ohne Platz. Den ganzen Aufruf für diesen PC nennt das Werkzeug in seiner Antwort.
   - **Übergeben:** `melden` mit `uebergabe` schreibt die Übergabe an die eigene Karte, mit `nummer` 0 für die Rolle (3.9). Die Antwort nennt, wohin sie kam.
-  - **Sparsam:** Listen nennen Nummer, Titel, Spalte und Rolle in höchstens 20 Zeilen, eine Änderung antwortet mit einer Zeile. Alle Beschreibungen zusammen bleiben je Sitzung unter 2.050 Tokens, bei der Leitung unter 2.600, nur beim Prüfer sind es mehr, „meine Aufgaben“ mit 30 Karten unter 400.
+  - **Sparsam:** Listen nennen Nummer, Titel, Spalte und Rolle in höchstens 20 Zeilen, eine Änderung antwortet mit einer Zeile. Alle Beschreibungen zusammen bleiben je Sitzung unter 2.200 Tokens, bei der Leitung unter 2.750, nur beim Prüfer sind es mehr, „meine Aufgaben“ mit 30 Karten unter 400.
   - **Es geht auch, wenn das Büro zu ist,** und ein Update nimmt laufenden Sitzungen das Board nicht. Fällt es aus, liest die Sitzung in einem Satz, warum, und arbeitet weiter. Wie: [ADR 0033](adr/0033-board-fuer-sitzungen.md).
   - **Beantwortet der Nutzer eine Frage,** kommt die Antwort als Nachricht zu dem, der sie braucht: zu der Rolle, die in der Frage steht (`fuer`), sonst zu dem, der die Karte hat, sonst zu dem, für den sie ist, ohne Karte zu dem, der gefragt hat. Hat der Nutzer die Karte selbst, zählt er dabei nicht. Abgelöste bekommen nichts mehr, es gilt die Frische.
     In der Nachricht steht, dass der Nutzer selbst am Board geantwortet hat, dazu Frage, Karte, Antwort (nach 2.000 Zeichen gekürzt) und Grund, sonst nichts. Hat jemand anderes gefragt, etwa die Leitung, bekommt er nur einen Hinweis, der ihn nicht weckt: wer die Antwort hat, und dass er sie nicht weitergeben muss.
@@ -2454,10 +2470,10 @@ das Protokoll, ist es weg.
     Pause macht, zählt dabei nicht. **Mehr als drei Paare** eines Büros sind ein Eintrag: „5 Paare von Branches stoßen zusammen, am häufigsten prototyp-schleuse.“ „Paare zeigen“ klappt sie auf.
   - Mehrere **gehen zum Feierabend nicht nach Hause**, alle aus demselben Grund (8): wer, warum und wie der Nutzer sie von Hand beendet. „Verstanden“ gilt für diesen Abend.
   - Eine Sitzung **dreht sich im Kreis**: Dasselbe Werkzeug scheitert fünfmal nacheinander, oder 6 der letzten 12 Aufrufe sind gescheitert.
-  - Eine Sitzung **hängt**: Ein Zug läuft 30 Minuten ohne neue Zeile, auch nicht bei ihren Helfern, und kein Programm rechnet für sie. Hold und offene Fragen zählen nicht als hängen, Warten auf einen Godot-Platz auch nicht. Weil sie eine Nachricht erst nach dem laufenden Schritt liest, nennt die Warnung auch Esc im Terminal.
+  - Eine Sitzung **hängt**: Ein Zug läuft 30 Minuten ohne neue Zeile, auch nicht bei ihren Helfern, und kein Programm rechnet für sie. Hold und offene Fragen zählen nicht als hängen, Warten auf einen Platz für ein schweres Programm (3.6) auch nicht. Weil sie eine Nachricht erst nach dem laufenden Schritt liest, nennt die Warnung auch Esc im Terminal.
   - Eine Antwort ist **abgerissen** (`StopFailure`), die Sitzung steht. Bei erreichtem Limit steht dabei, wann es weitergeht, aber nur, wenn das sicher stimmt; sonst steht da die Meldung von Claude Code, die die Zeit meist selbst nennt.
   - Der **Hauptbranch ist rot** (3.16), mit den Namen der Prüfungen und seit welchem Commit. Kommen weitere rote dazu, ist es dieselbe Warnung. Der Knopf fragt die Leitung.
-  - Mehr als vier Sitzungen arbeiten zugleich. Wessen Zustand unbekannt ist (3.14), zählt nicht mit.
+  - **Der PC ist fast voll:** Prozessor, Arbeitsspeicher oder Speicher der Grafikkarte sind eine Minute lang zu mindestens 90 % belegt. Schwelle und Dauer stehen in den Einstellungen (3.15). Die Warnung nennt, was voll ist und was am meisten davon braucht, mit der Person dazu. Wie viele arbeiten, spielt keine Rolle. Sie geht erst, wenn es 20 Prozentpunkte weniger sind. Fehlen Messwerte, warnt es nicht.
   - Das Limit ist bei diesem Tempo vor dem Zurücksetzen aufgebraucht.
   - Eine **Antwort des Nutzers kommt nicht an** (8): Die Person ist da, aber das Büro kann ihr nicht schreiben. Der Knopf kopiert die Nachricht und holt ihr Fenster nach vorn. Kann das Büro wieder schreiben oder liest sie die Antwort am Board, geht die Zeile von selbst; nach „Verstanden“ steht die Antwort nur noch am Board.
   - Die **Übergabe einer Rolle steht nur in ihrer alten Datei** (3.13). Je Rolle ist es eine Warnung, solange jemand mit ihr da ist. Der Knopf legt dieser Person die Nachricht hin, sie mitzunehmen. Kann gerade niemand etwas mitnehmen, steht je Büro eine Zeile mit den Rollen und Dateien da, um die es noch geht.
@@ -2471,7 +2487,7 @@ das Protokoll, ist es weg.
   Sie steht dann im Nachrichtenfeld der Person, hinter einem Entwurf, wenn es dort einen gibt. Ist die Sitzung nicht steuerbar (8), heißt der Knopf „Text kopieren und Fenster nach vorn“. Ist ihr Fenster nicht zu finden, ist der Text trotzdem kopiert.
   Bei Branches, die zusammenstoßen, und bei zu großen Dateien heißt der Knopf „Leitung fragen“: Die Karte der Leitung geht auf, die Nachricht steht im Feld, bei Branches fragt sie, wer zuerst fertig wird. Stehen mehrere Paare in einem Eintrag, nennt sie bis zu zehn davon. Läuft keine Leitung, bietet das Büro an, sie zu starten.
 - **„Verstanden“** gilt für diesen Anlass, auch nach einem Neustart, und wird 30 Tage lang gemerkt, bei gemeinsamen Dateien so lange, wie es sie gibt. Bei mehreren Paaren in einem Eintrag gilt es für jedes davon; kommt danach eines dazu, steht nur dieses da. Ist der Anlass vorbei, geht die Warnung auch ohne den Knopf. Ein neuer Anlass ist eine neue Warnung: eine
-  neue Reihe gescheiterter Aufrufe, eine neue Stille, ein neuer Abriss, ein neuer Zeitraum des Limits, eine weitere gemeinsame Datei, eine weitere zu große Datei, eine neue letzte gute Sicherung, oder mehr als vier zugleich, nachdem es zehn Minuten lang weniger waren
+  neue Reihe gescheiterter Aufrufe, eine neue Stille, ein neuer Abriss, ein neuer Zeitraum des Limits, eine weitere gemeinsame Datei, eine weitere zu große Datei, eine neue letzte gute Sicherung, oder ein voller PC, nachdem er zehn Minuten lang Luft hatte
   oder das Büro so lange zu war.
 
 Warum die Warnungen so sind: [ADR 0023](adr/0023-warnungen.md) und [ADR 0030](adr/0030-ueberschneidungen.md).

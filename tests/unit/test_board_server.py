@@ -211,7 +211,7 @@ def test_every_kind_of_text_arrives_as_it_was_written(desk: Desk, tmp_path: Path
 def program(tmp_path: Path) -> Path:
     """Das Programm, wie es beim Nutzer liegt: Ein Update tauscht es unter dem Server aus."""
     here, there = Path(officorama.__file__).parent, tmp_path / "programm" / "src" / "officorama"
-    for part in ("board", "git", "mediathek", "shared"):
+    for part in ("board", "git", "last", "mediathek", "plaetze", "shared"):
         shutil.copytree(here / part, there / part, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(here / "__init__.py", there)
     return there / "board" / "adapters"

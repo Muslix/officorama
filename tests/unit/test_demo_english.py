@@ -64,7 +64,7 @@ NAMES = frozenset(
         "aenderung",
     }
     | {"plugins", "server", "skills", "uebernommen", "konflikte"}
-    | {"what", "program", "ende", "taetigkeit", "jeden", "um"}
+    | {"what", "who", "program", "programm", "ende", "taetigkeit", "jeden", "um"}
     # Was ein erfundenes Forgejo sagt: Adresse, Branch, feste Wörter und Namen von Prüfungen
     | {"origin", "branch", "pruefungen", "freigabe", "rot"}
 )

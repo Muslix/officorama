@@ -41,6 +41,7 @@ If you want pixel art, an office you furnish yourself, or Linux and macOS, take 
 - **Talk to sessions.** Write to one or to everyone, drop in pictures, put them on hold, start a whole team with one click.
 - **End the day.** Everyone finishes, writes a handover and goes home; before that, a short meeting on what to do differently.
 - **The load per session.** CPU, GPU, RAM and video memory, including Godot, Blender or test runs that a session started, for the last hour.
+- **Room for heavy programs.** You say how many Blender or Godot may run at once. The other sessions get in line and are woken when it is their turn.
 - **Usage.** Tokens per person and per card. If your status line [passes on your weekly limit](docs/guide.md#load-and-usage), also whether it will last.
 - **Git.** Branches, overlapping changes before they collide, pull requests from GitHub or Forgejo if you switch that on, and merging at the push of a button.
 - **Media library.** Pictures, sounds, films and sprites of the project, with what is new and what changed.

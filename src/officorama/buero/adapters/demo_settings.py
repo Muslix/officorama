@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 from threading import Lock
 
 from officorama.buero.adapters.demo_offices import DemoOffices
-from officorama.buero.domain.known_settings import LANGUAGE
+from officorama.buero.domain.known_settings import LANGUAGE, SLOTS
 from officorama.buero.domain.readings import Offices
 from officorama.buero.domain.settings import Plain, Setting
 from officorama.buero.ports.language import LanguageMemory
@@ -15,7 +15,7 @@ from officorama.shared.language import Language
 class DemoSettings(SettingsMemory):
     def __init__(self, offices: DemoOffices) -> None:
         self._offices = offices
-        self._values: dict[str, Plain] = {}
+        self._values: dict[str, Plain] = {SLOTS.key: ("Godot: 2", "Blender: 2")}
         self._lock = Lock()
         self._saves = 0
 

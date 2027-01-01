@@ -17,7 +17,7 @@ from officorama.buero.adapters.session_people import SessionPeople
 from officorama.buero.adapters.watched_alerts import WatchedAlerts
 from officorama.buero.application.lookout import CALMED_DOWN, KEPT, REMEMBERED, Lookout
 from officorama.buero.application.staff import Staff
-from officorama.buero.domain.alarms import MANY, SILENT
+from officorama.buero.domain.alarms import SILENT
 from officorama.buero.domain.beginnings import Grown
 from officorama.buero.domain.overlaps import Clash, Party
 from officorama.buero.domain.readings import (
@@ -37,10 +37,11 @@ from officorama.buero.domain.readings import (
     Usage,
 )
 from officorama.buero.domain.signals import LATE
-from officorama.buero.ports.alerts import AlertMemory, Crowd, Pair, Remembered, UnknownAlertError
+from officorama.buero.domain.strain import Bounds, Part, levels
+from officorama.buero.ports.alerts import AlertMemory, Overload, Pair, Remembered, UnknownAlertError
 from officorama.buero.ports.sources import SourceError
 from officorama.git.domain.repository import Overlap, Repository, Strand
-from officorama.last.domain.godot import Queue
+from officorama.last.domain.usage import MORE
 from officorama.shared.language import sentence
 from officorama.sitzungen.adapters.registry_files import RegistryFiles
 from officorama.sitzungen.adapters.transcript_files import TranscriptFiles
@@ -69,7 +70,9 @@ class World:
         self.programs: dict[str, tuple[Program, ...]] = {}
         """Je Sitzung, was für sie läuft, neben Claude selbst."""
         self.unmeasured = False
-        self.queue: Queue | None = None
+        self.waiting: set[str] = set()
+        """Wer auf einen Platz für ein schweres Programm wartet."""
+        self.machine = MACHINE
         self.limits: Limits | None = None
         self.locked = False
         self.people: tuple[Person, ...] = ()
@@ -104,6 +107,7 @@ class World:
             lambda: (GAME,),
             lambda: {"spiel": Checkout(Repository(self.claude.now, overlaps=self.overlaps))},
             lambda: self.safety,
+            waiting=lambda: self.waiting,
         )
 
     def look(self, after: float = LOOK) -> list[Alert]:
@@ -138,7 +142,7 @@ class World:
             )
             for each in self.claude.running()
         )
-        return Usage(MACHINE, rows, {"spiel": GodotPlaces((None, None), self.queue)})
+        return Usage(self.machine, rows, {"spiel": GodotPlaces((None, None))})
 
 
 @pytest.fixture
@@ -314,8 +318,8 @@ def test_what_computes_on_either_chip_counts(world: World, spiel: FakeSession, g
     assert bool(world.watch(SILENT + timedelta(minutes=1))) is (gpu == 0)
 
 
-def waits_in_queue(world: World, _spiel: FakeSession) -> None:
-    world.queue = Queue.ONE
+def waits_for_a_slot(world: World, _spiel: FakeSession) -> None:
+    world.waiting = {"p1"}
 
 
 def is_unmeasured(world: World, _spiel: FakeSession) -> None:
@@ -353,7 +357,7 @@ def is_idle(_world: World, spiel: FakeSession) -> None:
 @pytest.mark.parametrize(
     "happens",
     [
-        waits_in_queue,
+        waits_for_a_slot,
         is_unmeasured,
         cannot_be_read,
         is_on_hold,
@@ -592,6 +596,24 @@ def test_a_session_resumed_after_an_error_starts_clean(world: World, spiel: Fake
 
 # Der ganze PC
 
+MINUTES = timedelta(minutes=3)
+FREE = Machine(cpu=20, ram_mb=3000, ram_total_mb=10_000, gpu=99, vram_mb=900, vram_total_mb=10_000)
+"""Rechnet die Grafikkarte, wartet niemand darauf."""
+
+
+def row(number: int, *programs: Program) -> NamedLoad:
+    return NamedLoad(f"Session {number}", Load(0, 0, 0, 0, programs), f"s-{number}")
+
+
+def _blender(ram: int, vram: int) -> Program:
+    return Program("Blender", 1, 20, ram, 50, vram)
+
+
+FULL = Usage(
+    replace(FREE, vram_mb=9600), (row(1, _blender(900, 5300)), row(2, _blender(4000, 4300)))
+)
+"""Zwei schwere Sitzungen."""
+
 
 class Notes(AlertMemory):
     """Was aufgeschrieben ist, ohne Datei."""
@@ -617,15 +639,24 @@ class Team:
     def __init__(self) -> None:
         self.now = BEGIN
         self.notes = Notes()
+        self.bounds = Bounds()
         self.open()
 
     def open(self) -> None:
-        self.lookout = Lookout(self.notes, lambda: self.now)
+        self.lookout = Lookout(self.notes, lambda: self.now, lambda: self.bounds)
 
-    def look(self, working: int, after: timedelta = timedelta(seconds=2)) -> list[Alert]:
+    def load(self, usage: Usage | None, after: timedelta = timedelta(seconds=LOOK)) -> list[Alert]:
+        """Was gilt, wenn der PC so voll ist."""
         self.now += after
-        people = tuple(somebody(f"p{number}") for number in range(working))
-        return list(self.lookout.look(people, None, None, {}))
+        kevin = somebody("p1", name="Kevin", sessions=("s-1",))
+        return list(self.lookout.look((kevin,), usage, None, {}))
+
+    def watch(self, during: timedelta, usage: Usage | None) -> list[Alert]:
+        """Sieht so lange zu und liefert, was am Ende gilt."""
+        alerts: list[Alert] = []
+        for _ in range(int(during.total_seconds() / LOOK)):
+            alerts = self.load(usage)
+        return alerts
 
     def compare(
         self, *files: str, after: timedelta = timedelta(seconds=2), office: str = "hafen"
@@ -643,47 +674,119 @@ class Team:
         return list(self.lookout.look((), None, None, {}, grown={office: files}))
 
 
-def test_more_than_four_working_at_once_is_said_once_per_occasion() -> None:
+def test_seven_light_sessions_are_no_warning() -> None:
     team = Team()
-    assert team.look(MANY) == []
-    [alert] = team.look(MANY + 1)
+    light = tuple(row(number, Program("Claude", 2, 2, 300, 0)) for number in range(7))
+    assert team.watch(MINUTES, Usage(FREE, light)) == []
+
+
+def test_two_heavy_ones_are_a_warning_after_a_minute() -> None:
+    team = Team()
+    begin = team.now + timedelta(seconds=LOOK)
+    assert team.watch(timedelta(seconds=60), FULL) == []
+    [alert] = team.load(FULL)
     assert (alert.office, alert.person, alert.suggestion) == (None, None, None)
-    assert (
-        said(alert.text) == "Mehr als vier Sessions arbeiten zugleich, der PC kann langsam werden."
+    assert alert.since == begin
+    assert said(alert.text) == (
+        "Der PC ist fast voll: Speicher der Grafikkarte. Am meisten braucht Blender bei Kevin."
     )
-    # Kurz sind es weniger: Das ist noch derselbe Anlass.
-    assert team.look(MANY) == []
-    assert team.look(MANY + 3) == [alert]
-    [again] = team.look(MANY + 1, after=CALMED_DOWN)
+
+
+def test_a_short_peak_is_no_warning() -> None:
+    team = Team()
+    for _ in range(5):
+        assert team.watch(timedelta(seconds=58), FULL) == []
+        assert team.load(Usage(FREE)) == []
+
+
+def test_it_goes_only_after_a_clear_relief() -> None:
+    team = Team()
+    [alert] = team.watch(MINUTES, FULL)
+    assert team.load(Usage(replace(FREE, cpu=71))) == []  # Ein anderer Teil ist etwas anderes.
+    [alert] = team.watch(MINUTES, FULL)
+    barely = replace(FREE, vram_mb=7100)
+    assert team.watch(MINUTES, Usage(barely)) == [
+        replace(alert, text=sentence("alert.strain", parts=sentence("alert.strain_vram")))
+    ]
+    assert team.load(Usage(replace(FREE, vram_mb=6900))) == []
+    assert team.watch(MINUTES, Usage(barely)) == []  # Unter der Schwelle beginnt keine neue.
+
+
+def test_a_full_computer_is_one_occasion_until_it_had_room_for_a_while() -> None:
+    team = Team()
+    [alert] = team.watch(MINUTES, FULL)
+    team.load(Usage(FREE))
+    [same] = team.watch(MINUTES, FULL)
+    assert same.id == alert.id
+    team.load(Usage(FREE), after=CALMED_DOWN)
+    [again] = team.watch(MINUTES, FULL)
     assert again.id != alert.id
 
 
-def test_a_crowd_is_the_same_unless_the_office_was_closed_for_long() -> None:
+def test_several_full_parts_are_one_warning_about_the_fullest() -> None:
     team = Team()
-    [alert] = team.look(MANY + 1)
-    for _ in range(100):
-        team.look(MANY + 1)
+    machine = Machine(cpu=92, ram_mb=99, ram_total_mb=100, gpu=100, vram_mb=0, vram_total_mb=0)
+    rows = (
+        row(1, Program("Blender", 1, 80, 20, 0)),
+        NamedLoad("Übriges", Load(0, 0, 0, 0), None),
+        NamedLoad("Anderes", Load(0, 0, 0, 0, (Program("Spiel", 1, 5, 60, 0),)), None),
+        NamedLoad("Windows", Load(0, 0, 0, 0, (Program(MORE, 9, 5, 90, 0),)), None),
+    )
+    [alert] = team.watch(MINUTES, Usage(machine, rows))
+    assert said(alert.text) == (
+        "Der PC ist fast voll: Prozessor, Arbeitsspeicher. Am meisten braucht Spiel."
+    )
+
+
+def test_without_a_measurement_it_does_not_warn() -> None:
+    team = Team()
+    assert team.watch(MINUTES, None) == []
+    assert team.watch(MINUTES, Usage()) == []
+    team.watch(timedelta(seconds=50), FULL)
+    # Was in der Lücke war, weiß niemand: Die Minute beginnt von vorn.
+    assert team.load(FULL, after=timedelta(seconds=30)) == []
+    assert team.watch(timedelta(seconds=58), FULL) == []
+    assert len(team.load(FULL)) == 1
+
+
+def test_what_cannot_be_measured_is_never_full() -> None:
+    assert levels(Machine(5, 0, 0, 0, 0, 0)) == {Part.CPU: 5}
+
+
+def test_the_user_decides_what_full_is_and_how_long() -> None:
+    team = Team()
+    team.bounds = Bounds(50, timedelta(seconds=10))
+    half = Usage(replace(FREE, ram_mb=5000))
+    assert team.watch(timedelta(seconds=10), half) == []
+    [alert] = team.load(half)
+    assert said(alert.text) == "Der PC ist fast voll: Arbeitsspeicher."
+
+
+def test_a_full_computer_is_the_same_unless_the_office_was_closed_for_long() -> None:
+    team = Team()
+    [alert] = team.watch(MINUTES, FULL)
     team.open()
-    assert team.look(MANY + 1, after=CALMED_DOWN - KEPT) == [alert]  # Auch ihr Beginn stimmt noch.
+    [same] = team.watch(MINUTES, FULL)
+    assert (same.id, same.since) == (alert.id, alert.since)
     team.open()
-    [again] = team.look(MANY + 1, after=CALMED_DOWN)
+    team.now += CALMED_DOWN
+    [again] = team.watch(MINUTES, FULL)
     assert again.id != alert.id
 
 
-def test_a_lasting_crowd_is_written_down_only_now_and_then() -> None:
+def test_a_lasting_strain_is_written_down_only_now_and_then() -> None:
     team = Team()
-    for _ in range(int(10 * KEPT.total_seconds() / LOOK)):
-        team.look(MANY + 1)
+    team.watch(timedelta(seconds=62) + 10 * KEPT - timedelta(seconds=LOOK), FULL)
     assert team.notes.saved == 10
 
 
-def test_a_crowd_that_cannot_be_written_down_is_said_anyway() -> None:
+def test_a_strain_that_cannot_be_written_down_is_said_anyway() -> None:
     team = Team()
     team.notes.locked = True
-    [alert] = team.look(MANY + 1)
+    [alert] = team.watch(MINUTES, FULL)
     team.notes.locked = False
-    assert team.look(MANY + 1) == [alert]
-    assert team.notes.remembered.crowd == Crowd(alert.since, team.now)
+    assert team.load(FULL) == [alert]
+    assert team.notes.remembered.overload == Overload(alert.since, team.now)
 
 
 def test_two_with_the_same_file_are_one_warning_until_another_file_joins() -> None:
@@ -839,13 +942,13 @@ def branch(name: str) -> Party:
     return Party(Strand(name), None)
 
 
-def test_an_overlap_and_a_crowd_are_both_remembered() -> None:
+def test_an_overlap_and_a_full_computer_are_both_remembered() -> None:
     team = Team()
-    people = tuple(somebody(f"p{number}") for number in range(MANY + 1))
+    team.watch(MINUTES, FULL)
     clash = Clash(Party(Strand("kran"), None), Party(Strand("licht"), None), ("a.gd",))
-    alerts = team.lookout.look(people, None, None, {"hafen": (clash,)})
+    alerts = team.lookout.look((), FULL, None, {"hafen": (clash,)})
     assert len(alerts) == 2
-    assert team.notes.remembered.crowd
+    assert team.notes.remembered.overload
     assert [pair.files for pair in team.notes.remembered.pairs.values()] == [frozenset({"a.gd"})]
 
 
@@ -918,10 +1021,9 @@ def breaks_off_for_the_hook(world: World, spiel: FakeSession) -> None:
     world.post.reports("k-1", session="s-1", broken=world.claude.now, error="server_error")
 
 
-def is_crowded(world: World, _spiel: FakeSession) -> None:
-    for number in range(2, MANY + 2):
-        world.claude.session(f"s-{number}", f"Spiel {number}").user("Los")
+def fills_the_computer(world: World, _spiel: FakeSession) -> None:
     world.computes()
+    world.machine = replace(MACHINE, cpu=99)
 
 
 def runs_out(world: World, _spiel: FakeSession) -> None:
@@ -944,7 +1046,7 @@ def both_change_a_file(world: World, _spiel: FakeSession) -> None:
         hangs_behind_a_helper,
         breaks_off,
         breaks_off_for_the_hook,
-        is_crowded,
+        fills_the_computer,
         runs_out,
     ],
 )
@@ -990,10 +1092,10 @@ def test_only_what_was_shown_can_be_understood(world: World, spiel: FakeSession)
 def test_what_cannot_be_saved_is_not_understood() -> None:
     team = Team()
     team.notes.locked = True
-    [alert] = team.look(MANY + 1)
+    [alert] = team.watch(MINUTES, FULL)
     with pytest.raises(PermissionError):
         team.lookout.acknowledge(alert.id)
-    assert team.look(MANY + 1) == [alert]
+    assert team.load(FULL) == [alert]
 
 
 def test_a_backup_that_is_too_old(world: World) -> None:
@@ -1035,16 +1137,16 @@ def test_never_a_single_backup(world: World) -> None:
 def test_after_a_month_nobody_needs_to_remember() -> None:
     team = Team()
     team.notes.remembered = Remembered({"alt": BEGIN - REMEMBERED, "neu": BEGIN})
-    [alert] = team.look(MANY + 1)
+    [alert] = team.watch(MINUTES, FULL)
     team.lookout.acknowledge(alert.id)
     assert team.notes.remembered.understood == {"neu": BEGIN, alert.id: team.now}
 
 
-@pytest.mark.parametrize("crowd", [None, Crowd(BEGIN, BEGIN + KEPT)])
-def test_the_file_keeps_everything(tmp_path: Path, crowd: Crowd | None) -> None:
+@pytest.mark.parametrize("overload", [None, Overload(BEGIN, BEGIN + KEPT)])
+def test_the_file_keeps_everything(tmp_path: Path, overload: Overload | None) -> None:
     pairs = {"0a1b": Pair("spiel", frozenset({"b.gd", "a.gd"}), BEGIN)}
-    AlertsFile(tmp_path).save(Remembered({"kreis:p1:1": BEGIN}, crowd, pairs))
-    assert AlertsFile(tmp_path).load() == Remembered({"kreis:p1:1": BEGIN}, crowd, pairs)
+    AlertsFile(tmp_path).save(Remembered({"kreis:p1:1": BEGIN}, overload, pairs))
+    assert AlertsFile(tmp_path).load() == Remembered({"kreis:p1:1": BEGIN}, overload, pairs)
 
 
 def test_a_file_from_before_the_overlaps_still_counts(tmp_path: Path) -> None:

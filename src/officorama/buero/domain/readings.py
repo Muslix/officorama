@@ -26,8 +26,8 @@ from officorama.buero.domain.slimming import OfficeSlim
 from officorama.buero.domain.squads import Squads
 from officorama.buero.domain.templates import Templates
 from officorama.git.domain.repository import Repository
-from officorama.last.domain.godot import Queue
 from officorama.mediathek.domain.order import Order
+from officorama.plaetze.domain.line import Run
 from officorama.shared.language import Language, Sentence
 from officorama.sitzungen.domain.journal import Context, UsedModel
 from officorama.steuerung.domain.background import Terminal
@@ -339,8 +339,6 @@ class Machine:
 class GodotPlaces:
     seats: tuple[str | None, ...]
     """Für jeden Platz die Kennung der Sitzung, die ihn belegt."""
-    queue: Queue | None = None
-    """Worauf jemand wartet; `None`, wenn niemand ansteht."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -352,6 +350,8 @@ class Usage:
     """Je Büro mit Godot-Plätzen."""
     blender: frozenset[str] = frozenset()
     """Büros, die Blender benutzen, auch wenn es gerade nicht läuft."""
+    heavy: tuple[Run, ...] = ()
+    """Was von den Programmen läuft, deren Plätze begrenzt sind."""
 
 
 type Teams = Mapping[str, Team]

@@ -95,6 +95,15 @@ Klick auf eine Person oder drück ihre Nummer. In ihrer Karte steht, was sie ger
 
 ## Last und Verbrauch
 
+- **Plätze für schwere Programme** (in den Einstellungen): je Zeile ein Programm, etwa `Blender: 2`. Sind alle Plätze belegt, stellen sich die Sessions an, und das Büro weckt sie, wenn sie dran sind; neben „Rechner“ und in der Karte der Person steht, wer wartet. Sessions nehmen dafür ihr Werkzeug `platz`. In einem Skript steht der Befehl vor dem, was starten soll:
+
+  ```powershell
+  uv run --project C:\Pfad\zu\officorama officorama platz blender -- blender --background szene.blend
+  uv run --project C:\Pfad\zu\officorama officorama platz godot --anzahl 2 -- .\netztest.bat
+  ```
+
+  Er wartet, startet und gibt den Platz danach frei. Was ohne zu fragen läuft, zählt mit. Das Büro beendet nie ein Programm, und ist es zu, laufen Skripte mit einem Hinweis ohne Platz weiter.
+- **Warnung, bevor der PC voll ist:** Sind Prozessor, Arbeitsspeicher oder Grafikspeicher eine Minute lang zu 90 % belegt, nennt „Für dich“ den größten Verbraucher. Beide Zahlen stehen in den Einstellungen.
 - **Last** (Taste `L`): CPU, GPU, RAM und Grafikspeicher pro Session und der Programme, die sie startete, für die letzte Stunde.
 - **Verbrauch** (Taste `V`): Tokens heute, je Person, und wie voll jedes Gespräch ist.
 - **Dein Wochenlimit** kennt das Büro nur, wenn deine eigene Statuszeile in Claude Code es in eine Datei schreibt. Claude Code gibt es dem Skript der Statuszeile als `rate_limits`. Schreib es so nach `%LOCALAPPDATA%\ClaudeDeck\usage.json`, `ts` in Millisekunden und `resets_at` in Sekunden:
@@ -151,6 +160,7 @@ uv run officorama start      # mit Konsole, auf http://127.0.0.1:8787
 uv run officorama messen     # Last pro Session als Tabelle
 uv run officorama weiter     # löst jedes „Hold“, auch wenn das Büro nicht läuft
 uv run officorama fenster    # zeigt alle versteckten Terminals
+uv run officorama platz blender -- <Befehl>   # wartet auf einen Platz und startet ihn dann
 ```
 
 **Beenden:** oben rechts „Büro schließen“. Wer nur das Fenster zumacht, lässt das Büro weiterlaufen, es schreibt dann weiter den Verlauf mit. Ein Doppelklick holt das Fenster zurück.

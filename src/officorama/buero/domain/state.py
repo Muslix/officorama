@@ -84,6 +84,8 @@ from officorama.buero.domain.unknown import masked, trusted
 from officorama.git.domain.repository import Commit
 from officorama.git.domain.requests import PullRequest
 from officorama.mediathek.domain.verdicts import Waiting
+from officorama.plaetze.domain.line import Line
+from officorama.plaetze.domain.line import Waiting as Slot
 from officorama.shared.language import Sentence, sentence
 from officorama.sitzungen.domain.fit import Doubt, Fit
 from officorama.sitzungen.domain.helper import Stage as HelperStage
@@ -151,6 +153,8 @@ class Member:
     """Ob das Büro ihr `next_card` von selbst zustellt, wenn nichts es anhält."""
     held_up_by: int | None = None
     """Die verwaiste Karte ihrer Rolle, wegen der `next_card` nicht von selbst kommt."""
+    waits: Slot | None = None
+    """Auf welchen Platz sie wartet, um ein schweres Programm zu starten."""
     delivered: Out | None = None
     """Die hat ihr das Büro zugestellt, und sie hat noch nichts damit getan."""
 
@@ -287,6 +291,8 @@ class State:
     sources: tuple[SourceStatus, ...]
     codex_limits: Limits | None = None
     """Ein anderes Abo als `limits`."""
+    slots: tuple[Line, ...] = ()
+    """Die Plätze für schwere Programme, für den ganzen PC."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -328,6 +334,7 @@ class Readings:
     """Je Büro, welche Branches der Reihe nach aufholen."""
     coming: Mapping[str, Collection[str]] = field(default_factory=dict[str, Collection[str]])
     """Je Büro die Rollen, mit denen eben jemand startete."""
+    slots: tuple[Line, ...] = ()
 
     def orphans(self, office: str) -> tuple[Orphan, ...]:
         board = self.at_board.get(office)
@@ -406,6 +413,7 @@ def assemble(at: datetime, readings: Readings, sources: tuple[SourceStatus, ...]
         closing=light,
         sources=sources,
         codex_limits=readings.helpers.limits.at(at) if readings.helpers.limits else None,
+        slots=readings.slots,
     )
 
 
@@ -449,6 +457,7 @@ def _office(
         done = done_since(board.completed, team.review) if board else 0
         team = replace(team, done_since_review=done)
     owners = owners_of(readings.people)
+    queued = [each for line in readings.slots for each in line.waiting]
     loads = loads_by_person(readings.usage.rows, owners)
     here = [person for person in readings.people if person.office == office.id]
     roles = team.roles if team else ()
@@ -507,6 +516,7 @@ def _office(
             and comes_alone(following, person, readings.passed.get(person.id))
             and holding_up(person.role, orphans) is None,
             held_up_by=holding_up(person.role, orphans) if following else None,
+            waits=next((each for each in queued if each.person == person.id), None),
             delivered=_delivered(person, board),
         )
         for person in here

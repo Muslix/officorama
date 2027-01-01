@@ -7,7 +7,7 @@
     "vram_gesamt_mb": 12288,
     "claude": {"cpu": 2.4, "ram_mb": 560},
     "godot": {"cpu": 9, "ram_mb": 1900, "gpu": 17, "vram_mb": 1300},
-    "blender": {"cpu": 34, "ram_mb": 5200, "gpu": 52, "vram_mb": 5400},
+    "blender": {"cpu": 30, "ram_mb": 5200, "gpu": 36, "vram_mb": 5400},
     "codex": {"cpu": 2.2, "ram_mb": 240},
     "hilfsprogramme": {"anzahl": 3, "cpu": 0.2, "ram_mb": 60},
     "andere": [
@@ -34,7 +34,7 @@
     "fuenf_stunden": {"prozent": 6, "je_stunde": 11, "neu_in_stunden": 4}
   },
   "warnungen": [
-    {"ab": 12, "bis": 60, "text": {"satz": "alert.crowded"}}
+    {"ab": 37, "bis": 53, "text": {"satz": "alert.strain_most", "werte": {"parts": {"satz": "alert.strain_vram"}, "who": "Blender"}}}
   ],
   "antwort": "Ist angekommen, ich kümmere mich darum. Vorher bringe ich zu Ende, was ich gerade offen habe.",
   "uebergibt": [
@@ -86,9 +86,11 @@
       "git": true, "pruefbefehl": "scripts/pruefen.cmd",
       "wandfarbe": "salbei",
       "godot_plaetze": 2,
-      "godot_schlange": [
-        {"ab": 42, "bis": 48, "auf": "ein_platz"},
-        {"ab": 74, "bis": 78, "auf": "beide_plaetze"}
+      "plaetze": [
+        {"wer": "industrie", "programm": "Blender", "ab": 30, "dauer": 23, "last": {"cpu": 14, "ram_mb": 2600, "gpu": 16, "vram_mb": 3300}},
+        {"wer": "spiel", "programm": "Blender", "ab": 33, "dauer": 10, "last": {"cpu": 14, "ram_mb": 2600, "gpu": 16, "vram_mb": 3300}},
+        {"wer": "industrie", "programm": "Godot", "ab": 42},
+        {"wer": "performance", "programm": "Godot", "anzahl": 2, "ab": 74}
       ],
       "modelle": {
         "Grafik": {"modell": "sonnet", "aufwand": "high"},

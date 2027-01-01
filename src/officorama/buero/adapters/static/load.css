@@ -75,6 +75,11 @@
   accent-color: var(--petrol);
 }
 
+/* Je Programm und je Wartendem eine Zeile. */
+.about .slots {
+  white-space: pre-line;
+}
+
 .about .hint {
   overflow-wrap: anywhere;
   font-size: 13px;

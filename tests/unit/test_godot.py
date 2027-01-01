@@ -1,11 +1,7 @@
-from pathlib import Path
-
-import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from officorama.last.adapters.godot_lock import GodotLockFolder
-from officorama.last.domain.godot import GodotRun, Queue, queue, seated
+from officorama.last.domain.godot import GodotRun, seated
 
 A, B, C = GodotRun(1, 11), GodotRun(2, 12), GodotRun(3, 13)
 
@@ -33,28 +29,3 @@ def test_nobody_sits_twice_and_no_place_stays_empty_while_a_godot_runs(
         assert len(seats) == 2
         assert len(set(taken)) == len(taken) == min(2, len(running))
         assert set(taken) <= running
-
-
-@pytest.mark.parametrize(
-    ("folders", "running", "expected"),
-    [
-        ([], 2, None),
-        (["tor"], 2, Queue.ONE),
-        (["tor"], 1, None),
-        (["beide"], 1, Queue.BOTH),
-        (["beide"], 0, None),
-        (["tor", "beide"], 2, Queue.BOTH),
-    ],
-)
-def test_somebody_queues_only_while_a_place_is_missing(
-    folders: list[str], running: int, expected: Queue | None, tmp_path: Path
-) -> None:
-    for folder in folders:
-        (tmp_path / folder).mkdir()
-    lock = GodotLockFolder(tmp_path)
-    assert queue(lock.gate(), lock.both(), running) is expected
-
-
-def test_without_the_lock_nobody_queues(tmp_path: Path) -> None:
-    lock = GodotLockFolder(tmp_path / "fehlt")
-    assert (lock.gate(), lock.both()) == (False, False)

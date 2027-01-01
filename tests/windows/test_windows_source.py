@@ -14,7 +14,7 @@ from officorama.last.adapters.windows import GpuCounters, WindowsLoadSource
 from officorama.last.adapters.windows_cards import descriptions, real_cards
 from officorama.last.application.meter import Meter
 from officorama.last.domain.usage import OTHERS, Program
-from tests.unit.computer import FakeLock, FakeRegistry, session
+from tests.unit.computer import FakeRegistry, session
 
 pytestmark = pytest.mark.windows
 
@@ -36,7 +36,7 @@ def test_a_child_appears_at_its_session_by_the_variable_and_disappears_after_its
 ) -> None:
     source = WindowsLoadSource()
     started = source.snapshot().processes[claude.pid].started
-    meter = Meter(source, FakeRegistry(session(SESSION, claude.pid, started)), FakeLock())
+    meter = Meter(source, FakeRegistry(session(SESSION, claude.pid, started)))
 
     def programs() -> dict[str, Program]:
         # Auf dem PC können daneben echte Sitzungen laufen.
@@ -64,7 +64,7 @@ def test_a_child_appears_at_its_session_by_the_variable_and_disappears_after_its
 
 
 def test_all_rows_together_are_the_real_computer() -> None:
-    usage = Meter(WindowsLoadSource(), FakeRegistry(), FakeLock()).measure().usage
+    usage = Meter(WindowsLoadSource(), FakeRegistry()).measure().usage
     assert usage.rows[-1].name == OTHERS
     assert sum(row.load.ram for row in usage.rows) == pytest.approx(usage.machine.ram, abs=1024)
     assert sum(row.load.cpu for row in usage.rows) == pytest.approx(usage.machine.cpu, abs=0.01)

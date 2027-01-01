@@ -30,6 +30,10 @@ from officorama.buero.domain.settings import (
     Switch,
     UnfitValueError,
 )
+from officorama.buero.domain.strain import FULL, LASTS
+from officorama.last.domain.godot import PLACES
+from officorama.last.domain.programs import GODOT
+from officorama.plaetze.domain.limits import limits_of, written
 from officorama.shared.language import Language, Sentence, sentence
 from officorama.steuerung.domain.models import (
     EFFORTS,
@@ -141,6 +145,30 @@ RESTORE = Setting(
     sentence("setting.restore"),
     sentence("setting.restore_does"),
 )
+SLOTS = Setting(
+    "plaetze",
+    Area.GENERAL,
+    Lines(20, 80, lambda rows: written(limits_of(rows))),
+    sentence("setting.slots"),
+    sentence("setting.slots_does"),
+    (f"{GODOT}: {PLACES}",),
+)
+LOAD_FULL = Setting(
+    "last_voll",
+    Area.GENERAL,
+    Number(50, 100, sentence("setting.percent")),
+    sentence("setting.load_full"),
+    sentence("setting.load_full_does"),
+    FULL,
+)
+LOAD_LASTS = Setting(
+    "last_dauer",
+    Area.GENERAL,
+    Number(10, 600, sentence("setting.seconds")),
+    sentence("setting.load_lasts"),
+    sentence("setting.load_lasts_does"),
+    LASTS,
+)
 LOOK_FOR_UPDATES = Setting(
     "nach_updates_sehen",
     Area.ABOUT,
@@ -166,6 +194,9 @@ GENERAL = (
     VOLUME,
     TERMINALS,
     AUTOSTART,
+    SLOTS,
+    LOAD_FULL,
+    LOAD_LASTS,
     BACKUPS,
     RETENTION,
     RESTORE,

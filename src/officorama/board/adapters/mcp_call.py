@@ -6,7 +6,10 @@ Standardbibliothek und nichts aus der Umgebung des Programms: Die gibt es bei ei
 früher vielleicht nicht mehr.
 """
 
+import subprocess
 import sys
+import time
+import uuid
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime
@@ -27,6 +30,9 @@ from officorama.board.application.tools import ToolDesk
 from officorama.board.domain.actors import Actor
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.roster import called
+from officorama.plaetze.adapters import platz
+from officorama.plaetze.adapters.line_file import LineFile
+from officorama.plaetze.application.asking import SlotDesk
 from officorama.shared.language import Language, sentence, speaking
 from officorama.shared.pointer import follow
 
@@ -52,7 +58,22 @@ def desk_of(own: str, office: str, person: str) -> ToolDesk:
     # nicht mehr gibt.
     noted = FolderFiles(folder).of(person)
     place = SessionGit(noted, Path()) if noted else SessionGit(Path())
-    return ToolDesk(board, office, actor, say, now, does, media, step, place)
+    slots = SlotDesk(
+        LineFile(folder),
+        person,
+        say,
+        now,
+        wait=time.sleep,
+        new_id=lambda: uuid.uuid4().hex,
+        command=_command(own, office, person),
+    )
+    return ToolDesk(board, office, actor, say, now, does, media, step, place, slots)
+
+
+def _command(own: str, office: str, person: str) -> str:
+    """Wie ein Skript auf diesem PC auf einen Platz wartet, auch ohne `uv` im PATH."""
+    language = _language(own, office, person)
+    return subprocess.list2cmdline([sys.executable, "-I", "-S", platz.__file__, own, language])
 
 
 def _as_today(board: Board, office: str, actor: Actor) -> Actor:

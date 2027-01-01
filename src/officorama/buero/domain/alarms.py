@@ -35,8 +35,6 @@ from officorama.last.domain.programs import CLAUDE
 from officorama.shared.language import Sentence, sentence
 from officorama.sitzungen.domain.tools import readable, shorten
 
-MANY = 4
-"""So viele Sitzungen dürfen zugleich arbeiten."""
 SILENT = timedelta(minutes=30)
 """So lange darf in einem Zug nichts geschehen."""
 STEP = timedelta(seconds=10)
@@ -56,7 +54,7 @@ UNSAVED = "sicherung"
 """So beginnt die Kennung. Daran erkennt die Seite, welche Ansicht dazu gehört."""
 CRASHED = "absturz"
 """Auch daran."""
-CROWDED = "viele"
+STRAINED = "last"
 
 LEFT = "uebergabe"
 """Auch daran."""
@@ -128,7 +126,7 @@ class Silence:
 def silence(
     before: Silence | None, person: Person, load: Load | None, queue: bool
 ) -> Silence | None:
-    """`load` ist `None`, wenn wir es nicht wissen. `queue`: Im Büro steht jemand für Godot an."""
+    """`load` ist `None`, wenn wir es nicht wissen. `queue`: Sie wartet auf einen Platz."""
     signals = person.signals
     if (
         signals is None
@@ -214,14 +212,8 @@ def _covers(limit: Limit, length: timedelta, moment: datetime) -> bool:
     return moment >= limit.resets_at - length
 
 
-def crowded(since: datetime) -> Alert:
-    return Alert(
-        id=f"{CROWDED}:{_stamp(since)}",
-        office=None,
-        person=None,
-        text=sentence("alert.crowded"),
-        since=since,
-    )
+def straining(since: datetime, text: Sentence) -> Alert:
+    return Alert(f"{STRAINED}:{_stamp(since)}", office=None, person=None, text=text, since=since)
 
 
 def running_out(limits: Limits | None, now: datetime) -> Iterator[Alert]:

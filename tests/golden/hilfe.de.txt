@@ -1,12 +1,13 @@
 ## --help
-usage: officorama [-h] {messen,weiter,fenster,start,pruefen} ...
+usage: officorama [-h] {messen,weiter,fenster,platz,start,pruefen} ...
 
 positional arguments:
-  {messen,weiter,fenster,start,pruefen}
+  {messen,weiter,fenster,platz,start,pruefen}
     messen              Last pro Session einmal messen und ausgeben
     weiter              alle angehaltenen Sessions weiterlaufen lassen
     fenster             zeigt jedes versteckte Terminal, auch wenn kein Büro läuft (nur unter
                         Windows)
+    platz               auf einen Platz für ein schweres Programm warten und es dann starten
     start               das Büro starten
     pruefen             Zahlen über einen Zeitraum, für die Prüfer-Session
 
@@ -27,6 +28,16 @@ usage: officorama fenster [-h]
 
 options:
   -h, --help  show this help message and exit
+## platz --help
+usage: officorama platz [-h] [--anzahl N] PROGRAMM ...
+
+positional arguments:
+  PROGRAMM             Welches Programm der Befehl startet, etwa blender
+  -- BEFEHL            Was startet, sobald ein Platz frei ist
+
+options:
+  -h, --help           show this help message and exit
+  --anzahl, --count N  So viele davon auf einmal: alle Plätze oder keiner
 ## start --help
 usage: officorama start [-h] [--port PORT] [--vorfuehrung] [--zeit SEKUNDEN] [--sprache {de,en}]
                         [--ohne-board] [--neuere-version] [--nach-absturz] [--neue-fassung]

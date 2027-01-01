@@ -56,5 +56,7 @@
   "meeting.vorher": "And the cases before",
   "meeting.ab_faellen": "Verdict after this many cases, otherwise 5",
   "meeting.beitraege": "It came from these",
-  "meeting.schliessen": "Contributions that are settled. The rest stay noted"
+  "meeting.schliessen": "Contributions that are settled. The rest stay noted",
+  "platz": "Get a slot before you start Blender, Godot or anything heavy.",
+  "platz.anzahl": "All at once, 0 gives back"
 }

@@ -39,7 +39,6 @@ from officorama.buero.domain.state import Readings, State, assemble
 from officorama.buero.ports.alerts import UnknownAlertError
 from officorama.buero.ports.roles import UnknownPersonError
 from officorama.git.domain.reach import Reach, Tip
-from officorama.last.domain.godot import Queue
 from officorama.last.domain.programs import CODEX
 from officorama.last.domain.usage import MORE, OTHERS, WINDOWS, WSL
 from officorama.shared.language import Language
@@ -386,15 +385,34 @@ def test_whoever_tests_has_a_godot_place_and_nobody_else() -> None:
         assert testing == {person for person in DAY.usage(second).godot[HARBOUR].seats if person}
 
 
-def test_somebody_queues_for_godot_only_while_a_place_is_missing() -> None:
-    shown: set[Queue] = set()
+def test_somebody_waits_only_while_a_slot_is_missing() -> None:
+    shown: set[tuple[str, int]] = set()
     for second in SECONDS:
-        places = DAY.usage(second).godot[HARBOUR]
-        taken = len([person for person in places.seats if person])
-        if places.queue:
-            shown.add(places.queue)
-            assert taken >= {Queue.ONE: 2, Queue.BOTH: 1}[places.queue]
-    assert shown == set(Queue)
+        for line in DAY.slot_lines(second):
+            if line.waiting:
+                [waits] = line.waiting
+                shown.add((line.program, waits.count))
+                assert line.taken + waits.count > line.most == 2
+    assert shown == {("Blender", 1), ("Godot", 1), ("Godot", 2)}
+
+
+def test_the_third_who_wants_blender_starts_as_soon_as_one_ends() -> None:
+    def rendering(second: int) -> set[str]:
+        rows = DAY.usage(second).rows
+        return {
+            str(row.session)
+            for row in rows
+            if any(program.name == "Blender" for program in row.load.programs)
+        }
+
+    def waiting(second: int) -> list[str]:
+        return [each.person for line in DAY.slot_lines(second) for each in line.waiting]
+
+    spiel, grafik, industrie = (f"{HARBOUR}-{who}" for who in ("spiel", "grafik", "industrie"))
+    assert waiting(32) == []
+    assert all(spiel in waiting(second) for second in range(33, 44))
+    assert rendering(43) == {grafik, industrie}
+    assert (rendering(44), spiel in waiting(44)) == ({spiel, industrie}, False)
 
 
 def test_the_load_names_what_belongs_to_no_office() -> None:

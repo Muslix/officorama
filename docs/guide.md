@@ -95,6 +95,15 @@ Click a person or press their number. Their card shows what they are doing, your
 
 ## Load and usage
 
+- **Slots for heavy programs** (in the settings): one line per program, for example `Blender: 2`. When all slots are taken, sessions get in line and the office wakes them when it is their turn; next to "Computer" and on the person's card you see who is waiting. Sessions use their tool `platz` for this. In a script, put the command in front of what you want to start:
+
+  ```powershell
+  uv run --project C:\path\to\officorama officorama platz blender -- blender --background scene.blend
+  uv run --project C:\path\to\officorama officorama platz godot --count 2 -- .\network_test.bat
+  ```
+
+  It waits, starts the command and frees the slot afterwards. What runs without asking is counted too. The office never ends a program, and if it is closed, scripts go on without a slot and say so.
+- **Warning before the PC is full:** when the processor, memory or video memory has been at 90 % for a minute, "For you" names the biggest consumer. Both numbers are in the settings.
 - **Load** (key `L`): CPU, GPU, RAM and video memory for each session and the programs it started, for the last hour.
 - **Usage** (key `V`): tokens today, per person, and how full each conversation is.
 - **Your weekly limit** is only known to the office if your own status line in Claude Code writes it to a file. Claude Code hands it to status line scripts as `rate_limits`. Write it to `%LOCALAPPDATA%\ClaudeDeck\usage.json` like this, with `ts` in milliseconds and `resets_at` in seconds:
@@ -153,6 +162,7 @@ uv run officorama start      # with a console, at http://127.0.0.1:8787
 uv run officorama messen     # load per session as a table
 uv run officorama weiter     # resolves every "Hold", even if the office is not running
 uv run officorama fenster    # shows all hidden terminals
+uv run officorama platz blender -- <command>   # waits for a slot, then starts it
 ```
 
 **Close it** with "Close the office" at the top right. If you only close the window, the office keeps running and recording; a double-click brings the window back.

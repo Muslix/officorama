@@ -27,6 +27,7 @@ from officorama.buero.domain.load_hour import LoadHour, shared
 from officorama.buero.domain.readings import Alert, Checkout, Limits, Office
 from officorama.buero.domain.state import Readings, SourceStatus, assemble
 from officorama.git.domain.repository import Commit, Repository
+from officorama.plaetze.domain.line import Line, Waiting
 from officorama.shared.language import Language, speaking
 from officorama.sitzungen.domain.tokens import NAMELESS
 from officorama.steuerung.domain.background import Terminal, Trouble
@@ -171,7 +172,7 @@ def test_unknown_values_are_null() -> None:
     assert unknown == {
         "rolle", "tisch", "hold", "aufgabe", "last", "modell", "kontext", "verbrauch_heute",
         "commits_heute", "uebergabe", "abloesung", "geantwortet", "rueckfrage", "terminal",
-            "naechste_karte", "zugestellt",
+            "naechste_karte", "zugestellt", "wartet_auf_platz",
             "frisch", "entsorgt",
     }  # fmt: skip
     assert (state["bueros"][0]["verbrauch"], state["bueros"][0]["verbrauch_heute"]) == (None, None)
@@ -282,3 +283,32 @@ def test_a_model_without_a_name_is_told_in_the_language_of_the_surface() -> None
         Language.GERMAN: ["ohne Namen", "claude-neu"],
         Language.ENGLISH: ["no name", "claude-neu"],
     }
+
+
+@pytest.mark.parametrize(
+    ("program", "count", "sign"),
+    [("Godot", 1, "ein_platz"), ("godot", 2, "beide_plaetze"), ("Blender", 1, None)],
+)
+def test_who_waits_for_a_slot_is_at_the_machine_the_person_and_the_sign(
+    program: str, count: int, sign: str | None
+) -> None:
+    waiting = (Waiting(program, "p1", 1, count), Waiting(program, "", 2))
+    readings = Readings(
+        offices=(Office("hafen", "Hafen", ""),),
+        people=(person("p1"), person("p2")),
+        slots=(Line(program, 2, 1, waiting),),
+    )
+    state = json.loads(json.dumps(state_as_json(assemble(NOON, readings, ()), german)))
+    slot = {"programm": program, "rang": 1, "anzahl": count}
+    script = {"person": None, "programm": program, "rang": 2, "anzahl": 1}
+    assert state["plaetze"] == [
+        {
+            "programm": program,
+            "plaetze": 2,
+            "belegt": 1,
+            "warten": [{"person": "p1", **slot}, script],
+        }
+    ]
+    [office] = state["bueros"]
+    assert [each["wartet_auf_platz"] for each in office["personen"]] == [slot, None]
+    assert office["godot_schlange"] == sign

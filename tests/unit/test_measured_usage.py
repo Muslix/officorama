@@ -12,13 +12,11 @@ from officorama.buero.domain.readings import GodotPlaces, Office, Offices, Usage
 from officorama.buero.domain.state import Readings, assemble
 from officorama.codex.domain.runs import Run
 from officorama.last.application.meter import Measurement, Meter
-from officorama.last.domain.godot import Queue
 from officorama.last.domain.processes import Gpu, Memory, Snapshot
 from tests.claude import filetime
 from tests.unit.computer import (
     MIB,
     FakeComputer,
-    FakeLock,
     FakeRegistry,
     no_wait,
     process,
@@ -31,10 +29,14 @@ GODOT = "Godot_v4.6-stable_win64.exe"
 
 
 def source(
-    computer: FakeComputer, registry: FakeRegistry, offices: Offices = (), both: bool = False
+    computer: FakeComputer, registry: FakeRegistry, offices: Offices = (), places: int = 2
 ) -> MeasuredUsage:
-    lock = FakeLock(both=both)
-    return MeasuredUsage(lambda: Meter(computer, registry, lock, no_wait), lambda: offices)
+    def limited() -> set[str]:
+        return {"Godot"}
+
+    return MeasuredUsage(
+        lambda: Meter(computer, registry, no_wait, limited), lambda: offices, lambda: places
+    )
 
 
 @pytest.fixture
@@ -125,8 +127,24 @@ def test_every_office_with_godot_has_its_own_places(harbour: Office, club: Offic
         session("fremd", 3, folder="X:/anderswo"),
     )
     computer = FakeComputer(with_godots((20, 1), (21, 2), (22, 3), (23, 99)))
-    usage = source(computer, registry, (harbour, club), both=True).read().value
-    assert usage.godot == {"hafen": GodotPlaces(("spiel", None), Queue.BOTH)}
+    usage = source(computer, registry, (harbour, club)).read().value
+    assert usage.godot == {"hafen": GodotPlaces(("spiel", None))}
+
+
+def test_what_runs_of_limited_programs_is_counted_with_its_session(harbour: Office) -> None:
+    computer = FakeComputer(with_godots((20, 1), (21, 99)))
+    usage = source(computer, FakeRegistry(session("spiel", 1)), (harbour,)).read().value
+    assert [(run.program, run.session) for run in usage.heavy] == [
+        ("Godot", "spiel"),
+        ("Godot", ""),
+    ]
+
+
+def test_the_room_has_no_more_places_than_the_user_wants(harbour: Office) -> None:
+    registry = FakeRegistry(session("spiel", 1, folder=harbour.folder))
+    for places in (1, 2, 4):
+        usage = source(FakeComputer(with_godots((20, 1))), registry, (harbour,), places)
+        assert usage.read().value.godot["hafen"].seats == ("spiel", None)[:places]
 
 
 def test_a_session_stays_at_its_place_when_the_other_one_leaves(harbour: Office) -> None:
@@ -180,7 +198,7 @@ def test_a_failed_start_is_tried_again() -> None:
         attempts.append(1)
         if len(attempts) == 1:
             raise OSError("noch nicht bereit")
-        return Meter(FakeComputer(snapshot(0)), FakeRegistry(), FakeLock(), no_wait)
+        return Meter(FakeComputer(snapshot(0)), FakeRegistry(), no_wait)
 
     usage = MeasuredUsage(open_meter, lambda: ())
     with pytest.raises(OSError, match="noch nicht bereit"):

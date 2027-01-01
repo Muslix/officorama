@@ -59,6 +59,7 @@ from officorama.board.domain.rules import (
 from officorama.board.domain.wording import MOST_SHOWN
 from officorama.board.ports.media import Media
 from officorama.board.ports.workplace import Workplace
+from officorama.plaetze.application.asking import SlotDesk
 from officorama.shared.language import Say, Sentence, Value, in_words, sentence
 from officorama.shared.moments import clock_of, full_day_of
 from officorama.shared.roles import is_examiner
@@ -100,10 +101,13 @@ class ToolDesk:
         media: Media = _no_media,
         step: CatchUp | None = None,
         workplace: Workplace | None = None,
+        slots: SlotDesk | None = None,
     ) -> None:
         """`does`: was die Rolle dieser Person macht. `step`: Sie soll erst den Hauptbranch
-        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß."""
+        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß. `slots`: Plätze für
+        schwere Programme; `None`, wo es keine gibt."""
         self._workplace = workplace
+        self.slots = slots
         self._step = step
         if actor.is_user:
             raise ValueError("Eine Sitzung ist nie der Nutzer.")  # kein Text: Fehler im Programm

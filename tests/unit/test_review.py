@@ -393,13 +393,13 @@ def test_what_the_user_understood_or_closed_does_not_disturb_the_demos_past() ->
         found = sources.daybook.news(offices, since)
         return [each.text.split()[0] for each in found.marks if each.kind is MarkKind.WARNING]
 
-    assert warnings(offices) == ["Dreht", "Hier", "Abgerissen,"]
+    assert warnings(offices) == ["Der", "Dreht", "Hier", "Abgerissen,"]
     for alert in sources.alerts.read().value:
         sources.acknowledgements.acknowledge(alert.id)
     assert sources.alerts.read().value == ()
-    assert warnings(offices) == ["Dreht", "Hier", "Abgerissen,"]
+    assert warnings(offices) == ["Der", "Dreht", "Hier", "Abgerissen,"]
     sources.attachments.close("vereinsseite")
-    assert warnings(sources.offices.read().value) == ["Dreht", "Hier"]
+    assert warnings(sources.offices.read().value) == ["Der", "Dreht", "Hier"]
 
 
 def test_questions_at_the_same_time_replay_a_finished_day_only_once(

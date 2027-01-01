@@ -692,7 +692,9 @@ def test_the_demo_remembers_until_it_ends() -> None:
         assert (look["datei"], look["version"], look["gesperrt"]) == (None, "Vorführung", None)
         assert view.choose("terminals", "mit_fenster") == (200, None)
         assert view.choose("autostart", True) == (200, None)
+        # Die Plätze sind hier schon gewählt, damit jemand warten muss.
         assert {key for key, row in view.rows().items() if row["abweichend"]} == {
+            "plaetze",
             "terminals",
             "autostart",
         }

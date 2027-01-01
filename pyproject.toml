@@ -89,7 +89,7 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Domäne kennt weder Web noch System"
 type = "forbidden"
-source_modules = ["officorama.board.domain", "officorama.mediathek.domain", "officorama.sitzungen.domain", "officorama.codex.domain", "officorama.last.domain", "officorama.team.domain", "officorama.git.domain", "officorama.verlauf.domain", "officorama.verbrauch.domain", "officorama.steuerung.domain", "officorama.programm.domain", "officorama.diagnose.domain", "officorama.fassung.domain", "officorama.buero.domain"]
+source_modules = ["officorama.board.domain", "officorama.mediathek.domain", "officorama.sitzungen.domain", "officorama.codex.domain", "officorama.last.domain", "officorama.plaetze.domain", "officorama.team.domain", "officorama.git.domain", "officorama.verlauf.domain", "officorama.verbrauch.domain", "officorama.steuerung.domain", "officorama.programm.domain", "officorama.diagnose.domain", "officorama.fassung.domain", "officorama.buero.domain"]
 forbidden_modules = ["fastapi", "starlette", "pydantic", "uvicorn", "psutil", "ctypes", "sqlite3", "subprocess", "PIL", "tinytag"]
 
 [[tool.importlinter.contracts]]
@@ -106,6 +106,11 @@ layers = ["officorama.codex.adapters", "officorama.codex.application", "officora
 name = "Innen hexagonal: last"
 type = "layers"
 layers = ["officorama.last.adapters", "officorama.last.application", "officorama.last.ports", "officorama.last.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Innen hexagonal: plaetze"
+type = "layers"
+layers = ["officorama.plaetze.adapters", "officorama.plaetze.application", "officorama.plaetze.ports", "officorama.plaetze.domain"]
 
 [[tool.importlinter.contracts]]
 name = "Innen hexagonal: team"
@@ -179,6 +184,20 @@ name = "Von außen nur application und domain: last"
 type = "protected"
 protected_modules = ["officorama.last.ports", "officorama.last.adapters"]
 allowed_importers = ["officorama.last", "officorama.__main__"]
+
+# Das Werkzeug `platz` läuft wie das Board in einem eigenen kleinen Prozess, den nichts sonst verdrahtet.
+[[tool.importlinter.contracts]]
+name = "Von außen nur application und domain: plaetze"
+type = "protected"
+protected_modules = ["officorama.plaetze.ports", "officorama.plaetze.adapters"]
+allowed_importers = ["officorama.plaetze", "officorama.__main__"]
+ignored_imports = ["officorama.board.adapters.mcp_call -> officorama.plaetze.adapters.*"]
+
+[[tool.importlinter.contracts]]
+name = "Plätze brauchen nur die Standardbibliothek (ADR 0092)"
+type = "forbidden"
+source_modules = ["officorama.plaetze"]
+forbidden_modules = ["officorama.board", "officorama.buero", "pydantic", "fastapi", "uvicorn", "psutil"]
 
 [[tool.importlinter.contracts]]
 name = "Von außen nur application und domain: team"

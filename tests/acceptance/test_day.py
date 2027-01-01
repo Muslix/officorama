@@ -345,7 +345,8 @@ def test_after_a_break_it_says_what_happened_meanwhile(
         "Der Kran hält die Kiste auch über dem Wasser"
     )
     expect(strip.get_by_role("list", name="1 neue Frage an dich")).to_contain_text("Bootshaus")
-    warnings = strip.get_by_role("list", name="3 Warnungen").get_by_role("listitem")
+    warnings = strip.get_by_role("list", name="4 Warnungen").get_by_role("listitem")
+    expect(warnings.filter(has_text="Der PC ist fast voll")).to_contain_text("erledigt")
     expect(warnings.filter(has_text="Dreht sich im Kreis")).to_contain_text("erledigt")
     expect(warnings.filter(has_text="dieselben Dateien")).to_contain_text("erledigt")
     expect(warnings.filter(has_text="Abgerissen")).not_to_contain_text("erledigt")
@@ -426,19 +427,20 @@ def test_no_entry_of_the_strip_lies_on_the_next(
     page.emulate_media(color_scheme="light" if theme == "light" else "dark")
     leave_at(page, AWAY)
     page.goto(app.demo_at(120))
-    expect(page.locator("#absence li")).to_have_count(7)
+    expect(page.locator("#absence li")).to_have_count(8)
     page.evaluate("document.fonts.ready.then(() => new Promise(requestAnimationFrame))")
     columns = page.locator("#absence ul").evaluate_all(ENTRIES)
-    assert [len(column["rows"]) for column in columns] == [3, 1, 3]
+    assert [len(column["rows"]) for column in columns] == [3, 1, 4]
     for column in columns:
         rows = column["rows"]
         for row in rows:
             assert row["own"] >= row["content"] > 0, column
         for above, below in pairwise(rows):
             assert below["top"] >= above["bottom"] - 0.5, column
-        # Zwei stehen ganz da. Passt der dritte nicht mehr, ist er angeschnitten zu sehen.
+        # Zwei stehen ganz da. Passt der dritte nicht mehr, ist er angeschnitten zu sehen, und wer
+        # rollt, findet die übrigen.
         assert all(row["bottom"] <= column["height"] + 0.5 for row in rows[:2]), column
-        assert all(row["top"] + 12 <= column["height"] for row in rows[2:]), column
+        assert all(row["top"] + 12 <= column["height"] for row in rows[2:3]), column
 
 
 @pytest.mark.parametrize(("width", "height"), [(1920, 1080), (1280, 720)])
