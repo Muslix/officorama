@@ -10,7 +10,6 @@ from threading import Lock
 
 from officorama.board.application.delivering import Delivering
 from officorama.board.domain.actors import Actor
-from officorama.board.domain.catching_up import CatchUp, first_step
 from officorama.board.domain.dispatch import Dispatch, Out, Overtaken, Ready, fits
 from officorama.board.domain.handing_in import whereabouts_of
 from officorama.board.domain.refusals import BoardError
@@ -79,10 +78,12 @@ class Dispatching:
         attachments: Attachments,
         readings: Callable[[], Readings],
         now: Callable[[], datetime],
-        step: Callable[[str], CatchUp | None] = lambda _: None,
+        before: Callable[[str, int], Sentence | None] = lambda _person, _number: None,
+        is_waiting: Callable[[str], bool] = lambda _: False,
     ) -> None:
-        """`step`: was eine Person vor ihrer Karte tun soll."""
-        self._step = step
+        """`before`: was eine Person vor dieser Karte tun soll. `is_waiting`: siehe `Starting`."""
+        self._is_waiting = is_waiting
+        self._before = before
         self._delivering = delivering
         self._commands = commands
         self._attachments = attachments
@@ -261,7 +262,7 @@ class Dispatching:
             what = fate(out, person, letter, readings.helpers, self._now())
             if what is Fate.LEFT:
                 changed |= self._delivering.left(office, out.number, out.to.id)
-            elif what is Fate.BACK:
+            elif what is Fate.BACK and not (person is None and self._is_waiting(out.to.id)):
                 if person and not person.pause:
                     self._passed[person.id] = self._now()
                 gone = person is None or person.condition is Condition.AWAY or letter is None
@@ -471,7 +472,8 @@ class Dispatching:
             kind = "dispatch.to_check" if card.checking else "dispatch.to_build"
             if card.waived and card.with_lead:
                 kind = "dispatch.waited"
-            text = self._with_step(person, sentence(kind, number=number, title=title), language)
+            words = sentence(kind, number=number, title=title)
+            text = _with_first(words, self._before(person.id, card.number), language)
             if card.handed_in:
                 text += f"\n\n{speaking(language)(whereabouts_of(card.handed_in))}"
         if found[0]:
@@ -485,10 +487,6 @@ class Dispatching:
             return False
         self._letters[person.office, card.number] = _Sent(person.id, letter, self._now())
         return True
-
-    def _with_step(self, person: Person, words: Sentence, language: Language) -> str:
-        say, step = speaking(language), self._step(person.id)
-        return f"{say(words)}\n\n{say(first_step(step))}" if step else say(words)
 
     def _known(self, office: str, out: Out) -> str | None:
         """Die Kennung der Nachricht zu genau dieser Zustellung. Ging die Karte früher schon einmal
@@ -533,6 +531,11 @@ class _Sent:
 def _work(office: str, readings: Readings) -> Work:
     place = next((each for each in readings.offices if each.id == office), None)
     return work_in(place, readings.checkouts.get(office), readings.people) if place else NO_WORK
+
+
+def _with_first(words: Sentence, first: Sentence | None, language: Language) -> str:
+    say = speaking(language)
+    return f"{say(words)}\n\n{say(first)}" if first else say(words)
 
 
 def _me(person: Person, crew: tuple[Actor, ...]) -> Actor:

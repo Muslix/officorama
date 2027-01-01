@@ -486,7 +486,7 @@ export function kanbanPart({ board, merge, queue, pick, refresh, questions, goTh
     const answered = answeredOf(places(), filter, state.zeit);
     const facts = JSON.stringify([
       language(), filter, search.version, search.waiting, everywhere, opened, [...questions.drafts], [...questions.reasons], answered.map(({ id }) => id),
-      places().map(({ id, name, kanban, personen, zustellen }) => [id, name, kanban?.aenderung, zustellen?.pruefungen, zustellen?.verwaist, zustellen?.dateien, personen.map((one) => [one.id, one.tisch, one.rolle])]),
+      places().map(({ id, name, kanban, personen, zustellen }) => [id, name, kanban?.aenderung, zustellen?.pruefungen, zustellen?.verwaist, zustellen?.dateien, zustellen?.unterwegs, personen.map((one) => [one.id, one.tisch, one.rolle])]),
     ]);
     if (facts === drawn) return;
     drawn = facts;

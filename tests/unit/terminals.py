@@ -66,6 +66,8 @@ class FakeOrders(Orders):
         self.farewells: list[str] = []
         self.locked: set[str] = set()
         """In deren Fenster läuft schon das Skript."""
+        self.opened: set[str] = set()
+        """Neu begonnen in einem gewöhnlichen Fenster, das noch offen ist."""
         self.fails: Exception | None = None
 
     def write(
@@ -76,6 +78,7 @@ class FakeOrders(Orders):
         folder: str,
         resume: str | None,
         background: Background | None = None,
+        fresh: str | None = None,
     ) -> list[str]:
         if background:
             self.background[mailbox] = Launched(mailbox, background.session, background.begun)
@@ -83,7 +86,12 @@ class FakeOrders(Orders):
         if self.fails:
             raise self.fails
         self.written.append((mailbox, program, arguments, folder, resume))
+        if fresh:
+            self.opened.add(fresh)
         return ["starte", mailbox]
+
+    def is_open(self, session: str) -> bool:
+        return session in self.opened
 
     def is_running(self, session: str) -> bool:
         return session in self.locked

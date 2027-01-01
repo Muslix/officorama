@@ -156,12 +156,12 @@ def test_the_user_decides_about_whoever_holds_it_up(
         office = state["bueros"][0]
         office["feierabend"] = {"seit": state["zeit"], "nach_hause": True, "vorbei": None}
         for person in office["personen"]:
-            if person["rolle"] == "Spiel":
+            if person["rolle"] == "Coder":
                 person["heimweg"] = WAY | {
                     "stufe": "macht_fertig",
                     "ueberfaellig": True,
                     "bis": state["zeit"],
-                    "fehlt": ["Spiel arbeitet noch."],
+                    "fehlt": ["Coder arbeitet noch."],
                 }
             elif person["rolle"] == "Grafik":
                 person["heimweg"] = WAY | {"stufe": "fertig"}
@@ -169,14 +169,14 @@ def test_the_user_decides_about_whoever_holds_it_up(
     pretend(page, app, late)
     page.locator("#evening-bar").click()
     expect(page.locator("#evening-bar")).to_have_text("Feierabend: 1 von 2 fertig")
-    expect(row(view, "Spiel")).to_contain_text("Sollte um")
+    expect(row(view, "Coder")).to_contain_text("Sollte um")
     for name, kind in (
         ("Noch 15 Minuten", "mehr_zeit"),
         ("Zwischenstand sichern und Schluss", "schluss"),
         ("Ohne sie weiter", "ohne"),
     ):
         with page.expect_request("**/personen/*/feierabend") as sent:
-            row(view, "Spiel").get_by_role("button", name=name).click()
+            row(view, "Coder").get_by_role("button", name=name).click()
         assert sent.value.post_data_json == {"art": kind}
     with page.expect_request("**/personen/*/nach-hause"):
         row(view, "Greta").get_by_role("button", name="Nach Hause schicken").click()
@@ -208,12 +208,12 @@ def test_the_card_says_what_is_missing_before_she_can_go(page: Page, app: App) -
 
     def lacks(state: dict[str, Any]) -> None:
         for person in state["bueros"][0]["personen"]:
-            if person["rolle"] == "Industrie":
+            if person["rolle"] == "Leveldesign":
                 person["heimweg"] = WAY | {"fehlt": missing}
 
     def ready(state: dict[str, Any]) -> None:
         for person in state["bueros"][0]["personen"]:
-            if person["rolle"] == "Industrie":
+            if person["rolle"] == "Leveldesign":
                 person["heimweg"] = WAY
 
     part = page.locator("#card section").filter(

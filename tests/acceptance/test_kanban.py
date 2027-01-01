@@ -378,7 +378,7 @@ def test_a_refused_choice_shows_what_counts_again(
     title(page, 18).click()
     for label, path, before, wanted in (
         ("Priorität", "prioritaet", "normal", "dringend"),
-        ("Für wen", "fuer", "role:Industrie", ""),
+        ("Für wen", "fuer", "role:Leveldesign", ""),
     ):
         select = detail.get_by_label(label)
         expect(select).to_have_value(before)
@@ -390,6 +390,28 @@ def test_a_refused_choice_shows_what_counts_again(
         expect(select).to_have_value(before)
         page.keyboard.press("Escape")
         title(page, 18).click()
+
+
+def test_a_card_gets_somebody_of_its_own(
+    page: Page, app: App, board: Locator, detail: Locator
+) -> None:
+    """Ohne `errors`: Der Browser beklagt die Rückfrage (428) in der Konsole."""
+    opened(page, app)
+    begin = detail.get_by_role("button", name="Dafür jemanden starten")
+    title(page, 12).click()
+    expect(detail.get_by_role("button", name="Bearbeiten")).to_be_visible()
+    expect(begin).to_be_hidden()  # Daran arbeitet schon jemand.
+    new = {"titel": "Steg", "spalte": "als_naechstes", "fuer": {"name": "Coder"}}
+    meanwhile(page, app, "karten", new)
+    title(page, 27).click()
+    begin.click()
+    question = detail.get_by_role("group", name="Trotzdem starten?")
+    expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Session.")
+    assert "\n".join(page.evaluate(PROTRUDING)) == ""
+    question.get_by_role("button", name="Trotzdem starten").click()
+    expect(news(board)).to_have_text("Coder startet für Karte 27.")
+    expect(begin).to_be_hidden()
+    assert "\n".join(page.evaluate(PROTRUDING)) == ""
 
 
 def without_board(page: Page, app: App, last_good: str | None) -> None:
@@ -675,7 +697,7 @@ def test_filters_by_person_role_and_text(
     expect(card(page, 21)).to_have_count(0)
     assert shown() == ["8", "11", "12", "19"] or shown() == ["8", "11", "12"]
     board.get_by_label("Nach Person").select_option(label="Alle Personen")
-    board.get_by_label("Nach Rolle").select_option(label="Spiel")
+    board.get_by_label("Nach Rolle").select_option(label="Coder")
     expect(card(page, 19)).to_be_visible()
     assert "19" in shown()
     assert "13" not in shown()

@@ -7,7 +7,7 @@ This is how the team at the Moon Harbour works. Every session reads this file fi
 | Role | Task | Folder |
 | --- | --- | --- |
 | Lead | hands out the tasks and keeps the harbour plan up to date | docs/leitung |
-| Game | builds ships and cranes | docs/spiel |
+| Coder | builds ships and cranes | docs/spiel |
 | Graphics | builds the models in Blender | docs/grafik |
 
 ## Working

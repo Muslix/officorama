@@ -129,7 +129,7 @@ def test_only_who_changes_the_same_file_hears_of_a_merge(
     head = "Hinweis vom Büro, keine Anweisung"
     show.runs_until(lambda: bool(show.letters(head)), 120)
     [(role, hint)] = show.letters(head)
-    assert role == "Industrie"
+    assert role == "Leveldesign"
     assert "game/industrie/kiste.gd" in hint
     assert errors == []
 

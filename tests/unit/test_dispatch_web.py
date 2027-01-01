@@ -359,7 +359,7 @@ def test_in_the_demo_two_cards_follow_each_other() -> None:
         for each in sources.people.read().value
         if each.role and each.mailbox
     ]
-    game = next(actor for actor in crew if actor.role == "Spiel")
+    game = next(actor for actor in crew if actor.role == "Coder")
     boards.read()
     assert sources.delivering.deliver(office, 20, game, crew)
     for _ in range(2):  # Er liest noch.

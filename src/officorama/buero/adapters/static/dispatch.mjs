@@ -1,6 +1,7 @@
 // Nächste Aufgabe von selbst: was die Liste „An alle im Büro“, die Karte einer Person und das Board dazu sagen (Spec 8). Reine Logik.
 
 import { since } from "./amounts.mjs";
+import { isExaminer } from "./roles.mjs";
 import { either, list, text } from "./texts.mjs";
 
 const HALTS = {
@@ -62,6 +63,12 @@ export function checkLine({ nummer, spalte }, { zustellen }) {
   const who = wer.length > NAMES ? text("check.anyone") : either(wer);
   if (built) return text("check.waits_instead", { who });
   return busy ? text("check.waits_busy", { who, count: wer.length }) : text("check.waits", { who });
+}
+
+/** Ob sich für eine Karte jemand starten lässt: Sie ist für eine Rolle außer dem Prüfer, wartet auf nichts und ist zu niemandem unterwegs. Das letzte Wort hat der Server. */
+export function canEnlist({ nummer, spalte, fuer, wartet_auf: waits, ausgeblendet: hidden }, { git, zustellen }) {
+  if (!git || hidden || spalte !== "als_naechstes" || waits.length) return false;
+  return Boolean(fuer && !fuer.person && !isExaminer(fuer.name)) && !zustellen?.unterwegs?.includes(nummer);
 }
 
 /**

@@ -53,6 +53,7 @@ from tests.unit.post import FakeEnclosures, FakeMailboxes
 from tests.unit.terminals import FakeOrders, FakeTerminals
 
 GAME = Office("spiel", "Mein Spiel", PROJECT)
+WORKTREE = f"{PROJECT}\\.claude\\worktrees\\karte-7-steg"
 SITE = Office("seite", "Vereinsseite", "D:\\Beispiel\\Vereinsseite")
 
 
@@ -1697,7 +1698,7 @@ class TestTerminals:
         world.orders.write(mailbox, "", [], "", None, background)
         world.computer.consoles[70] = False
         world.orders.reports(mailbox, window=70, held=True)
-        return world.staff.expect(session, "spiel", name, "Spiel")
+        return world.staff.expect(session, "spiel", name, "Spiel", WORKTREE)
 
     @staticmethod
     def later(world: World, seconds: int = 15) -> dict[str, Person]:
@@ -1723,6 +1724,7 @@ class TestTerminals:
         assert (person.id, person.desk, person.steerable) == (expected, Desk.GAME, False)
         assert (person.name, person.role) == ("Spiel (Mein Spiel)", "Spiel")
         assert person.condition is Condition.WAITING_FOR_USER
+        assert person.folder == WORKTREE  # Sonst begänne dort noch jemand.
         assert said(person.sentence).startswith("Meldet sich nicht.")
         readings = Readings((GAME,), (person,), checkouts={GAME.id: None})
         state = assemble(world.claude.now, readings, ())

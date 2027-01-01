@@ -94,7 +94,7 @@ The demo is at http://127.0.0.1:8787, needs no Claude Code and also runs on Linu
 | Codex as a team member | next to Claude | 📋 planned |
 | macOS | | ❓ open |
 
-A small [release](https://github.com/Muslix/officorama/releases) appears by itself after every five merges, with what is new and what is fixed.
+A small [release](https://github.com/Muslix/officorama/releases) appears by itself after every ten merges, with what is new and what is fixed.
 
 ## Contributing
 

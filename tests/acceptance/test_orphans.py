@@ -18,7 +18,7 @@ MORNING = 1
 """Es ist noch niemand da, die Karten hängen bei den Sitzungen von gestern."""
 HEIR = "mondhafen-performance"
 LONG_NAME = "mondhafen-industrie"
-YESTERDAYS = {"Spiel": 12, "Grafik": 13, "Industrie": 14, "Performance": 15, "Tester": 16}
+YESTERDAYS = {"Coder": 12, "Grafik": 13, "Leveldesign": 14, "Performance": 15, "Tester": 16}
 
 
 @pytest.fixture

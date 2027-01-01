@@ -12,6 +12,7 @@ from officorama.board.domain.card import Texts
 from officorama.board.domain.history import What
 from officorama.board.domain.refusals import BoardError
 from officorama.buero.application.freshening import Freshening
+from officorama.buero.application.trailing import Trailing
 from officorama.buero.domain.dispatch import OfficeDispatch
 from officorama.buero.domain.dispatching import NotFreeError, NothingNextError
 from officorama.buero.domain.freshening import NotFreshableError, Stage
@@ -25,6 +26,7 @@ from officorama.sitzungen.domain.journal import Context
 from officorama.steuerung.domain.background import Terminal
 from officorama.steuerung.domain.clearing import Cleared, Outcome
 from tests.unit.language import german
+from tests.unit.main_branch import FakeGit, Notes
 from tests.unit.offices import NOON
 from tests.unit.test_dispatching import World
 
@@ -123,6 +125,31 @@ def test_whom_it_wakes_afresh_gets_the_card_at_the_board(both: Both) -> None:
     [letter] = both.letters("b")
     assert f" {other} " in letter.text
     assert both.letters("a") == ()
+
+
+def test_the_card_after_the_first_begins_away_from_the_old_branch(both: Both) -> None:
+    """In einem eigenen Ordner (ADR 0083): Nachricht und Einstieg sagen dasselbe, auch wenn der
+    alte Branch weit zurückliegt."""
+    git, notes = FakeGit(), Notes()
+    branch = "karte-1-kran"
+    git.branch(branch, "game/kran.gd")
+    git.places[branch] = branch
+    both.set("a", folder=f"D:\\Hafen\\.claude\\worktrees\\{branch}")
+    for number in range(40):
+        git.lands(f"Nr. {number}", "a")
+    trailing = Trailing(
+        git, lambda: replace(both.readings(), checkouts={"hafen": git.checkout()}), notes
+    )
+    both.freshening._before = trailing.before  # pyright: ignore[reportPrivateUsage]
+    trailing.look()
+    assert notes.steps == {"a": None}
+    number = both.add()
+    both.freshening.go_on("a", fresh=True)
+    trailing.look()
+    said = both.post.clearings["k-a"].afterwards or ""
+    assert f"Bevor du für Karte {number} etwas änderst" in said
+    assert "Dein erster Schritt" not in said
+    assert notes.steps == {"a": None}
 
 
 def test_a_card_that_just_went_out_wakes_nobody_else(both: Both) -> None:
