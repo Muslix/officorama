@@ -356,6 +356,7 @@ def _dispatch(state: OfficeState) -> Json:
         "zugleich": chosen.at_once,
         "woche": chosen.week,
         "halt": state.halt.value if state.halt else None,
+        "unterwegs": [out.number for out in state.board.dispatch.out] if state.board else [],
         "pruefungen": [
             {
                 "nummer": check.number,

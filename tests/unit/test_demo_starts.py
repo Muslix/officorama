@@ -77,7 +77,7 @@ def test_somebody_new_comes_in_sits_down_and_can_be_steered(day: Demo) -> None:
 
 def test_a_second_of_the_same_role_gets_a_free_desk(day: Demo) -> None:
     for _ in range(2):
-        day.starts.start("mondhafen", HARBOUR, PRESET, "Spiel (Mondhafen)")
+        day.starts.start("mondhafen", HARBOUR, PRESET, "Coder (Mondhafen)")
     day.now = 76
     people, _ = day.read()
     desks = {key: people[f"mondhafen-{key}"].desk for key in ("spiel", "neu-1", "neu-2")}
@@ -144,12 +144,12 @@ def test_who_comes_back_runs_with_what_the_user_chose(day: Demo) -> None:
 def test_the_choice_of_a_role_holds_in_the_demo_too(day: Demo) -> None:
     assert day.sources.attachments
     sonnet = ModelChoice("sonnet", "medium")
-    day.sources.attachments.choose_model("mondhafen", "Spiel", sonnet)
+    day.sources.attachments.choose_model("mondhafen", "Coder", sonnet)
     [harbour, club] = day.sources.offices.read().value
-    assert [harbour.models.of(role) for role in ("Spiel", "Performance", "Leitung")] == [
+    assert [harbour.models.of(role) for role in ("Coder", "Performance", "Leitung")] == [
         sonnet, sonnet, PRESET,
     ]  # fmt: skip
-    assert club.models.of("Spiel") == PRESET
+    assert club.models.of("Coder") == PRESET
 
 
 def test_an_earlier_talk_is_offered_until_it_goes_on(day: Demo) -> None:
@@ -183,7 +183,7 @@ def test_a_new_office_gets_its_first_session(day: Demo) -> None:
     day.now = 76
     person = f"{office}-neu-1"
     assert day.read()[0][person].desk is Desk.LEAD
-    day.sources.roles.give_role(person, "Spiel")
+    day.sources.roles.give_role(person, "Coder")
     assert day.read()[0][person].desk is Desk.GAME
     day.sources.attachments.close(office)
     assert person not in day.read()[0]

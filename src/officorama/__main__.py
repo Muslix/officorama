@@ -108,6 +108,7 @@ from officorama.fassung.adapters.installations import Here, Installations
 from officorama.fassung.application.updating import Updating
 from officorama.git.adapters.forgejo import Forgejo
 from officorama.git.adapters.git_bench import GitBench
+from officorama.git.adapters.git_grounds import GitGrounds
 from officorama.git.adapters.git_project import GitProject
 from officorama.git.adapters.github import GitHub
 from officorama.git.adapters.windows_keyring import WindowsKeyring
@@ -629,6 +630,7 @@ def connected(
         git=checkouts,
         steps=StepFiles(own_folder()),
         folders=FolderFiles(own_folder()),
+        grounds=GitGrounds(),
         merger=ProjectMerging(Merging(GitBench(own_folder() / "zusammenfuehren", (COPY,)))),
         desks=desks,
         attachments=attachments,

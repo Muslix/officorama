@@ -17,7 +17,7 @@ from officorama.board.application.counting import Counting
 from officorama.board.application.delivering import Delivering
 from officorama.board.domain.actors import THE_OFFICE, USER, Actor, Meant
 from officorama.board.domain.card import Column, Priority, Texts
-from officorama.board.domain.catching_up import CatchUp
+from officorama.board.domain.catching_up import CatchUp, first_step
 from officorama.board.domain.history import What
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.rules import Draft
@@ -43,11 +43,11 @@ from officorama.buero.domain.recasting import with_checking
 from officorama.buero.domain.signals import Broken, Signals
 from officorama.buero.domain.state import Member, OfficeState, Readings, assemble
 from officorama.buero.ports.roles import UnknownPersonError
-from officorama.shared.language import sentence
+from officorama.shared.language import Sentence, sentence
 from officorama.sitzungen.domain.helper import Does, Stage
 from officorama.sitzungen.domain.journal import Heard
 from officorama.steuerung.application.steering import Steering
-from officorama.steuerung.domain.background import Terminal
+from officorama.steuerung.domain.background import Terminal, Trouble
 from officorama.steuerung.domain.post import DeliveredError, Letter
 from tests.unit.boards import meant_before, moved_out
 from tests.unit.offices import NOON, person
@@ -739,6 +739,26 @@ def test_a_letter_that_cannot_be_written_brings_the_card_back(world: World) -> N
     assert world.history(number) == [What.DELIVERED, What.WITHDRAWN]
 
 
+@pytest.mark.parametrize("trouble", [*Trouble])
+def test_whose_start_failed_in_the_window_leaves_the_card(world: World, trouble: Trouble) -> None:
+    """Auch solange das Fenster mit dem Fehler offen ist (ADR 0083). Wer nur gefragt wird, ob dem
+    Ordner zu trauen ist, behält sie."""
+    number = world.add()
+    world.set("a", condition=Condition.AWAY)
+    world.comes("neu", mailbox=None, condition=Condition.WAITING_FOR_USER)
+    delivering = Delivering(BoardFile(world.folder), world.clock)
+    me = world.actor("neu")
+    assert delivering.deliver("hafen", number, me, (me,))
+    world.set("neu", terminal=Terminal("k-neu", True, world.now, trouble))
+    world.tend()
+    # Was noch fehlt, kommt vielleicht nur langsam.
+    assert (world.history(number)[-1] is What.WITHDRAWN) == (trouble is Trouble.FAILED)
+    world.later(300)
+    world.tend()
+    gone = [] if trouble is Trouble.SILENT else [What.WITHDRAWN]
+    assert world.history(number) == [What.DELIVERED, *gone]
+
+
 def test_the_user_can_take_the_letter_back(world: World) -> None:
     number = world.add()
     world.tend()
@@ -1060,8 +1080,11 @@ def merges_alone(world: World, **dispatch: Any) -> None:
 
 def test_what_would_not_merge_goes_back_even_if_nothing_else_goes_out(world: World) -> None:
     merges_alone(world, on=False)
-    steps = dict.fromkeys("ab", CatchUp("kran", "main", 40))
-    world.dispatching._step = steps.get  # pyright: ignore[reportPrivateUsage]
+
+    def before(_person: str, _number: int) -> Sentence:
+        return first_step(CatchUp("kran", "main", 40))
+
+    world.dispatching._before = before  # pyright: ignore[reportPrivateUsage]
     world.comes("b", since=LONG_AGO - timedelta(hours=1))
     other, number = world.add("Boje"), returned(world)
     world.tend(times=3)

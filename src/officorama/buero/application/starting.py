@@ -9,6 +9,7 @@ from threading import Lock
 
 from officorama.board.domain.actors import Actor
 from officorama.buero.application.continuing import Continuing
+from officorama.buero.domain.dispatching import has_given_up
 from officorama.buero.domain.offers import Crew, Offer, crew_of
 from officorama.buero.domain.offices import NoFolderError, UnknownOfficeError, name_of
 from officorama.buero.domain.readings import (
@@ -77,6 +78,8 @@ class Starting:
         self._failed: dict[tuple[str, str], datetime] = {}
         """Je Büro und Rolle der jüngste Start, der scheiterte. Er zählt auch noch, wenn der Nutzer
         das Fenster mit dem Fehler schon geschlossen hat."""
+        self._apart: dict[str, tuple[str, str]] = {}
+        """Je eigenem Ordner, in dem jemand begann, das Büro und die Rolle."""
         self._nameless: datetime | None = None
         """Der letzte Start ohne Rolle."""
         self._shut = False
@@ -212,6 +215,74 @@ class Starting:
                     foresee=partial(self._foresee, place, where),
                 )
             self._started[place.id, role] = begun
+
+    def ask_first(self, office: str, role: str, *, anyway: bool = False) -> None:
+        """Wirft schon jetzt, was `start_apart` gleich würfe."""
+        _, place = self._place(office)
+        startable(role, self._offers(place, role))
+        with self._lock:
+            self._refuse_when_shut()
+            if not anyway:
+                self._ask_first(office, role)
+
+    def start_apart(
+        self,
+        office: str,
+        role: str,
+        folder: str,
+        assignment: str,
+        begins: Callable[[str, str], None],
+        *,
+        anyway: bool = False,
+    ) -> None:
+        """Eine frische Sitzung in ihrem eigenen Ordner, mit diesem Auftrag. `begins` erfährt vor
+        dem Start, wer kommt: ihre Kennung und ihren Namen. Wirft es, startet niemand."""
+        starts, place = self._place(office)
+        role = startable(role, self._offers(place, role))
+        name, task = session_name(role, name_of(place.folder)), fitting(assignment)
+
+        def foresee(person: str) -> None:
+            self._foresee(place, folder, person)
+            begins(person, name)
+
+        with self._lock:
+            self._refuse_when_shut()
+            if not anyway:
+                self._ask_first(office, role)
+            begun = self._now()
+            starts.start(
+                office,
+                folder,
+                place.models.of(role),
+                name,
+                role=role,
+                assignment=task,
+                kept=place.slim.of(role),
+                foresee=foresee,
+            )
+            self._started[office, role] = begun
+            self._apart[folder] = office, role
+
+    def used_folders(self) -> tuple[str, ...]:
+        """Wo jemand sitzt oder gleich sitzen wird, auch wer noch an der Frage hängt, ob dem Ordner
+        zu trauen ist."""
+        here = (
+            person.folder
+            for person in self._people()
+            if person.condition is not Condition.AWAY
+            and not (person.terminal and has_given_up(person.terminal, self._now()))
+        )
+        begun = (folder for folder, who in tuple(self._apart.items()) if self._is_coming(*who))
+        return tuple(filter(None, (*here, *begun, *self._waiting().values())))
+
+    def is_waiting(self, person: str) -> bool:
+        """Sie begann in einem gewöhnlichen Fenster, das noch offen ist, und meldete sich nie. Zu
+        sehen ist sie darum nicht."""
+        return person in self._waiting()
+
+    def _waiting(self) -> Mapping[str, str]:
+        # Vorher hat das Startskript sein Schloss vielleicht noch nicht, und wir nähmen es ihm.
+        return self._starts.waiting(self._now() - ON_THE_WAY) if self._starts else {}
 
     def show(self, person: str) -> str | None:
         """Holt ihr Fenster nach vorn, auch ein verstecktes. Liefert den Namen des Reiters, wenn

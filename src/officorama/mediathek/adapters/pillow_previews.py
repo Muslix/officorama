@@ -26,7 +26,11 @@ FORMATS = ("PNG", "JPEG", "WEBP", "GIF", "BMP")
 PHOTOS = ("JPEG", "WEBP")
 TEAM = (201, 58, 47)
 """Die Teamfarbe einer Kachel, dieselbe wie die erste in `static/sprites.mjs`."""
+GLOW_COVERS = 2
+"""So schnell deckt Licht ohne eigene Transparenz, wie in `static/sheets.mjs`."""
 QUALITY = 80
+LOOK = 2
+"""Zählt hoch, wenn aus denselben Dateien ein anderes Bild wird: Sonst bliebe das alte liegen."""
 SUFFIX = ".webp"
 _ROWS = 64
 """So viele Zeilen des verkleinerten Bildes entstehen auf einmal."""
@@ -70,8 +74,9 @@ class PillowPreviews(Previews):
                     Image.open(data, formats=FORMATS) as image,
                 ):
                     _check(image.size)
+                    solid = _solid(image)
                     for piece in pieces:
-                        whole.alpha_composite(_cut(image, piece), *_places(piece))
+                        _lay(whole, image, piece, solid)
             whole.thumbnail((EDGE, EDGE))
         return self._written(place, file, whole)
 
@@ -112,14 +117,32 @@ def _check(size: tuple[int, int]) -> None:
         raise NoPreviewError
 
 
-def _cut(image: Image.Image, piece: Piece) -> Image.Image:
-    cut = image.crop(piece.box).convert("RGBA")
-    if piece.layer != "team":
-        return cut
-    # Die Ebene ist hell, wo Teamfarbe hingehört, und dunkler, wo sie im Schatten liegt.
-    tinted = ImageChops.multiply(cut, Image.new("RGBA", cut.size, (*TEAM, 255)))
-    tinted.putalpha(cut.getchannel("A"))
-    return tinted
+def _solid(image: Image.Image) -> bool:
+    """Ohne Transparenz. In `team` und `glow` heißt Schwarz dann „hier ist nichts“."""
+    if not image.has_transparency_data:
+        return True
+    return "A" in image.getbands() and image.getchannel("A").getextrema() == (255, 255)
+
+
+def _lay(whole: Image.Image, image: Image.Image, piece: Piece, solid: bool) -> None:
+    cut = image.crop(piece.box)
+    if piece.layer == "team" and solid:
+        # Grau sagt, wie viel Teamfarbe es ist. Licht und Schatten stehen schon im Bild darunter.
+        below = whole.crop((*piece.at, piece.at[0] + cut.width, piece.at[1] + cut.height))
+        whole.paste(Image.composite(_in_team_colour(below), below, cut.convert("L")), piece.at)
+        return
+    cut = cut.convert("RGBA")
+    if piece.layer == "team":
+        # Diese Ebene ist hell, wo Teamfarbe hingehört, und dunkler, wo sie im Schatten liegt.
+        cut = _in_team_colour(cut)
+    elif piece.layer == "glow" and solid:
+        red, green, blue, _ = cut.split()
+        cut.putalpha(ImageChops.add(ImageChops.add(red, green), blue, scale=1 / GLOW_COVERS))
+    whole.alpha_composite(cut, *_places(piece))
+
+
+def _in_team_colour(picture: Image.Image) -> Image.Image:
+    return ImageChops.multiply(picture, Image.new("RGBA", picture.size, (*TEAM, 255)))
 
 
 def _places(piece: Piece) -> tuple[tuple[int, int], tuple[int, int]]:
@@ -130,7 +153,7 @@ def _places(piece: Piece) -> tuple[tuple[int, int], tuple[int, int]]:
 
 def _name(place: str, file: File) -> str:
     """Ändert sich das Bild, heißt auch die Vorschau anders."""
-    about = f"{place}\0{file.path}\0{file.size}\0{file.changed_ns}\0{EDGE}"
+    about = f"{place}\0{file.path}\0{file.size}\0{file.changed_ns}\0{EDGE}\0{LOOK}"
     return sha256(about.encode("utf-8", "surrogatepass")).hexdigest()[:32] + SUFFIX
 
 

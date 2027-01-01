@@ -166,7 +166,7 @@ def test_after_the_question_the_text_in_the_window_counts(
     posts = sent(page)
     question = dialog.get_by_role("group", name="Trotzdem starten?")
     desk(page).click()
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     task(dialog).fill("Bau den Kran")
     dialog.get_by_role("button", name="Neu beginnen").click()
     expect(question).to_be_visible()

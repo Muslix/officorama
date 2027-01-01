@@ -27,9 +27,9 @@ The lead looks after this file. The most urgent things are at the top.
 
 | No. | Task | Who | Done when … | Needs |
 | --- | --- | --- | --- | --- |
-| 12 | The crane holds the crate even above water, reopened (1) | Game | 50 crates are loaded without losing one | |
+| 12 | The crane holds the crate even above water, reopened (1) | Coder | 50 crates are loaded without losing one | |
 | 13 | Lighthouse for the harbour entrance | Graphics | it stands in the game by day and by night | |
-| 14 | Conveyor belt from the quay to the hall | Industry | a crate arrives without a jam | 12 |
+| 14 | Conveyor belt from the quay to the hall | Level design | a crate arrives without a jam | 12 |
 | 15 | No more stutters at night | Performance | 60 frames per second with 200 lanterns | |
 | 16 | Save and load with moving cranes | Tester | everything is back in its place after loading | |
 
@@ -40,7 +40,7 @@ The lead looks after this file. The most urgent things are at the top.
 | No. | Task | Who | Done when … | Needs |
 | --- | --- | --- | --- | --- |
 | 17 | Fog above the water | Graphics | you can still make out the entrance | 13 |
-| 18 | Warehouse shows what is missing | Industry | you see it without a click | |
+| 18 | Warehouse shows what is missing | Level design | you see it without a click | |
 
 ### On 17: Fog above the water
 
@@ -50,7 +50,7 @@ Thick in the morning, gone by noon. A clear strip stays open in front of the lig
 
 | No. | Task | Who | Done when … |
 | --- | --- | --- | --- |
-| 8 | Ships dock at the right quay | Game | ten ships in a row dock correctly |
+| 8 | Ships dock at the right quay | Coder | ten ships in a row dock correctly |
 | 9 | Containers in four colours | Graphics | every kind of goods has its colour |
 | 10 | Harbour loads in under five seconds | Performance | measured three times |
 

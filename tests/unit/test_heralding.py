@@ -11,6 +11,7 @@ from officorama.buero.domain.main_news import is_main_news, words_for
 from officorama.buero.domain.readings import Condition, Relief
 from officorama.git.domain.drift import Arrival
 from officorama.shared.language import Language
+from tests.unit.language import german
 from tests.unit.main_branch import HOME, Quay
 from tests.unit.offices import NOON
 
@@ -241,7 +242,7 @@ def test_the_step_stands_at_the_end_of_the_card(quay: Quay) -> None:
     for number in range(40):
         quay.git.lands(f"Nr. {number}", "a")
     quay.round()
-    quay.dispatching._step = quay.trailing.step  # pyright: ignore[reportPrivateUsage]
+    quay.dispatching._before = quay.trailing.before  # pyright: ignore[reportPrivateUsage]
     quay.is_free()
     quay.later(60)
     number = quay.add("Steg")
@@ -252,6 +253,49 @@ def test_the_step_stands_at_the_end_of_the_card(quay: Quay) -> None:
         "Dein erster Schritt, noch vor der Karte: Der Branch `kran` liegt 40 Commits hinter "
         "`main`. Hol `main` in deinen Branch und lös, was dabei zusammenstößt, dann fang an."
     )
+
+
+def test_in_the_folder_of_another_card_she_leaves_its_branch_first(quay: Quay) -> None:
+    """Auch wenn er alt ist: Aufzuholen gibt es dann nichts mehr."""
+    quay.sits("b", "karte-1-kran", role="Tester")
+    for number in range(40):
+        quay.git.lands(f"Nr. {number}", "a")
+    quay.round()
+    assert quay.trailing.before("niemand", 2) is None
+    first = quay.trailing.before("b", 2)
+    assert first
+    other = german(first)
+    assert other.startswith("Dein Ordner steht noch auf dem Branch karte-1-kran")
+    assert "zu Karte 1. Bevor du für Karte 2 etwas änderst" in other
+    assert "aufhol" not in other
+    # Kommt ihre eigene zurück, ist sie dort richtig.
+    own = quay.trailing.before("b", 1)
+    assert own
+    assert german(own).startswith("Dein erster Schritt")
+
+
+def test_the_entry_has_the_step_only_while_the_card_is_hers(quay: Quay) -> None:
+    number = quay.add("Steg", "Tester")
+    branch = f"karte-{number}-steg"
+    quay.sits("b", branch, role="Tester")
+    for each in range(40):
+        quay.git.lands(f"Nr. {each}", "a")
+    quay.round()
+    assert quay.notes.steps["b"] is None
+    quay.is_free("b")
+    quay.later(60)
+    assert quay.dispatching.give("b") == number
+    quay.round()
+    step = CatchUp(branch, "main", 40)
+    assert quay.notes.steps["b"] == step  # Unterwegs zu ihr.
+    me = quay.actor("b")
+    quay.board.take("hafen", number, me)
+    quay.round()
+    assert quay.notes.steps["b"] == step
+    quay.board.hand_over("hafen", number, "Steht.", me)
+    quay.board.submit("hafen", number, me)
+    quay.round()
+    assert quay.notes.steps["b"] is None
 
 
 def test_for_the_entry_it_is_noted_only_when_it_changes(quay: Quay) -> None:

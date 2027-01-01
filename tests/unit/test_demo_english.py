@@ -46,7 +46,7 @@ NAMES = frozenset(
     # Rollen, auch die, die in beiden Sprachen gleich heißen
     | {"rolle", "rollen_ausgeblendet", "neu", "fuer", "fuer_wen", "name"}
     # Wessen Tisch wie aussieht: Dort ist die Rolle der Schlüssel
-    | {"Putzkraft"}
+    | {"Putzkraft", "Coder", "Leveldesign"}
     # Modelle, Dateien, Ordner und Erweiterungen
     | {
         "modell",

@@ -6,8 +6,9 @@ from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 
-from officorama.board.domain.catching_up import CatchUp
+from officorama.board.domain.catching_up import CatchUp, first_step
 from officorama.buero.domain.catching_up import branch_in, branch_of, step_of
+from officorama.buero.domain.commits import card_of_branch
 from officorama.buero.domain.readings import Condition, Office, Person
 from officorama.buero.domain.state import Readings
 from officorama.buero.ports.branches import GitBook
@@ -15,6 +16,7 @@ from officorama.buero.ports.steps import StepNotes
 from officorama.git.domain.branches import RepositoryError
 from officorama.git.domain.drift import Drift
 from officorama.git.domain.repository import Repository
+from officorama.shared.language import Sentence, sentence
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +66,24 @@ class Trailing:
         found = next((each for each in readings.people if each.id == person), None)
         return self._step(found, readings) if found else None
 
+    def before(self, person: str, number: int) -> Sentence | None:
+        """Was sie vor dieser Karte tun soll. Steht ihr eigener Ordner noch auf dem Branch einer
+        anderen, soll sie dort weg, statt ihn aufzuholen: Sonst läge die neue Arbeit bei der alten
+        Karte (docs/adr/0083)."""
+        readings = self._readings()
+        found = next((each for each in readings.people if each.id == person), None)
+        if found is None:
+            return None
+        checkout = readings.checkouts.get(found.office)
+        branch = branch_of(found, checkout) if checkout else None
+        card = card_of_branch(branch) if branch else None
+        if branch and card not in (None, number):
+            return sentence(
+                "dispatch.other_branch", branch=branch, card=str(card), number=str(number)
+            )
+        step = self._step(found, readings)
+        return first_step(step) if step else None
+
     def foresee(self, office: Office, folder: str, person: str) -> None:
         """Gleich startet sie in diesem Ordner und liest als Erstes ihren Einstieg. Bis `look` sie
         sieht, wäre es zu spät. Scheitert es, startet sie trotzdem mit dem, was zuletzt dastand."""
@@ -98,13 +118,24 @@ class Trailing:
         branch = branch_of(person, checkout)
         return step_of(branch, drift, office.catching.after) if branch else None
 
+    def _for_her_card(self, person: Person, readings: Readings) -> CatchUp | None:
+        """Für den Einstieg. Gehört ihr Branch zu einer Karte, die sie nicht mehr hat, holt sie ihn
+        nicht auf: Zur nächsten sagt ihr die Nachricht, dass sie dort weg soll (`before`)."""
+        step, board = self._step(person, readings), readings.at_board.get(person.office)
+        card = card_of_branch(step.branch) if step else None
+        if card is None or board is None:
+            return step
+        hers = {each.number for each in board.held if each.by.id == person.id}
+        hers |= {each.number for each in board.dispatch.out if each.to.id == person.id}
+        return step if card in hers else None
+
     def _note(self, readings: Readings) -> None:
         if self._notes is None:
             return
         # Wer gegangen ist, liest nichts. Setzt der Nutzer sie fort, gilt, was `foresee` schrieb.
         # Sagt Git gerade nichts, bleibt stehen, was zuletzt galt.
         steps = {
-            person.id: self._step(person, readings)
+            person.id: self._for_her_card(person, readings)
             for person in readings.people
             if person.condition is not Condition.AWAY and self.drift(person.office)
         }

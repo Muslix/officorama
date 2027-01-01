@@ -1,7 +1,7 @@
 """Was auffällt (Spec 3.9): melden, Zettel im Raum, in der Ansicht sehen, und was daraus wird.
 
 Im Mondhafen ist ein Beitrag vorgemerkt, einer verteilt, einer im Wissen, einer geschlossen.
-Bei Sekunde 67 meldet das Spiel etwas für den Prüfer, der nicht da ist.
+Bei Sekunde 67 meldet Kevin etwas für den Prüfer, der nicht da ist.
 """
 
 import re
@@ -52,7 +52,7 @@ def until(page: Page, there: Callable[[], bool]) -> None:
         if there():
             return
         page.wait_for_timeout(100)
-    raise AssertionError("Das Spiel geht nicht zum Kasten und zurück.")
+    raise AssertionError("Kevin geht nicht zum Kasten und zurück.")
 
 
 def test_who_notices_something_puts_a_slip_into_the_box(
@@ -63,7 +63,7 @@ def test_who_notices_something_puts_a_slip_into_the_box(
     app.stop()
     expect(page.locator("#connection")).to_have_text(re.compile("Getrennt"))
     app.demo_at(68)
-    # Das Spiel steht auf, geht zum Kasten unter dem Brett und wieder zurück.
+    # Kevin steht auf, geht zum Kasten unter dem Brett und wieder zurück.
     until(page, lambda: beside_the_board(page) < 100)
     until(page, lambda: beside_the_board(page) > 200)
     open_board(page)

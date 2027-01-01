@@ -72,9 +72,9 @@
   ],
   "feierabend_uebergaben": {
     "Leitung": "Alle Karten sind verteilt, der Hafenplan stimmt. Nächster Schritt: Morgen zuerst die offenen Fragen klären, dann den Nebel an Grafik geben.",
-    "Spiel": "Der Greifer hält die Kiste beim Drehen. Nächster Schritt: Den Kran nach dem Laden gerade setzen, siehe kran.gd, dann 50 Kisten zur Probe verladen.",
+    "Coder": "Der Greifer hält die Kiste beim Drehen. Nächster Schritt: Den Kran nach dem Laden gerade setzen, siehe kran.gd, dann 50 Kisten zur Probe verladen.",
     "Grafik": "Der Leuchtturm steht im Modell, das Licht dreht sich. Nächster Schritt: Ihn bei Nacht im Spiel ansehen und die Farbe des Lichts festlegen.",
-    "Industrie": "Das Band läuft vom Kai bis zur Halle. Nächster Schritt: Die Kurve vor der Halle breiter bauen, dort staut es sich noch.",
+    "Leveldesign": "Das Band läuft vom Kai bis zur Halle. Nächster Schritt: Die Kurve vor der Halle breiter bauen, dort staut es sich noch.",
     "Performance": "Laternen teilen sich ein Licht je Straße. Nächster Schritt: Mit 200 Laternen nachmessen.",
     "Prüfer": "Das Ergebnis steht am Board. Nächster Schritt: Im nächsten Meeting die neue Änderung messen."
   },
@@ -100,9 +100,9 @@
       "teams": [
         {"name": "Alle", "mitglieder": [
           {"rolle": "Leitung"},
-          {"rolle": "Spiel", "fortsetzen": true},
+          {"rolle": "Coder", "fortsetzen": true},
           {"rolle": "Grafik"},
-          {"rolle": "Industrie"},
+          {"rolle": "Leveldesign"},
           {"rolle": "Performance"},
           {"rolle": "Tester", "fortsetzen": true},
           {"rolle": "Prüfer", "mit": {"modell": "sonnet", "aufwand": "high"}, "auftrag": "Prüf zuerst, was seit gestern Abend dazukam, und sag der Leitung, was dir auffällt."}
@@ -140,13 +140,13 @@
         "leitung": {"name": "Sophie", "rolle": "Leitung", "tisch": "leitung", "titel": "Den Tag planen", "zusammenfassungen": 1, "kontext": 60000, "voll_bei": 310000, "steuerbar": true,
           "verbrauch": {"heute": 64, "sechs_tage": 610, "seit_rueckblick": 420, "anteil_neu_eingelesen": 0.05},
           "anfang": {"grundlast": 46200, "gelesen": 31800, "dateien": [{"name": "docs/STATUS.md", "tokens": 14300}, {"name": "AUFGABEN.md", "tokens": 6900}, {"name": "docs/team/ABLAUF.md", "tokens": 4700}, {"name": "docs/leitung/PLAN.md", "tokens": 2100}]}},
-        "spiel": {"name": "Kevin", "rolle": "Spiel", "tisch": "spiel", "titel": "Kran lässt Kisten fallen", "zusammenfassungen": 3, "kontext": 285000, "voll_bei": 345000, "steuerbar": true,
+        "spiel": {"name": "Kevin", "rolle": "Coder", "tisch": "spiel", "titel": "Kran lässt Kisten fallen", "zusammenfassungen": 3, "kontext": 285000, "voll_bei": 345000, "steuerbar": true,
           "verbrauch": {"heute": 142, "sechs_tage": 1980, "seit_rueckblick": 1240, "anteil_neu_eingelesen": 0.14},
           "anfang": {"grundlast": 48300, "gelesen": 8900, "dateien": [{"name": "game/schiffe/kran.gd", "tokens": 4100}, {"name": "docs/spiel/ANLEGEN.md", "tokens": 2300}]}, "worktree": "kran", "dateien": ["game/hafen/kran.gd"]},
         "grafik": {"name": "Greta", "rolle": "Grafik", "tisch": "grafik", "titel": "Leuchtturm bauen", "zusammenfassungen": 0, "kontext": 24000, "steuerbar": true,
           "verbrauch": {"heute": 38, "sechs_tage": 720, "seit_rueckblick": 380},
           "anfang": {"grundlast": 48700, "gelesen": 6200, "dateien": [{"name": "docs/grafik/LEUCHTTURM.md", "tokens": 2900}, {"name": "docs/grafik/FARBEN.md + docs/grafik/MASSE.md", "tokens": 1200}]}, "worktree": "leuchtturm"},
-        "industrie": {"name": "Jonas", "rolle": "Industrie", "tisch": "industrie", "titel": "Förderband bauen", "zusammenfassungen": 2, "kontext": 95000, "voll_bei": 325000, "steuerbar": true,
+        "industrie": {"name": "Jonas", "rolle": "Leveldesign", "tisch": "industrie", "titel": "Förderband bauen", "zusammenfassungen": 2, "kontext": 95000, "voll_bei": 325000, "steuerbar": true,
           "verbrauch": {"heute": 96, "sechs_tage": 1310, "seit_rueckblick": 900, "anteil_neu_eingelesen": 0.11},
           "anfang": {"grundlast": 47800, "gelesen": 21700, "dateien": [{"name": "docs/STATUS.md", "tokens": 14300}, {"name": "game/hafen/kai.gd", "tokens": 3800}]}, "worktree": "foerderband", "dateien": ["game/industrie/foerderband.gd", "game/industrie/kiste.gd"]},
         "performance": {"name": "Nia", "rolle": "Performance", "tisch": "performance", "titel": "Ruckler bei Nacht", "zusammenfassungen": 1, "kontext": 72000, "voll_bei": 340000, "steuerbar": true,
@@ -162,7 +162,7 @@
       "fortsetzbar": {
         "vortag-leitung": {"rolle": "Leitung", "titel": "Runde 12 planen", "vor_stunden": 20},
         "nebel": {"rolle": "Tester", "titel": "Nebel und Leuchtfeuer zusammen testen", "vor_stunden": 21},
-        "vortag-spiel": {"rolle": "Spiel", "titel": "Kisten stapeln, ohne dass sie rutschen", "vor_stunden": 22},
+        "vortag-spiel": {"rolle": "Coder", "titel": "Kisten stapeln, ohne dass sie rutschen", "vor_stunden": 22},
         "gleise": {"rolle": "Tester", "titel": "Weichen im Regen", "vor_stunden": 45},
         "moewen": {"rolle": "Grafik", "titel": "Möwen, die auf den Masten landen und bei jedem Hupen des Fährschiffs auffliegen", "vor_stunden": 47},
         "ladezeit": {"rolle": "Tester", "titel": "Ladezeit messen", "vor_stunden": 70, "modell": "sonnet"},
@@ -218,21 +218,22 @@
         }
       ],
       "fruehere": [
-        {"name": "Kisten zählen", "rolle": "Industrie", "verbrauch": {"heute": 12, "sechs_tage": 410, "seit_rueckblick": 90, "anteil_neu_eingelesen": 0.21}},
+        {"name": "Kisten zählen", "rolle": "Leveldesign", "verbrauch": {"heute": 12, "sechs_tage": 410, "seit_rueckblick": 90, "anteil_neu_eingelesen": 0.21}},
         {"verbrauch": {"sechs_tage": 85}}
       ],
+      "tische": {"Coder": "spiel", "Leveldesign": "industrie"},
       "team": {
         "rollen": [
           {"name": "Leitung", "ordner": "leitung", "aufgabe": "verteilt die Aufgaben und hält den Hafenplan aktuell"},
-          {"name": "Spiel", "ordner": "spiel", "aufgabe": "baut Schiffe, Kräne und alles, was sich im Hafen bewegt"},
+          {"name": "Coder", "ordner": "spiel", "aufgabe": "baut Schiffe, Kräne und alles, was sich im Hafen bewegt"},
           {"name": "Grafik", "ordner": "grafik", "aufgabe": "baut die Modelle in Blender und malt Wasser, Rauch und Licht"},
-          {"name": "Industrie", "ordner": "industrie", "aufgabe": "baut die Fabriken am Kai, die Förderbänder dahinter und die Lager, rechnet aus, wie viel Ware jede Stunde ankommt, und stimmt das mit der Leitung ab"},
+          {"name": "Leveldesign", "ordner": "industrie", "aufgabe": "baut die Fabriken am Kai, die Förderbänder dahinter und die Lager, rechnet aus, wie viel Ware jede Stunde ankommt, und stimmt das mit der Leitung ab"},
           {"name": "Performance", "ordner": "performance", "aufgabe": "findet, was den Hafen ruckeln lässt"},
           {"name": "Tester", "ordner": "tester"},
           {"name": "Prüfer", "ordner": "pruefer"}
         ],
         "brett": [
-          {"ab": 0, "datum": "21.12.2026", "von": "Spiel", "technik": "Schiffe erst drehen, dann anlegen lassen", "beleg": "docs/spiel/ANLEGEN.md", "fuer_wen": "Industrie"},
+          {"ab": 0, "datum": "21.12.2026", "von": "Coder", "technik": "Schiffe erst drehen, dann anlegen lassen", "beleg": "docs/spiel/ANLEGEN.md", "fuer_wen": "Leveldesign"},
           {"ab": 0, "datum": "23.12.2026", "von": "Grafik", "technik": "Kleine Teile zu einem Modell zusammenfassen", "beleg": "Hafen lädt doppelt so schnell", "fuer_wen": "alle"},
           {"ab": 90, "datum": "28.12.2026", "von": "Performance", "technik": "Laternen teilen sich ein Licht je Straße", "beleg": "von 34 auf 61 Bilder pro Sekunde", "fuer_wen": "Grafik"}
         ],
@@ -253,9 +254,9 @@
             "aenderung": "Fertig ist erst, was nach dem Laden noch geht.",
             "beitraege": [
               {"rolle": "Prüfer", "art": "urteil", "text": "Die letzte Änderung wirkt: Kein Fehler wurde doppelt gesucht."},
-              {"rolle": "Spiel", "art": "rueckblick", "text": "Ich habe den Kran zu früh fertig gemeldet. Der Tester hat es sofort gesehen."},
+              {"rolle": "Coder", "art": "rueckblick", "text": "Ich habe den Kran zu früh fertig gemeldet. Der Tester hat es sofort gesehen."},
               {"rolle": "Grafik", "art": "rueckblick", "text": "Auf die Farbe des Leuchtturms habe ich lange gewartet. Ich frage nächstes Mal früher."},
-              {"rolle": "Industrie", "art": "rueckblick", "text": "Das Band kam gut voran. Mir fehlte am Kai nur eine Ecke."},
+              {"rolle": "Leveldesign", "art": "rueckblick", "text": "Das Band kam gut voran. Mir fehlte am Kai nur eine Ecke."},
               {"rolle": "Performance", "art": "rueckblick", "text": "Ein Licht je Straße reicht. Der Zettel hängt am Brett."},
               {"rolle": "Tester", "art": "rueckblick", "text": null},
               {"rolle": "Leitung", "art": "aenderung", "text": "Fertig ist erst, was nach dem Laden noch geht."}
@@ -266,25 +267,25 @@
       "board": {
         "karten": [
           {"nr": 21, "titel": "Möwen, die auf den Pollern sitzen", "nutzen": "Der Hafen wirkt belebt, auch wenn gerade kein Schiff kommt.", "aufwand": "klein", "erster_schritt": "Eine Möwe zeichnen und auf einen Poller setzen.", "spalte": "ideen", "prioritaet": "niedrig", "von": "grafik"},
-          {"nr": 22, "titel": "Kapitäne grüßen beim Einlaufen", "beschreibung": "Vorschlag vom Spiel: ein kurzes Hupen reicht.", "nutzen": "Jede Ankunft fühlt sich nach etwas an.", "spalte": "ideen", "von": "spiel"},
+          {"nr": 22, "titel": "Kapitäne grüßen beim Einlaufen", "beschreibung": "Vorschlag von Kevin: ein kurzes Hupen reicht.", "nutzen": "Jede Ankunft fühlt sich nach etwas an.", "spalte": "ideen", "von": "spiel"},
           {"nr": 24, "titel": "Feuerwerk beim tausendsten Container", "beschreibung": "Danach gibt es bisher kein Ziel mehr. Das Feuerwerk steigt über der Mole auf und stört die Kräne nicht.", "nutzen": "Ein Ziel für alle, die schon alles gebaut haben.", "aufwand": "mittel", "erster_schritt": "Zählen, wie viele Container schon verladen sind.", "spalte": "ideen", "von": "tester"},
           {"nr": 17, "titel": "Nebel über dem Wasser", "fertig_wenn": "man die Einfahrt noch erkennt", "braucht": [13], "spalte": "als_naechstes", "fuer": "Grafik"},
-          {"nr": 18, "titel": "Lager zeigt an, was fehlt", "fertig_wenn": "man es ohne Klick sieht", "braucht": [8], "spalte": "als_naechstes", "fuer": "Industrie"},
-          {"nr": 19, "titel": "Hafen bei Sturm", "beschreibung": "Wellen, Wind und was dann noch fährt.", "fertig_wenn": "ein Sturm ohne Fehler vorbeizieht", "braucht": [11], "nur_bei": {"11": ["Ja, aber Kräne stehen still", "Ja, alles läuft weiter"]}, "spalte": "als_naechstes", "fuer": "Spiel"},
+          {"nr": 18, "titel": "Lager zeigt an, was fehlt", "fertig_wenn": "man es ohne Klick sieht", "braucht": [8], "spalte": "als_naechstes", "fuer": "Leveldesign"},
+          {"nr": 19, "titel": "Hafen bei Sturm", "beschreibung": "Wellen, Wind und was dann noch fährt.", "fertig_wenn": "ein Sturm ohne Fehler vorbeizieht", "braucht": [11], "nur_bei": {"11": ["Ja, aber Kräne stehen still", "Ja, alles läuft weiter"]}, "spalte": "als_naechstes", "fuer": "Coder"},
           {"nr": 12, "antworten": 212, "titel": "Der Kran hält die Kiste auch über dem Wasser", "fertig_wenn": "50 Kisten ohne Verlust verladen sind", "dateien": ["game/hafen/kran.gd"],
             "beschreibung": "Beim Schwenken verliert der Kran manche Kiste, am häufigsten:\n\n- wenn sie **schwerer als 20 t** ist\n- wenn er dabei `bremse()` aufruft\n\nDie Kiste soll auch dann hängen bleiben, wenn der Greifer mitten in der Fahrt gespeichert und wieder geladen wird.",
-            "spalte": "in_arbeit", "prioritaet": "dringend", "fuer": "Spiel", "gebaut_von": "spiel", "wieder_offen": 1,
+            "spalte": "in_arbeit", "prioritaet": "dringend", "fuer": "Coder", "gebaut_von": "spiel", "wieder_offen": 1,
             "kommentare": [{"von": "tester", "text": "Nach dem Laden fällt die dritte Kiste ins Wasser."}, {"von": "spiel", "text": "Der Greifer verliert beim Drehen den Halt. Ich baue ihn um."}],
             "uebergabe": "Fertig: Der Greifer hält die Kiste beim Drehen. Es fehlt: Nach dem Laden sitzt sie noch schief, siehe kran.gd ab „laden“. Achtung: Die Probe mit 50 Kisten braucht einen Platz bei Godot."},
           {"nr": 13, "antworten": 148, "titel": "Leuchtturm für die Hafeneinfahrt", "beschreibung": "So soll es am Ende wirken: entwuerfe/hafen_bei_nacht.png. Das Licht dreht sich wie in `entwuerfe/funkfeuer.gif`, und bei Nebel klingt assets/klaenge/loop_wind.wav.", "fertig_wenn": "er bei Tag und Nacht im Spiel steht", "spalte": "in_arbeit", "prioritaet": "hoch", "fuer": "Grafik", "gebaut_von": "grafik"},
           {"nr": 15, "antworten": 96, "titel": "Keine Ruckler mehr bei Nacht", "fertig_wenn": "60 Bilder pro Sekunde mit 200 Laternen", "spalte": "in_arbeit", "fuer": "Performance", "gebaut_von": "performance",
             "uebergabe": "Fertig: Laternen teilen sich ein Material. Es fehlt: die Messung mit 200 Laternen."},
-          {"nr": 14, "antworten": 131, "titel": "Förderband vom Kai zur Halle", "fertig_wenn": "eine Kiste ohne Stau ankommt", "spalte": "in_arbeit", "fuer": "Industrie", "gebaut_von": "industrie",
+          {"nr": 14, "antworten": 131, "titel": "Förderband vom Kai zur Halle", "fertig_wenn": "eine Kiste ohne Stau ankommt", "spalte": "in_arbeit", "fuer": "Leveldesign", "gebaut_von": "industrie",
             "uebergabe": "Fertig: Das Band läuft vom Kai bis zur Halle. Es fehlt: An der Kurve vor der Halle staut es sich noch."},
           {"nr": 16, "antworten": 74, "titel": "Speichern und Laden mit fahrenden Kränen", "fertig_wenn": "nach dem Laden alles am alten Platz ist", "spalte": "in_arbeit", "fuer": "Tester", "gebaut_von": "tester",
             "uebergabe": "Fertig: Spielstände mit drei Kränen. Es fehlt: einer mit fahrendem Schiff."},
           {"nr": 20, "antworten": 118, "branch": "leuchtturm", "abgegeben_vor_stunden": 3.5, "titel": "Laternen am Kai", "fertig_wenn": "sie abends von selbst angehen", "spalte": "pruefen", "fuer": "Grafik", "gebaut_von": "grafik"},
-          {"nr": 8, "antworten": 486, "branch": "karte-8-anlegen", "gemessen": {"genommen": 125.5, "wieder_offen": 121.5, "abgegeben": 119, "fertig": 118, "angehalten": 1200, "nachrichten": 7, "gelesen": 48000}, "titel": "Schiffe legen am richtigen Kai an", "fertig_wenn": "zehn Schiffe nacheinander richtig anlegen", "spalte": "fertig", "fuer": "Spiel", "gebaut_von": "spiel"},
+          {"nr": 8, "antworten": 486, "branch": "karte-8-anlegen", "gemessen": {"genommen": 125.5, "wieder_offen": 121.5, "abgegeben": 119, "fertig": 118, "angehalten": 1200, "nachrichten": 7, "gelesen": 48000}, "titel": "Schiffe legen am richtigen Kai an", "fertig_wenn": "zehn Schiffe nacheinander richtig anlegen", "spalte": "fertig", "fuer": "Coder", "gebaut_von": "spiel"},
           {"nr": 9, "antworten": 301, "branch": "karte-9-container", "gemessen": {"genommen": 127, "abgegeben": 122, "fertig": 121, "nachrichten": 3, "gelesen": 41000}, "titel": "Container in vier Farben", "fertig_wenn": "jede Ware ihre Farbe hat", "spalte": "fertig", "fuer": "Grafik", "gebaut_von": "grafik"},
           {"nr": 10, "antworten": 264, "branch": "karte-10-laden", "gemessen": {"genommen": 149, "abgegeben": 142.5, "fertig": 141, "nachrichten": 5}, "titel": "Hafen lädt in unter fünf Sekunden", "fertig_wenn": "dreimal gemessen", "spalte": "fertig", "fuer": "Performance", "gebaut_von": "performance"}
         ],
@@ -298,9 +299,9 @@
         ],
         "wissen": [
           {"nr": 1, "art": "entscheidung", "titel": "Der Hafen hat höchstens vier Kräne je Kai", "grund": "Mehr passen nicht ins Bild, und die Schiffe warten trotzdem nicht länger.", "vor_tagen": 40, "ungelesen_seit_tagen": 5},
-          {"nr": 2, "art": "technik", "titel": "Schiffe erst drehen, dann anlegen lassen", "beleg": "docs/spiel/ANLEGEN.md", "fuer": ["Industrie"], "von": "spiel", "vor_tagen": 7, "ungelesen_seit_tagen": 1, "aus_datei": true},
+          {"nr": 2, "art": "technik", "titel": "Schiffe erst drehen, dann anlegen lassen", "beleg": "docs/spiel/ANLEGEN.md", "fuer": ["Leveldesign"], "von": "spiel", "vor_tagen": 7, "ungelesen_seit_tagen": 1, "aus_datei": true},
           {"nr": 3, "art": "technik", "titel": "Kleine Teile zu einem Modell zusammenfassen", "text": "Poller, Taue und Fender eines Kais liegen in einem Modell. Sonst zeichnet das Spiel jedes für sich.", "beleg": "Hafen lädt doppelt so schnell", "von": "grafik", "vor_tagen": 5, "aus_datei": true},
-          {"nr": 4, "art": "stolperfalle", "titel": "Nach dem Laden fehlt der Greifer für ein Bild", "text": "Wer im ersten Bild nach dem Laden nach dem Greifer fragt, bekommt nichts. Erst ab dem zweiten Bild ist er da.", "beleg": "kran.gd, Probe mit 50 Kisten", "fuer": ["Spiel", "Tester"], "von": "tester", "vor_tagen": 3, "vorschlag": true},
+          {"nr": 4, "art": "stolperfalle", "titel": "Nach dem Laden fehlt der Greifer für ein Bild", "text": "Wer im ersten Bild nach dem Laden nach dem Greifer fragt, bekommt nichts. Erst ab dem zweiten Bild ist er da.", "beleg": "kran.gd, Probe mit 50 Kisten", "fuer": ["Coder", "Tester"], "von": "tester", "vor_tagen": 3, "vorschlag": true},
           {"nr": 5, "art": "stolperfalle", "titel": "Wellen brauchen auf alten Grafikkarten ein eigenes Netz", "text": "Mit dem gemeinsamen Netz flackert das Wasser am Rand.", "fuer": ["Grafik"], "von": "performance", "vor_tagen": 90, "ungelesen_seit_tagen": 75},
           {"nr": 6, "art": "technik", "titel": "Laternen einzeln mit Schatten versehen", "von": "performance", "vor_tagen": 30},
           {"nr": 7, "ab": 90, "art": "technik", "titel": "Laternen teilen sich ein Licht je Straße", "beleg": "von 34 auf 61 Bilder pro Sekunde", "fuer": ["Grafik"], "von": "performance", "ersetzt": 6, "aus_datei": true}
@@ -308,7 +309,7 @@
         "beitraege": [
           {"nr": 1, "art": "ablauf", "text": "Vor dem Push erst den Stand von main holen. Sonst treffen sich zwei jedes Mal in kai.gd.", "beleg": "gestern drei Konflikte, je 20 Minuten", "von": "industrie", "vor_stunden": 5,
             "auch": [{"von": "grafik", "text": "Wer nicht zuerst main holt, hat danach Konflikte in kai.gd.", "beleg": "heute früh wieder", "vor_stunden": 2}]},
-          {"nr": 2, "art": "stolperfalle", "text": "Nach dem Laden fehlt der Greifer für ein Bild", "beleg": "kran.gd, Probe mit 50 Kisten", "fuer": ["Spiel", "Tester"], "von": "tester", "vor_stunden": 72, "wissen": 4,
+          {"nr": 2, "art": "stolperfalle", "text": "Nach dem Laden fehlt der Greifer für ein Bild", "beleg": "kran.gd, Probe mit 50 Kisten", "fuer": ["Coder", "Tester"], "von": "tester", "vor_stunden": 72, "wissen": 4,
             "auch": [{"von": "grafik", "text": "Der Greifer fehlt im ersten Bild nach dem Laden.", "beleg": "Bildschirmfoto vom Ostkai", "vor_stunden": 30}]},
           {"nr": 3, "art": "jetzt", "text": "Die neuen Laternen stehen doppelt in der Hafenszene.", "beleg": "68 statt 34 Lichter im Profiler", "fuer": ["Grafik"], "von": "performance", "vor_stunden": 4, "bekamen": ["grafik"]},
           {"nr": 4, "art": "ablauf", "text": "Jeden Morgen eine Liste, wer woran sitzt", "beleg": "zweimal am selben Kran gebaut", "von": "spiel", "vor_stunden": 26, "geschlossen": "Das steht schon hier im Büro."},
@@ -335,7 +336,7 @@
           {"regel": "Jede Karte bekommt einen eigenen Branch, auch eine kleine.", "vor_stunden": 300},
           {"regel": "**Beim Abgeben** zeigt jede Karte:\n- etwas, das man *im Spiel* sehen kann\n- den Befehl dazu, etwa `godot --path game`", "vor_stunden": 240},
           {"regel": "**Neue Bilder:** Erst in der Mediathek nachsehen, ob es das schon gibt.", "fuer": ["Grafik"], "vor_stunden": 90},
-          {"ab": 158, "von": "leitung", "regel": "**Sturmprobe:** Wer an den Kränen etwas ändert, spielt danach eine Entladung bei Sturm durch.", "fuer": ["Spiel", "Tester"]}
+          {"ab": 158, "von": "leitung", "regel": "**Sturmprobe:** Wer an den Kränen etwas ändert, spielt danach eine Entladung bei Sturm durch.", "fuer": ["Coder", "Tester"]}
         ],
         "wiederkehrend": [
           {"titel": "Abhängigkeiten prüfen", "beschreibung": "Nachsehen, was es Neues gibt, und nennen, was sich lohnt.", "rolle": "Tester", "jeden": "woche", "tag": 1, "vor_stunden": 340},
@@ -364,9 +365,9 @@
       },
       "meeting": {
         "zusammenfassung": "Drei Rollen haben etwas zum Ablauf gemeldet. Am teuersten sind die Konflikte in kai.gd: Wer vor dem Push nicht zuerst main holt, löst sie danach von Hand.",
-        "widersprueche": "Industrie will vor jedem Push holen, Spiel nur einmal am Morgen.",
+        "widersprueche": "Jonas will vor jedem Push holen, Kevin nur einmal am Morgen.",
         "urteil": "Zur Probe läuft gerade keine Änderung aus einem Meeting.",
-        "aenderung": {"geaendert": "Hol vor jedem Push zuerst den Stand von main.", "mass": "dauer", "fuer": ["Industrie", "Grafik"], "aus": [1]},
+        "aenderung": {"geaendert": "Hol vor jedem Push zuerst den Stand von main.", "mass": "dauer", "fuer": ["Leveldesign", "Grafik"], "aus": [1]},
         "antworten": 12
       },
       "fruehere_meetings": [
@@ -434,7 +435,7 @@
         {"name": "poller", "commits": [{"vor_stunden": 66, "satz": "Poller am Kai", "docs": ["industrie/POLLER.md"]}], "uebernommen": "ganz", "zusammengefuehrt": {"vor_stunden": 60, "satz": "Kai mit Pollern übernommen"}, "worktree": "poller", "hinter_origin": 0}
       ],
       "einblicke": [
-        {"satz": "Aufgaben für heute verteilt", "dateien": [{"datei": "docs/AUFGABEN.md", "aenderung": "@@ -8,2 +8,2 @@\n-| 12 | offen |\n-| 13 | offen |\n+| 12 | Spiel |\n+| 13 | Grafik |\n"}]},
+        {"satz": "Aufgaben für heute verteilt", "dateien": [{"datei": "docs/AUFGABEN.md", "aenderung": "@@ -8,2 +8,2 @@\n-| 12 | offen |\n-| 13 | offen |\n+| 12 | Coder |\n+| 13 | Grafik |\n"}]},
         {"satz": "Greifer des Krans umgebaut", "dateien": [{"datei": "game/hafen/greifer.gd", "aenderung": "@@ -1,0 +1,6 @@\n+class_name Greifer\n+\n+var offen = true\n+\n+func haken():\n+\treturn global_position + Vector2(0, laenge)\n"}, {"datei": "game/hafen/kran.gd", "aenderung": "@@ -7,2 +7,2 @@\n extends Node2D\n-\tvar arm = $Arm\n+\tvar greifer = $Arm/Greifer\n"}, {"datei": "game/hafen/kran.tscn", "aenderung": "@@ -31,1 +31,2 @@\n-[node name=\"Arm\" type=\"Sprite2D\"]\n+[node name=\"Arm\" type=\"Node2D\"]\n+[node name=\"Greifer\" type=\"Sprite2D\" parent=\"Arm\"]\n"}]},
         {"satz": "Karte 12: Greifer hält die Kiste auch über dem Wasser", "text": "Der Kran ließ die Kiste los, sobald er beim Schwenken bremste. Jetzt bleibt sie am Haken, bis der Greifer aufgeht.\n\nGeprüft mit 50 Kisten, auch mit denen über 20 t.", "dateien": [{"datei": "game/hafen/kran.gd", "aenderung": "@@ -42,4 +42,7 @@\n func schwenke(delta):\n \twinkel += tempo * delta\n-\tkiste.halter = null\n+\tif greifer.offen:\n+\t\tkiste.halter = null\n+\telse:\n+\t\tkiste.position = greifer.haken()\n \tqueue_redraw()\n"}, {"datei": "game/hafen/kiste.gd", "aenderung": "@@ -18,2 +18,3 @@\n func _process(_delta):\n-\tfallen()\n+\tif halter == null:\n+\t\tfallen()\n"}, {"datei": "tests/test_kran.gd", "aenderung": "@@ -60,0 +60,4 @@\n+func test_kiste_bleibt_haengen():\n+\tkran.greife(kiste)\n+\tkran.schwenke(2.0)\n+\tassert_eq(kiste.halter, kran.greifer)\n"}]},
         {"satz": "Förderband bis zur alten Halle gelegt", "dateien": [{"datei": "game/industrie/foerderband.gd", "aenderung": "@@ -5,1 +5,1 @@\n-const LAENGE = 6\n+const LAENGE = 14\n"}, {"datei": "game/industrie/halle_alt.tscn", "aenderung": "@@ -22,0 +22,1 @@\n+[node name=\"Band\" parent=\".\" instance=ExtResource(\"3\")]\n"}]},
@@ -479,7 +480,7 @@
           {"sekunde": -1319, "art": "schritte", "anzahl": 3, "dauer": 1},
           {"sekunde": -1318, "art": "sitzung", "text": "Der Nebel steht jetzt unter „Später“, mit den Messwerten von heute."},
           {"sekunde": -1310, "art": "du", "text": "Wie lange braucht der Kran noch?"},
-          {"sekunde": -1309, "art": "sitzung", "text": "Eine Aufgabe, wenn der Greifer der Grund ist. Spiel vermutet ihn, bewiesen ist es nicht."},
+          {"sekunde": -1309, "art": "sitzung", "text": "Eine Aufgabe, wenn der Greifer der Grund ist. Kevin vermutet ihn, bewiesen ist es nicht."},
           {"sekunde": -1302, "art": "du", "text": "Und wenn er es nicht ist?"},
           {"sekunde": -1301, "art": "sitzung", "text": "Dann liegt es am Speichern. Das prüft der Tester zuerst, denn es kostet ihn nur zehn Minuten."},
           {"sekunde": -1295, "art": "du", "text": "Gut. Schreib das so in die Aufgaben."},
@@ -487,7 +488,7 @@
           {"sekunde": -1293, "art": "sitzung", "text": "Steht in `docs/team/AUFGABEN.md`, beim Kran unter „Braucht“."},
           {"sekunde": -1280, "art": "du", "text": "Kann die alte Halle am Kai weg?"},
           {"sekunde": -1279, "art": "schritte", "anzahl": 11, "dauer": 3},
-          {"sekunde": -1276, "art": "sitzung", "text": "Ja. Nur das Förderband hängt noch an ihr. Industrie legt es zuerst um, danach fragt sie dich nach der Freigabe."},
+          {"sekunde": -1276, "art": "sitzung", "text": "Ja. Nur das Förderband hängt noch an ihr. Jonas legt es zuerst um, danach fragt sie dich nach der Freigabe."},
           {"sekunde": -1262, "art": "du", "text": "Wer übernimmt die Laternen?"},
           {"sekunde": -1261, "art": "sitzung", "text": "Performance. Es geht um das Licht, nicht um das Aussehen."},
           {"sekunde": -1255, "art": "du", "text": "Dann bis morgen. Schreib noch die Übergabe."},
@@ -500,7 +501,7 @@
           {"sekunde": 21, "art": "schritte", "anzahl": 9, "dauer": 12},
           {"sekunde": 23, "art": "sitzung", "text": "Die Aufgaben sind verteilt. Ich sehe mir noch an, was sich in die Quere kommt."},
           {"sekunde": 56, "art": "schritte", "anzahl": 14, "dauer": 30},
-          {"sekunde": 60, "art": "sitzung", "text": "Alles ist verteilt, die drei wichtigsten zuerst:\n\n| Aufgabe | Wer | Fertig, wenn |\n| --- | --- | --- |\n| Kran hält die Kiste | Spiel | sie auch nach dem Laden hängen bleibt |\n| Förderband am Kai | Industrie | es bis zur neuen Halle läuft |\n| Nacht ohne Ruckler | Performance | der volle Hafen mit **60 Bildern** läuft |\n\nDazu habe ich im Ablauf ergänzt:\n\n1. Wer etwas am Hafen ändert, sagt es vorher am Brett.\n2. Der Tester lädt jeden Spielstand *zweimal*.\n\nSo prüfst du den Stand selbst:\n\n```\ngodot --path . --headless --script res://tests/hafen.gd\n```\n\nWas mir noch fehlt, steht in `docs/team/AUFGABEN.md`: Soll der Leuchtturm schon in dieser Runde leuchten?", "fertig": true},
+          {"sekunde": 60, "art": "sitzung", "text": "Alles ist verteilt, die drei wichtigsten zuerst:\n\n| Aufgabe | Wer | Fertig, wenn |\n| --- | --- | --- |\n| Kran hält die Kiste | Coder | sie auch nach dem Laden hängen bleibt |\n| Förderband am Kai | Leveldesign | es bis zur neuen Halle läuft |\n| Nacht ohne Ruckler | Performance | der volle Hafen mit **60 Bildern** läuft |\n\nDazu habe ich im Ablauf ergänzt:\n\n1. Wer etwas am Hafen ändert, sagt es vorher am Brett.\n2. Der Tester lädt jeden Spielstand *zweimal*.\n\nSo prüfst du den Stand selbst:\n\n```\ngodot --path . --headless --script res://tests/hafen.gd\n```\n\nWas mir noch fehlt, steht in `docs/team/AUFGABEN.md`: Soll der Leuchtturm schon in dieser Runde leuchten?", "fertig": true},
           {"sekunde": 101, "art": "schritte", "anzahl": 8, "dauer": 14},
           {"sekunde": 112, "art": "sitzung", "text": "Der Rückblick ist geschrieben. **Gut lief**, dass der Tester die Kiste gefunden hat, bevor sie jemand vermisst hat. **Schlecht lief**, dass zwei zugleich auf Godot gewartet haben.\n\nDas Meeting kann beginnen.", "fertig": true}
         ],
@@ -619,7 +620,7 @@
         {"sekunde": 90, "wer": "performance", "was": "liest", "satz": "Sucht den nächsten Engpass"},
         {"sekunde": 92, "wer": "tester", "was": "kommt"},
         {"sekunde": 94, "wer": "performance", "was": "hold", "satz": "Pausiert, bis du weitermachst"},
-        {"sekunde": 95, "wer": "tester", "was": "liest", "satz": "Liest den Zettel von Spiel"},
+        {"sekunde": 95, "wer": "tester", "was": "liest", "satz": "Liest den Zettel von Kevin"},
         {"sekunde": 98, "wer": "industrie", "was": "nachricht", "an": "grafik", "satz": "Dem Band fehlt am Kai noch eine Ecke, kannst du eine bauen?"},
         {"sekunde": 100, "wer": "tester", "was": "testet", "satz": "Lädt den Spielstand noch einmal"},
         {"sekunde": 101, "wer": "grafik", "was": "commit", "satz": "Weißer Leuchtturm in der Hafeneinfahrt"},

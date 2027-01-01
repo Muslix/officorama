@@ -204,7 +204,7 @@ def test_every_view_over_the_office(
         expect(view).to_be_hidden()
     covers(page, "#open-crew", "#crew")
     crew = page.locator("#crew")
-    crew.get_by_role("button", name="Change Game").click()
+    crew.get_by_role("button", name="Change Coder").click()
     check(page, "Rolle ändern")
     crew.get_by_role("button", name="Open the rules").click()
     rules = page.locator("#rules")

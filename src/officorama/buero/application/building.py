@@ -19,7 +19,6 @@ from datetime import datetime, timedelta
 from functools import cached_property, partial
 from typing import Any
 
-from officorama.board.domain.catching_up import CatchUp
 from officorama.board.domain.handing_over import orphaned
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.tally import Tally
@@ -42,6 +41,7 @@ from officorama.buero.application.deciding import Deciding
 from officorama.buero.application.diagnosing import Diagnosing
 from officorama.buero.application.dispatching import Dispatching
 from officorama.buero.application.distributing import Distributing
+from officorama.buero.application.enlisting import Enlisting
 from officorama.buero.application.entrusting import Entrusting
 from officorama.buero.application.evening import Evenings
 from officorama.buero.application.exhibiting import Exhibiting
@@ -345,18 +345,7 @@ class Building:
             if sources.git and self.trailing
             else None
         )
-        self.dispatching = (
-            Dispatching(
-                sources.delivering,
-                self.commands,
-                sources.attachments,
-                self._readings,
-                now,
-                self._step,
-            )
-            if sources.delivering and sources.attachments
-            else None
-        )
+        self.dispatching, self.enlisting = self._handing_out(sources, now)
         self.rehoming = (
             Rehoming(sources.board, self.commands, self._readings) if sources.board else None
         )
@@ -669,12 +658,43 @@ class Building:
             lambda: assemble(now(), self._readings(), ()),
             now,
             changed=self._offices.wanted.set,
-            step=self._step,
+            before=self._before,
         )
         return freshening, evenings
 
-    def _step(self, person: str) -> CatchUp | None:
-        return self.trailing.step(person) if self.trailing else None
+    def _handing_out(
+        self, sources: Sources, now: Callable[[], datetime]
+    ) -> tuple[Dispatching | None, Enlisting | None]:
+        """Karten gehen an eine Person, die schon da ist, oder an eine, die dafür kommt."""
+        dispatching = (
+            Dispatching(
+                sources.delivering,
+                self.commands,
+                sources.attachments,
+                self._readings,
+                now,
+                self._before,
+                self.starting.is_waiting,
+            )
+            if sources.delivering and sources.attachments
+            else None
+        )
+        enlisting = (
+            Enlisting(
+                self.starting,
+                sources.delivering,
+                sources.grounds,
+                lambda: self._people.value,
+                lambda: self._teams.value,
+                self._board_changed,
+            )
+            if sources.delivering and sources.grounds
+            else None
+        )
+        return dispatching, enlisting
+
+    def _before(self, person: str, number: int) -> Sentence | None:
+        return self.trailing.before(person, number) if self.trailing else None
 
     def _foresee(self, office: Office, folder: str, person: str) -> None:
         if self.trailing:

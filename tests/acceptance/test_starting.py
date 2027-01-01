@@ -66,7 +66,7 @@ def test_every_role_says_what_it_does(
 ) -> None:
     page.goto(app.demo_at(82))
     # Die Vereinsseite hat noch kein Team. Dort ist eine der vorgeschlagenen Rollen ausgeblendet.
-    everyone = ["Leitung", "Spiel", "Grafik", "Industrie", "Performance", "Tester", "Prüfer"]
+    everyone = ["Leitung", "Coder", "Grafik", "Leveldesign", "Performance", "Tester", "Prüfer"]
     club = ["Leitung", "Programmierung", "Gestaltung", "Prüfer", "Putzkraft"]
     tester = ("Tester", "probiert fertige Aufgaben aus und meldet Fehler")
     design = ("Gestaltung", "entwirft Aussehen und Bedienung")
@@ -95,12 +95,12 @@ def test_text_from_the_project_stays_text(
     code = "<img src=x onerror=alert(1)> baut <b>Kräne</b>"
 
     def change(state: dict[str, Any]) -> None:
-        state["bueros"][0]["rollen"] = [{"name": "Spiel", "aufgabe": code, "tisch": None}]
+        state["bueros"][0]["rollen"] = [{"name": "Coder", "aufgabe": code, "tisch": None}]
 
     app.demo_at(82)
     pretend(page, app, change)
     desks.first.click()
-    only = dialog.get_by_role("button", name="Spiel")
+    only = dialog.get_by_role("button", name="Coder")
     expect(only).to_have_attribute("aria-pressed", "true")
     expect(only.locator("span")).to_have_text(code)
     expect(only.locator("img, b")).to_have_count(0)
@@ -146,7 +146,7 @@ def test_a_taken_role_asks_first(page: Page, app: App, dialog: Locator, desks: L
     """Ohne `errors`: Der Browser beklagt jede Antwort ab 400 in der Konsole."""
     page.goto(app.demo_at(82))
     desks.first.click()
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     question = dialog.get_by_role("group", name="Trotzdem starten?")
     begin = dialog.get_by_role("button", name="Neu beginnen")
     begin.click()
@@ -159,11 +159,11 @@ def test_a_taken_role_asks_first(page: Page, app: App, dialog: Locator, desks: L
     dialog.get_by_role("button", name="Tester").click()
     expect(question).to_be_hidden()
     expect(sign(page, NEW)).to_have_count(0)
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     begin.click()
     question.get_by_role("button", name="Trotzdem starten").click()
     expect(dialog).to_be_hidden()
-    expect(sign(page, NEW)).to_contain_text("Spiel (Mondhafen)")
+    expect(sign(page, NEW)).to_contain_text("Coder (Mondhafen)")
 
 
 def test_a_late_question_belongs_to_nobody_else(
@@ -205,7 +205,7 @@ def test_a_late_question_belongs_to_nobody_else(
 
     page.keyboard.press("Escape")
     desks.first.click()
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     asks_late(
         dialog.get_by_role("button", name="Neu beginnen").click,
         dialog.get_by_role("button", name="Tester").click,
@@ -213,7 +213,7 @@ def test_a_late_question_belongs_to_nobody_else(
     expect(dialog).not_to_contain_text("Startet …")
     expect(question).to_have_count(0)
     # Danach geht alles wie gewohnt.
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     asks_late(dialog.get_by_role("button", name="Neu beginnen").click, lambda: None)
     expect(question).to_contain_text(taken["detail"])
 
@@ -397,7 +397,7 @@ def test_axe_finds_nothing_to_complain_about(
     expect(card.get_by_role("button", name="Im Büro fortsetzen")).to_be_visible()
     check()
     desks.first.click()
-    dialog.get_by_role("button", name="Spiel").click()
+    dialog.get_by_role("button", name="Coder").click()
     dialog.get_by_role("button", name="Neu beginnen").click()
     expect(dialog.get_by_role("group", name="Trotzdem starten?")).to_be_visible()
     check()
