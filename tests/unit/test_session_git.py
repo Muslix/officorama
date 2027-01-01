@@ -1,5 +1,6 @@
 """Was eine Sitzung beim Abgeben aus der Hand gibt, gefragt an echten kleinen Repos (ADR 0075)."""
 
+import subprocess
 import sys
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -282,6 +283,85 @@ def test_the_work_of_helpers_comes_in_by_merge(harbour: Harbour, crane: Repo, wa
     assert lacks_in(seen, "Probiert", None) == (Lack.PUSH,)
     crane.git("push", "--quiet", "origin", "kran")
     assert lacks_in(looked(crane.folder, 4), "Probiert", None) == ()
+
+
+@pytest.mark.parametrize("main_came_in", [False, True])
+def test_handed_in_again_without_a_commit_shows_the_earlier_ones(
+    harbour: Harbour, crane: Repo, main_came_in: bool
+) -> None:
+    """Der Prüfer fragte nur etwas. Die Commits sind noch ihre, auch wenn sie davor den Hauptbranch
+    hereinholte."""
+    crane.commit("kran.gd", "1", 5)
+    if main_came_in:
+        harbour.commit("kai.gd", "Neu\n", 6)
+        crane.git("merge", "--quiet", "--no-edit", "main", minute=7)
+    before = HandedIn(Tip(crane.head(), "kran"))
+    seen = SessionGit(crane.folder, around=ALONE).seen(at(10), at(4), before)
+    assert [each.title for each in seen.made] == ["kran.gd 5"]
+    assert (seen.handed, seen.merged, seen.commits, seen.files) == (None, False, 1, 1)
+    assert lacks_in(seen, "Erklärt", before) == ()
+
+
+def test_what_helpers_bring_in_the_second_round_is_unclear(harbour: Harbour, crane: Repo) -> None:
+    crane.commit("kran.gd", "1", 5)
+    before = HandedIn(Tip(crane.head(), "kran"))
+    harbour.git("worktree", "add", "--quiet", "-b", "helfer", str(harbour.folder / "h"), "kran")
+    helper = object.__new__(Repo)
+    helper.folder = harbour.folder / "h"
+    helper.commit("licht.gd", "1", 11)
+    crane.git("merge", "--quiet", "--ff", "helfer", minute=12)
+    seen = SessionGit(crane.folder, around=ALONE).seen(at(10), at(4), before)
+    assert (seen.handed, seen.merged, seen.commits, seen.files) == (None, True, 2, 2)
+
+
+def test_what_helpers_brought_stays_unclear_in_the_second_round(
+    harbour: Harbour, crane: Repo
+) -> None:
+    """Einen Stand gibt es dann nicht, und trotzdem fehlt beim zweiten Mal kein Commit."""
+    harbour.worktree("helfer", "-b", "helfer").commit("kran.gd", "1", 5)
+    crane.git("merge", "--quiet", "--no-edit", "helfer", minute=6)
+    seen = looked(crane.folder, 10, first=4)
+    assert (seen.merged, seen.commits, lacks_in(seen, "Erklärt", None)) == (True, 1, ())
+
+
+def test_her_own_commit_never_counts_as_brought_in(harbour: Harbour, crane: Repo) -> None:
+    """Beim ersten Abgeben schwieg Git, darum gibt es von damals keinen Stand."""
+    crane.commit("kran.gd", "1", 5)
+    harbour.commit("kai.gd", "Neu\n", 6)
+    crane.git("merge", "--quiet", "--no-edit", "main", minute=7)
+    assert not looked(crane.folder, 10, first=4).merged
+
+
+def test_the_settings_of_the_user_change_nothing(crane: Repo) -> None:
+    for name, value in (("log.showSignature", "true"), ("status.showUntrackedFiles", "no")):
+        crane.git("config", name, value)
+    crane.git("config", "diff.renames", "true")
+    crane.commit("kran.gd", "1\n2\n3\n", 5)
+    crane.git("mv", "kran.gd", "drehkran.gd")
+    crane.git("commit", "--quiet", "-m", "Umbenannt", minute=6)
+    signed = _signed(crane, "Unterschrieben")
+    crane.git("reset", "--quiet", "--hard", signed, minute=7)
+    (crane.folder / "neu.gd").write_text("1", encoding="utf-8")
+    seen = looked(crane.folder)
+    assert [each.title for each in seen.made] == ["Unterschrieben", "Umbenannt", "kran.gd 5"]
+    assert (seen.files, seen.uncommitted) == (2, ("neu.gd",))
+
+
+def _signed(place: Repo, title: str) -> str:
+    """Ein Commit mit einer Unterschrift, die niemand prüfen kann. Git sagt dazu trotzdem etwas."""
+    raw = run_git(place.folder, "cat-file", "commit", "HEAD", patience=10).decode()
+    head, _, _ = raw.partition("\n\n")
+    lines = [line for line in head.split("\n") if not line.startswith("parent ")]
+    lines.insert(1, f"parent {place.head()}")
+    mark = "gpgsig -----BEGIN PGP SIGNATURE-----\n \n abcd\n -----END PGP SIGNATURE-----"
+    content = "\n".join([*lines, mark, "", title, ""]).encode()
+    made = subprocess.run(
+        ["git", "-C", str(place.folder), "hash-object", "-t", "commit", "-w", "--stdin"],
+        input=content,
+        check=True,
+        capture_output=True,
+    )
+    return made.stdout.decode().strip()
 
 
 def test_only_the_main_branch_came_in_and_that_is_no_work(harbour: Harbour, crane: Repo) -> None:

@@ -47,6 +47,8 @@ _CHANGED = re.compile(
 """Davor steht der Befehl, und darin kann ein Doppelpunkt stehen: `pull --rebase C:/Spiel main`.
 Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
 nach einem Rebase liegt: Seine alte Kennung hat dann kein Branch mehr."""
+_NAMES = ("--name-only", "-z", "--no-renames", "--no-relative", "--no-show-signature")
+"""Was Git sagt, soll nicht von den Einstellungen des Nutzers abhängen."""
 _BROUGHT = re.compile(r"commit \(merge\)|.*: (?:Merge made|Fast-forward)")
 """So kommt etwas per Merge herein, mit und ohne eigenen Commit dafür."""
 _HERE, _REMOTES, _THERE = "refs/heads/", "refs/remotes/", "refs/remotes/origin/"
@@ -84,7 +86,7 @@ class SessionGit(Workplace):
         commands = self._around.commands if self._around else None
         seen = Seen(handed, silent=silent, commands=commands)
         looks = [
-            partial(place.sized, since=first or since),
+            partial(place.sized, since=since, first=first or since, before=before),
             partial(place.pushed, before=before),
             # Was das Büro über andere im Ordner weiß, gilt nur da, wo sie jetzt baut.
             partial(here.tidied, shared=self._around is not None and self._around.shared),
@@ -118,43 +120,61 @@ class _Place:
             return UNANSWERED
         return HandedIn(tip) if tip else None
 
-    def sized(self, seen: Seen, since: datetime | None) -> Seen:
+    def sized(
+        self,
+        seen: Seen,
+        since: datetime | None,
+        first: datetime | None,
+        before: HandedIn | None,
+    ) -> Seen:
         """Welche Commits zur Karte gehören und wie viele Dateien sie ändern. Auf einem Branch sind
         es die, die kein Hauptbranch hat, auch nicht der hier, der vor `origin` liegen kann; baute
-        sie direkt auf ihm, ihre eigenen."""
-        if since is None:
+        sie direkt auf ihm, ihre eigenen. Kam seit dem letzten Nehmen nichts dazu, gilt der Stand,
+        der schon abgegeben war."""
+        if first is None:
             return seen
-        begun = int(since.timestamp())
-        if seen.handed is None:
-            return self._brought(seen, begun)
-        tip = seen.handed.tip
+        begun, tip = int(first.timestamp()), before and before.tip
+        if seen.handed:
+            tip = seen.handed.tip
+        else:
+            # War schon etwas abgegeben, ist ein Merge von davor darin enthalten.
+            latest = since if tip and since else first
+            merged = self._brought(seen, begun, int(latest.timestamp()), tip)
+            if merged:
+                return self._counted(merged, self._beyond_main(begun, "HEAD"))
         if tip is None:
             return seen
         found = self._beyond_main(begun, tip.commit)
         if not found:
-            wrote = [commit for commit, what in self._steps(begun) if _WROTE.match(what)]
             reachable = set(self._reachable(tip.commit))
-            own = [commit for commit in dict.fromkeys(wrote) if commit in reachable]
+            own = [commit for commit in self._written(begun) if commit in reachable]
             found = self._made(begun, "--no-walk", *own) if own else []
         return self._counted(seen, found)
 
-    def _brought(self, seen: Seen, begun: int) -> Seen:
-        """Eigene Commits gibt es nicht. Vielleicht bauten Helfer in eigenen Worktrees, und sie
-        holte deren Branches herein: Das weiß Git nicht, also ist es nur unklar."""
-        if not any(_BROUGHT.match(what) for _, what in self._steps(begun)):
-            return seen
-        found = self._beyond_main(begun, "HEAD")
-        return replace(self._counted(seen, found), merged=True) if found else seen
+    def _written(self, begun: int) -> list[str]:
+        """Ihre eigenen Commits, das Neueste zuerst."""
+        wrote = (commit for commit, what in self._steps(begun) if _WROTE.match(what))
+        return list(dict.fromkeys(wrote))
 
-    def _beyond_main(self, begun: int, head: str) -> list[tuple[str, str]]:
+    def _brought(self, seen: Seen, begun: int, latest: int, tip: Tip | None) -> Seen | None:
+        """Ein eigener Commit ist nicht neu dabei. Vielleicht bauten Helfer in eigenen Worktrees,
+        und sie holte deren Branches seit `latest` herein: Das weiß Git nicht, also ist es nur
+        unklar. `None`, wenn nichts hereinkam außer dem Hauptbranch."""
+        if not any(_BROUGHT.match(what) for _, what in self._steps(latest)):
+            return None
+        known = (f"^{tip.commit}",) if tip else ()
+        came = {commit for commit, _ in self._beyond_main(begun, "HEAD", *known)}
+        return replace(seen, merged=True) if came.difference(self._written(begun)) else None
+
+    def _beyond_main(self, begun: int, head: str, *known: str) -> list[tuple[str, str]]:
         mains = filter(None, map(self._commit_of, _MAINS))
-        return self._made(begun, head, *(f"^{main}" for main in dict.fromkeys(mains)))
+        return self._made(begun, head, *known, *(f"^{main}" for main in dict.fromkeys(mains)))
 
     def _counted(self, seen: Seen, found: Sequence[tuple[str, str]]) -> Seen:
         if not found:
             return seen
         commits = [commit for commit, _ in found]
-        listed = self._git("log", "--no-walk", "--format=", "--name-only", "-z", *commits)
+        listed = self._git("log", "--no-walk", "--format=", *_NAMES, *commits)
         files = {name.strip("\n") for name in listed.split("\0")} - {""}
         made = tuple(Made(commit, title) for commit, title in found[:MOST_MADE])
         return replace(seen, made=made, commits=len(found), files=len(files))
@@ -174,7 +194,10 @@ class _Place:
         return replace(seen, unpushed=not self._git(*there))
 
     def tidied(self, seen: Seen, *, shared: bool) -> Seen:
-        listed = self._git("status", "--porcelain", "-z", "--no-renames", stripped=False)
+        listed = self._git(
+            *("status", "--porcelain", "-z", "--no-renames", "--untracked-files=normal"),
+            stripped=False,
+        )
         names = tuple(row[3:] for row in listed.split("\0") if row)
         if not names:
             return seen
@@ -267,7 +290,7 @@ class _Place:
     def _rows(self, *arguments: str) -> list[str]:
         """Je Commit eine Zeile. Mit `-z`, denn in einem Titel kann alles stehen, woran
         `splitlines` trennt, und er kann fehlen."""
-        listed = self._git(*arguments, "-z", stripped=False)
+        listed = self._git(*arguments, "-z", "--no-show-signature", stripped=False)
         return [row for row in listed.split("\0") if row]
 
     def _git(self, *arguments: str, nothing: int = 0, stripped: bool = True) -> str:
