@@ -74,7 +74,7 @@ function entry({ id, art, buero, person, text, seit, vorschlag, an, einzeln = []
     guideline: art === GUIDELINE,
     /** In welchem Büro ein Meeting fällig ist. */
     convene: art === MEETING && office ? buero : null,
-    target: found ? { person } : office ? { office: buero, tasks: art === "aufgabe", ideas: art === IDEAS, media: art === MEDIA, ...((art === REQUESTS || id.startsWith(BROKEN)) && { requests: true }), ...(art === RULE && { numbers: nummer }), ...(art === GUIDELINE && { crew: true }) } : id.startsWith(BACKUP) && state.bueros.length ? { backups: true } : id.startsWith(CRASH) ? { diagnosis: true } : null,
+    target: found ? { person } : office ? { office: buero, tasks: art === "aufgabe", ideas: art === IDEAS, media: art === MEDIA, ...((art === REQUESTS || id.startsWith(BROKEN)) && { requests: true }), ...(art === RULE && { numbers: nummer }), ...(art === GUIDELINE && { rules: true }) } : id.startsWith(BACKUP) && state.bueros.length ? { backups: true } : id.startsWith(CRASH) ? { diagnosis: true } : null,
     /** Der Knopf zum Terminal, wenn sie dort wartet. */
     look: found && art !== "warnung" ? lookThere(found.person) : "",
     suggestion: ((found || toLead) && vorschlag) || null,

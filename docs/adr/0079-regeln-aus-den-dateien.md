@@ -36,6 +36,6 @@ Verworfen: alles von selbst zu übernehmen (dann stünde am Board, was das Büro
 
 ## Folgen
 
-- Bis der Nutzer übernimmt, steht in der Ansicht „Team“, dass die Dateien noch gelten.
+- Bis der Nutzer übernimmt, steht an der Tafel „Arbeitsregeln“, dass die Dateien noch gelten.
 - Neue Teams haben keine `ABLAUF.md` und sehen den Hinweis nie.
 - Erkennt das Büro etwas nicht als geregelt, ist es angehakt. Lieber eine Regel zu viel als eine, die fehlt.
