@@ -1,5 +1,6 @@
 """Der Befehl für eine neue oder fortgesetzte Sitzung und das Skript, das ihn ausführt."""
 
+import ctypes
 import errno
 import io
 import json
@@ -350,6 +351,10 @@ def test_the_office_sees_that_the_window_of_a_fresh_session_is_open(desk: Desk) 
     assert not desk.orders.is_open("0a-1")
 
 
+def has_window() -> bool:
+    return sys.platform == "win32" and bool(ctypes.WinDLL("kernel32").GetConsoleWindow())
+
+
 def test_in_the_background_the_script_says_which_window_is_its_own(desk: Desk) -> None:
     desk.behaves("sys.stdout.write('da')\nsys.stdout.flush()\nsys.stdin.read()")
     command = desk.command(background=UNSEEN)
@@ -357,9 +362,10 @@ def test_in_the_background_the_script_says_which_window_is_its_own(desk: Desk) -
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as window:
         assert window.stdout
         assert window.stdout.read(2) == b"da"
-        # Ein anderes Büro sieht dasselbe: Alles steht in der Datei. Nur Windows hat Fenster.
+        # Ein anderes Büro sieht dasselbe: Alles steht in der Datei. Nur Windows hat Fenster, und
+        # in der CI hat dort auch die Konsole keines.
         own = desk.launched().window
-        assert bool(own) == (sys.platform == "win32")
+        assert bool(own) == has_window()
         assert desk.launched() == Launched(
             "k-1", "0a-1", BEGUN, window=own, held=True, clears=True, leaves=True
         )
