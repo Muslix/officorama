@@ -163,13 +163,18 @@ def still_open(
     now: datetime,
 ) -> Iterator[Finding]:
     """Ohne das, was der Nutzer in Ordnung findet, und ohne das, wonach er eben fragte. Kommt eine
-    Karte dazu, steht nur diese da."""
+    Karte dazu, steht nur diese da. Je Karte zählt nur das Erste: Ist sie schon im Hauptbranch, muss
+    niemand mehr daran weitermachen."""
+    told: set[int] = set()
     for each in findings:
         parts = tuple(
             part
             for part in each.parts
-            if part.key not in fine and not (part.key in asked and now - asked[part.key] < ASKED)
+            if part.key not in fine
+            and not (part.key in asked and now - asked[part.key] < ASKED)
+            and part.number not in told
         )
+        told |= {part.number for part in parts}
         if parts:
             yield Finding(each.kind, each.office, parts)
 
@@ -260,7 +265,7 @@ def _gone(
         yield Part(key, orphan.number, words, gone, to=heir.id if heir else "")
 
 
-def _free_holders(board: Tally, people: Iterable[Person]) -> Iterator[tuple[int, str, Person]]:
+def _free_holders(board: Tally, people: Iterable[Person]) -> Iterator[tuple[OpenCard, Person]]:
     """Karten in Arbeit bei jemandem, der nichts tut und auf niemanden wartet."""
     here = {
         each.id: each
@@ -270,22 +275,24 @@ def _free_holders(board: Tally, people: Iterable[Person]) -> Iterator[tuple[int,
     for card in board.open_cards:
         holder = card.holder.id if card.holder else ""
         if holder in here and not any(each.holds(card.number, holder) for each in board.asked):
-            yield card.number, card.title, here[holder]
+            yield card, here[holder]
 
 
 def _idle(
     board: Tally, people: Sequence[Person], helpers: Helpers, now: datetime
 ) -> Iterator[Part]:
     helped = {each.session for each in helpers.helpers if each.ended is None}
-    for number, title, person in _free_holders(board, people):
-        if now - person.since < IDLE or not helped.isdisjoint(person.all_sessions):
+    for card, person in _free_holders(board, people):
+        # Wer sie eben erst bekam, liegt noch nicht darauf.
+        idle = max(person.since, card.since or person.since)
+        if now - idle < IDLE or not helped.isdisjoint(person.all_sessions):
             continue
-        since = _clock(person.since, now)
+        number, title, since = card.number, card.title, _clock(idle, now)
         yield Part(
-            f"{number}:{person.id}:{_stamp(person.since)}",
+            f"{number}:{person.id}:{_stamp(idle)}",
             number,
             sentence("finding.idle", number=str(number), title=title, who=person.name, time=since),
-            person.since,
+            idle,
             to=person.id if may_hear(person) else "",
             words=sentence("finding.idle_to_session", number=str(number), title=title, time=since),
         )
@@ -330,9 +337,9 @@ def _outdated(
     """Nur, wenn sie dort nicht mehr weiterarbeitet: Mittendrin ist jede Übergabe älter."""
     written = {held.number: held.handed for held in board.held}
     idle = [
-        (number, title, person, at)
-        for number, title, person in _free_holders(board, people)
-        if (at := written.get(number)) and now - person.since >= SOON
+        (card.number, card.title, person, at)
+        for card, person in _free_holders(board, people)
+        if (at := written.get(card.number)) and now - person.since >= SOON
     ]
     if checkout is None or not idle:
         return

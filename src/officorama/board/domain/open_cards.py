@@ -11,6 +11,7 @@ from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.history import Entry, What
 from officorama.board.domain.rules import waits_for
 
+LANDS = (*MOVES, What.PASSED_ON)
 RETURNS = (What.REOPENED, What.BOUNCED, What.CHECK_AGAIN)
 """Danach ist wieder etwas zu tun, egal was schon im Hauptbranch liegt."""
 _OPEN = (Column.NEXT, Column.RUNNING, Column.CHECKING)
@@ -24,7 +25,7 @@ class OpenCard:
     holder: Actor | None
     handed_in: HandedIn | None
     since: datetime | None = None
-    """Seit wann sie in ihrer Spalte liegt, soweit es im Verlauf steht."""
+    """Seit wann sie dort liegt oder ein anderer sie hat, soweit es im Verlauf steht."""
     returned: datetime | None = None
     """Wann sie zuletzt zurückkam; `None`, wenn noch nie."""
     hidden_needs: tuple[int, ...] = ()
@@ -32,12 +33,11 @@ class OpenCard:
 
 
 def open_cards(contents: Contents, moves: Iterable[Entry]) -> tuple[OpenCard, ...]:
-    """`moves`: mindestens die Einträge aus `dispatch.MOVES`."""
+    """`moves`: die Einträge aus `LANDS`."""
     since: dict[int, datetime] = {}
     back: dict[int, datetime] = {}
     for entry in sorted(moves, key=lambda entry: entry.at):
-        if entry.what in MOVES:
-            since[entry.number] = entry.at
+        since[entry.number] = entry.at
         if entry.what in RETURNS:
             back[entry.number] = entry.at
     return tuple(

@@ -19,7 +19,7 @@ from officorama.board.domain.history import (
     last_move,
 )
 from officorama.board.domain.meetings import last_held, running
-from officorama.board.domain.open_cards import open_cards
+from officorama.board.domain.open_cards import LANDS, open_cards
 from officorama.board.domain.reforms import judged
 from officorama.board.domain.stints import BEGINS, ENDS, worked_cards
 from officorama.board.domain.tally import Known, Tally, tally
@@ -57,7 +57,7 @@ class Counting:
                     )
                     dispatch = dispatch_of(sheet.contents(), sheet.every(MATTERS))
                     notices = tuple(notices_in(sheet.contents(), sheet.every(TELLS)))
-                    loose = open_cards(sheet.contents(), sheet.every(MATTERS))
+                    loose = open_cards(sheet.contents(), sheet.every(LANDS))
                     known = replace(known, dispatch=dispatch, notices=notices, open_cards=loose)
                     known = _with_meetings(known, sheet)
             tallies[office] = known

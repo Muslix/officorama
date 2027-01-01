@@ -30,6 +30,7 @@ from officorama.buero.adapters.own_files import Settings
 from officorama.buero.application.building import Building, Pace
 from officorama.buero.application.dispatching import Dispatching
 from officorama.buero.domain.readings import Condition, People
+from officorama.buero.ports.sources import Sources
 from officorama.shared.language import sentence
 from officorama.shared.office import office_id
 from officorama.steuerung.application.steering import Steering
@@ -65,6 +66,10 @@ class Harbour:
         self.board = Board(BoardFile(self.own), lambda: NOON)
         self.office: Office
 
+    def sources(self, sources: Sources) -> Sources:
+        """Was ein anderer Test noch dazunimmt."""
+        return sources
+
     @contextmanager
     def open(self) -> Generator[None]:
         settings, folders = Settings(self.own), Folders()
@@ -84,7 +89,7 @@ class Harbour:
             delivering=Delivering(BoardFile(self.own), lambda: NOON),
             controls=steering,
         )
-        with running(Building(sources, lambda: NOON, QUICK)) as (client, _, _):
+        with running(Building(self.sources(sources), lambda: NOON, QUICK)) as (client, _, _):
             self.office = Office(client, self.post)
             yield
 
