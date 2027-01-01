@@ -22,6 +22,8 @@ def test_the_third_waits_in_sight_and_starts_as_soon_as_a_slot_is_free(
     expect(load.locator(".slots")).to_contain_text("Kevin wartet auf Blender, Platz 1")
     rows = load.locator("tbody tr")
     expect(rows.filter(has_text="Blender")).to_have_count(2)
+    # Sonst verbindet sich die offene Seite neu, solange die App steht, und der Browser beklagt es.
+    page.goto("about:blank")
     app.stop()
     page.goto(app.demo_at(46))
     expect(machine).to_be_visible()
