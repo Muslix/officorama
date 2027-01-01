@@ -124,7 +124,7 @@ STEP: dict[str, Any] = {
 }
 LACKS = STEP | {
     "person": "mondhafen-spiel",
-    "name": "Kräne steuern",
+    "name": "Kevin",
     "rolle": "Spiel",
     "schritt": None,
     "uebergabe": None,
@@ -179,7 +179,7 @@ def test_the_page_fits_and_says_what_is_missing(
     pretend(page, app, yesterday)
     page.locator("#open-dayend").click()
     view = page.locator("#dayend")
-    lacks = view.locator(".steps > li").filter(has_text="Kräne steuern")
+    lacks = view.locator(".steps > li").filter(has_text="Kevin")
     expect(lacks).to_contain_text("Kein nächster Schritt bekannt")
     expect(lacks).to_contain_text("Die Übergabe von diesem Abend fehlt.")
     expect(lacks).not_to_contain_text("Macht mit")

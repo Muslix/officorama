@@ -1,6 +1,6 @@
 """Terminals im Hintergrund: Niemand läuft unbemerkt, und jedes ist einen Klick entfernt (Spec 8).
 
-Bei Sekunde 62 braucht „Fabriken am Kai“ eine Freigabe, bei 145 meldet sich „Termine eintragen“
+Bei Sekunde 62 braucht „Jonas“ eine Freigabe, bei 145 meldet sich „Termine eintragen“
 nicht, und ab 157 ist im Terminal von „Startseite umbauen“ etwas markiert.
 """
 

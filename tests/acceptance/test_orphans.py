@@ -65,8 +65,8 @@ def test_with_own_tasks_everybody_has_their_card_from_yesterday(
 @pytest.mark.parametrize(
     ("language", "theme", "says", "give", "done"),
     [
-        ("DE", "light", "Hängt noch bei", "An Ruckler finden geben", "gehört jetzt Ruckler finden"),
-        ("EN", "dark", "Still with", "Give to Ruckler finden", "now belongs to Ruckler finden"),
+        ("DE", "light", "Hängt noch bei", "An Nia geben", "gehört jetzt Nia"),
+        ("EN", "dark", "Still with", "Give to Nia", "now belongs to Nia"),
     ],
 )
 def test_an_orphan_goes_to_whoever_has_the_role(
