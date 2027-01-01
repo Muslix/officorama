@@ -401,7 +401,7 @@ def test_a_card_gets_somebody_of_its_own(
     title(page, 12).click()
     expect(detail.get_by_role("button", name="Bearbeiten")).to_be_visible()
     expect(begin).to_be_hidden()  # Daran arbeitet schon jemand.
-    new = {"titel": "Steg", "spalte": "als_naechstes", "fuer": {"name": "Spiel"}}
+    new = {"titel": "Steg", "spalte": "als_naechstes", "fuer": {"name": "Coder"}}
     meanwhile(page, app, "karten", new)
     title(page, 25).click()
     begin.click()
@@ -409,7 +409,7 @@ def test_a_card_gets_somebody_of_its_own(
     expect(question).to_contain_text("Mit dieser Rolle läuft hier schon eine Session.")
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
     question.get_by_role("button", name="Trotzdem starten").click()
-    expect(news(board)).to_have_text("Spiel startet für Karte 25.")
+    expect(news(board)).to_have_text("Coder startet für Karte 25.")
     expect(begin).to_be_hidden()
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
 
