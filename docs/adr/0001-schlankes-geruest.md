@@ -13,7 +13,7 @@ Dieses Programm läuft für einen Nutzer auf einem Windows-PC.
 - Eigenes Gerüst mit denselben Regeln: ein Prüfbefehl, strenge Typen, Import-Contracts, 100 % Abdeckung, Abnahme im Browser.
 - Weggelassen: Datenbankserver, Docker, Zahlungen, Telefonansicht. Der Verlauf liegt in SQLite aus der Standardbibliothek.
 - Die zweite Sprache war anfangs auch weggelassen. Seit [ADR 0024](0024-zwei-sprachen.md) gibt es Deutsch und Englisch, ohne Paket und ohne Build-Schritt.
-- **Seit das Repo öffentlich ist** (01.01.2027, [ADR 0078](0078-offenes-repo.md)), läuft die ganze CI bei GitHub, und eigene Runner gibt es nicht. Was hier über sie und den PC steht, galt davor und erklärt, warum die Tests sind, wie sie sind.
+- **Seit das Repo öffentlich ist** (01.01.2027, [ADR 0078](0078-offenes-repo.md)), läuft die ganze CI bei GitHub, und eigene Runner gibt es nicht. Was hier über sie und den PC steht, galt davor und erklärt, warum die Tests sind, wie sie sind. Die Abnahme läuft dort auf vier Rechnern zugleich, jeder mit jeder vierten Testdatei (`TEIL` in `scripts/acceptance.sh`): Auf einem brauchte sie 24 Minuten.
 - Die CI lief auf dem eigenen Runner. Bis zum 28.12.2026 mittags lief alles bei GitHub, damit andere Projekte ihre Kapazität behalten; am
   selben Abend waren rund 8 von 12 freien $ im Monat verbraucht. Ist das Repo öffentlich, läuft alles bei GitHub, dort dann kostenlos
   ([ADR 0078](0078-offenes-repo.md)). Die Repo-Variablen dafür gibt es nicht mehr.

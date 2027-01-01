@@ -38,8 +38,13 @@ jobs:
   abnahme:
     name: Abnahme
     if: github.event_name == 'pull_request'
+    # Auf einem Rechner brauchten 880 Tests 24 Minuten, und unter der Last rissen einzelne ihre Fristen.
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1/4, 2/4, 3/4, 4/4]
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -50,7 +55,9 @@ jobs:
         with:
           version: "0.13.10"
       - run: uv run --locked playwright install --with-deps chromium
-      - run: bash scripts/ci.sh abnahme
+      - env:
+          TEIL: ${{ matrix.teil }}
+        run: bash scripts/ci.sh abnahme
   tests:
     needs: [schnell, abnahme]
     if: always() && github.event.head_commit.committer.username != 'web-flow'
