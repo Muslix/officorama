@@ -378,7 +378,7 @@ def test_a_refused_choice_shows_what_counts_again(
     title(page, 18).click()
     for label, path, before, wanted in (
         ("Priorität", "prioritaet", "normal", "dringend"),
-        ("Für wen", "fuer", "role:Industrie", ""),
+        ("Für wen", "fuer", "role:Leveldesign", ""),
     ):
         select = detail.get_by_label(label)
         expect(select).to_have_value(before)
@@ -675,7 +675,7 @@ def test_filters_by_person_role_and_text(
     expect(card(page, 21)).to_have_count(0)
     assert shown() == ["8", "11", "12", "19"] or shown() == ["8", "11", "12"]
     board.get_by_label("Nach Person").select_option(label="Alle Personen")
-    board.get_by_label("Nach Rolle").select_option(label="Spiel")
+    board.get_by_label("Nach Rolle").select_option(label="Coder")
     expect(card(page, 19)).to_be_visible()
     assert "19" in shown()
     assert "13" not in shown()

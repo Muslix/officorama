@@ -435,7 +435,7 @@ def stays(state: dict[str, Any]) -> None:
     """Drei gehen zum Feierabend nicht, alle aus demselben Grund (TB-175)."""
     office = state["bueros"][0]
     why = sentence("fresh.why_dialog")
-    names = sentence("evening.names", names="Spiel, Grafik", last="Performance")
+    names = sentence("evening.names", names="Coder, Grafik", last="Performance")
     state["fuer_dich"] = [
         {
             "id": f"geht_nicht:{office['id']}:{why.key}:20261228T165000",
@@ -459,7 +459,7 @@ def test_who_does_not_go_home_is_listed_with_the_way_by_hand(
     pretend(page, app, stays)
     open_list(page)
     expect(entries).to_have_count(1)
-    expect(entries).to_contain_text("Spiel, Grafik und Performance gehen nicht nach Hause")
+    expect(entries).to_contain_text("Coder, Grafik und Performance gehen nicht nach Hause")
     expect(entries).to_contain_text("tipp dort /exit und drück die Eingabetaste")
     expect(listed.get_by_role("button", name="Verstanden")).to_be_visible()
     assert page.evaluate(PROTRUDING) == []

@@ -420,7 +420,7 @@ def test_the_page_may_change_the_board(page: Page, app: App, errors: list[str]) 
     assert (card["spalte"], card["fassung"], card["fuer"]) == ("ideen", 1, None)
     edited = change(path, {"fassung": 1, "titel": "Fähre zum Leuchtturm"})
     assert (edited["titel"], edited["beschreibung"]) == ("Fähre zum Leuchtturm", "Sie legt ab.")
-    assert change(f"{path}/fuer", {"fuer": {"name": "Spiel"}})["fuer"]["name"] == "Spiel"
+    assert change(f"{path}/fuer", {"fuer": {"name": "Coder"}})["fuer"]["name"] == "Coder"
 
     # Dringendes liegt oben; gezogen wird es auch vor eine andere oder ganz ans Ende.
     assert change(f"{path}/prioritaet", {"prioritaet": "dringend"})["prioritaet"] == "dringend"

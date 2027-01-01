@@ -906,6 +906,7 @@ sonst der Titel der Sitzung (`custom-title` vor `ai-title`). Wiederholt der nur 
 - **Platz je Rolle:** Die Leitung hat immer denselben. Die Rollen des Büros bekommen ihren in ihrer Reihenfolge: Spiel, Grafik, Industrie, Performance und Tester dort, wo sie immer saßen, eine Rolle, die schon jemand
   hat, dort, wo er sitzt, die übrigen am nächsten Tisch, der keiner Rolle gehört, möglichst einem leeren. Hat das Büro noch keine eigenen,
   hat neben der Leitung eine Rolle einen Platz, sobald sie jemand mitbringt.
+  - **Wie jemand aussieht,** hängt an Rolle und Platz. Am Platz von Spiel sieht auch „Coder“ so aus wie Spiel, am Platz von Industrie „Leveldesign“ (englisch „Level design“) wie Industrie. So heißen die beiden in der Vorführung.
   - **Wer einen Platz hat, behält ihn,** auch nach einem Neustart, wenn eine Rolle dazukommt. Das steht je Büro in `%LOCALAPPDATA%\Officorama\plaetze.json`. Fehlt eine Rolle oder ist sie
     ausgeblendet, bleibt ihr Platz vorgemerkt, bis ihn eine andere braucht. Ist die Datei nicht zu lesen, zählt, wo die Personen zuletzt saßen.
   - **Ist das Team gerade nicht bekannt,** weil sein Ordner fehlt oder das Büro nach dem Start noch nicht gelesen ist, ändert sich an den gemerkten Plätzen nichts. Sie bleiben frei, bis ihre Rolle kommt; wer schon dort sitzt, bleibt

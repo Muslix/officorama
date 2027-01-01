@@ -114,7 +114,7 @@ def test_the_hint_reaches_only_who_changes_the_same_file(show: Show) -> None:
     show.runs_until(lambda: show.letters(head), 120)
     [(name, [hint])] = show.letters(head).items()
     [person] = [each for each in show.sources.people.read().value if each.name == name]
-    assert person.role == "Industrie"
+    assert person.role == "Leveldesign"
     assert "Karte 9" in hint
     assert "game/industrie/kiste.gd" in hint
     assert "container.gd" not in hint

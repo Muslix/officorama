@@ -67,7 +67,7 @@ def test_the_user_replaces_filters_checks_and_takes_over(
     turning.get_by_role("button", name="Ersetzen").click()
     form = board.locator("form").filter(visible=True)
     expect(form.get_by_label("Titel")).to_have_value("Schiffe erst drehen, dann anlegen lassen")
-    expect(form.get_by_label("Industrie")).to_be_checked()
+    expect(form.get_by_label("Leveldesign")).to_be_checked()
     form.get_by_label("Titel").fill("Schiffe drehen beim Anlegen")
     form.get_by_role("button", name="Speichern").click()
     expect(board.get_by_role("status")).to_have_text("Eintrag 25 ersetzt jetzt 2.")

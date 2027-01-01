@@ -27,9 +27,9 @@ Die Leitung pflegt diese Datei. Oben steht, was am dringendsten ist.
 
 | Nr. | Aufgabe | Wer | Fertig, wenn … | Braucht |
 | --- | --- | --- | --- | --- |
-| 12 | Der Kran hält die Kiste auch über dem Wasser, wieder offen (1) | Spiel | 50 Kisten ohne Verlust verladen sind | |
+| 12 | Der Kran hält die Kiste auch über dem Wasser, wieder offen (1) | Coder | 50 Kisten ohne Verlust verladen sind | |
 | 13 | Leuchtturm für die Hafeneinfahrt | Grafik | er bei Tag und Nacht im Spiel steht | |
-| 14 | Förderband vom Kai zur Halle | Industrie | eine Kiste ohne Stau ankommt | 12 |
+| 14 | Förderband vom Kai zur Halle | Leveldesign | eine Kiste ohne Stau ankommt | 12 |
 | 15 | Keine Ruckler mehr bei Nacht | Performance | 60 Bilder pro Sekunde mit 200 Laternen | |
 | 16 | Speichern und Laden mit fahrenden Kränen | Tester | nach dem Laden alles am alten Platz ist | |
 
@@ -40,7 +40,7 @@ Die Leitung pflegt diese Datei. Oben steht, was am dringendsten ist.
 | Nr. | Aufgabe | Wer | Fertig, wenn … | Braucht |
 | --- | --- | --- | --- | --- |
 | 17 | Nebel über dem Wasser | Grafik | man die Einfahrt noch erkennt | 13 |
-| 18 | Lager zeigt an, was fehlt | Industrie | man es ohne Klick sieht | |
+| 18 | Lager zeigt an, was fehlt | Leveldesign | man es ohne Klick sieht | |
 
 ### Zu 17: Nebel über dem Wasser
 
@@ -50,7 +50,7 @@ Morgens dicht, mittags weg. Vor dem Leuchtturm bleibt ein heller Streifen frei.
 
 | Nr. | Aufgabe | Wer | Fertig, wenn … |
 | --- | --- | --- | --- |
-| 8 | Schiffe legen am richtigen Kai an | Spiel | zehn Schiffe nacheinander richtig anlegen |
+| 8 | Schiffe legen am richtigen Kai an | Coder | zehn Schiffe nacheinander richtig anlegen |
 | 9 | Container in vier Farben | Grafik | jede Ware ihre Farbe hat |
 | 10 | Hafen lädt in unter fünf Sekunden | Performance | dreimal gemessen |
 

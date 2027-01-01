@@ -60,7 +60,7 @@ def test_the_game_and_the_website_each_have_their_own_room(page: Page, app: App)
     assert len(before["godot"]) == 2
     assert desks(before) == {
         **{role: (role.lower(), role.lower()) for role in
-           ("Leitung", "Spiel", "Grafik", "Industrie", "Performance", "Tester")},
+           ("Leitung", "Coder", "Grafik", "Leveldesign", "Performance", "Tester")},
         "Prüfer": (None, None),
     }  # fmt: skip
 

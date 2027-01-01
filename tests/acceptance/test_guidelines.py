@@ -144,7 +144,7 @@ def test_what_the_lead_suggests_waits_for_a_yes(page: Page, app: App, errors: li
     page.locator("#for-you").click()
     entry = page.locator("#for-you-items > li").filter(has_text=SUGGESTED)
     expect(entry).to_contain_text("Arbeitsregel, vorgeschlagen")
-    expect(entry).to_contain_text("Für Spiel und Tester")
+    expect(entry).to_contain_text("Für Coder und Tester")
     expect(entry.locator(".text strong")).to_have_text("Sturmprobe:")
     entry.get_by_role("button", name="Ändern", exact=True).click()
     expect(entry.get_by_role("textbox")).to_have_value(re.compile(r"^\*\*Sturmprobe:\*\* Wer"))
@@ -154,7 +154,7 @@ def test_what_the_lead_suggests_waits_for_a_yes(page: Page, app: App, errors: li
     expect(part.locator(".proposed .rule-text strong")).to_have_text("Sturmprobe:")
     part.locator(".proposed").get_by_role("button", name="So machen", exact=True).click()
     expect(part.locator(".proposed")).to_be_hidden()
-    expect(listed(part, "Spiel und Tester")).to_contain_text(SUGGESTED)
+    expect(listed(part, "Coder und Tester")).to_contain_text(SUGGESTED)
     assert errors == []
 
 
