@@ -38,6 +38,8 @@ _FASTEST = 240.0
 _SCENES = ("pieces", "clips", "stages")
 """Daran erkennt man die Szenen der Gebäude."""
 _WORK, _BUILD, _STATE = "work", "build", "state"
+_STAGE = "stage"
+"""Auf dieser Achse wächst etwas. Am Anfang ist davon oft noch nichts zu sehen."""
 _ONCE = ("die", "fire")
 """Läuft auch ohne `loop: false` nur einmal."""
 _IDLE = "idle"
@@ -244,9 +246,10 @@ def still(sprite: Sprite) -> Still:
 
 
 def _telling(sheet: Sheet) -> Iterable[tuple[Sheet, Picture]]:
-    """Was einmal abläuft, etwa eine Explosion, zeigt in der Mitte am meisten."""
+    """Was einmal abläuft, etwa eine Explosion, zeigt in der Mitte am meisten, ein Bau auch."""
     if not sheet.flow:
-        yield sheet, sheet.pictures[0]
+        halves = (axis.offsets for axis in sheet.axes if axis.name == _STAGE)
+        yield sheet, sheet.pictures[sum(each[len(each) // 2] for each in halves)]
         return
     offsets, middle = sheet.flow.offsets, not sheet.flow.loop
     if sheet.scenes:
