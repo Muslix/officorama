@@ -28,7 +28,6 @@ pruefungen() {
   step "Typen"; uv run --locked pyright
   step "Architektur"; uv run --locked lint-imports
   step "Texte auf Deutsch und Englisch"; uv run --locked python scripts/check_texts.py
-  step "Der alte Name nur in der Brücke"; uv run --locked python scripts/check_name.py
   step "Nichts Privates"; uv run --locked python scripts/check_private.py
   # Regeln für Agenten sind Sache dessen, der sie einsetzt, und liegen nicht hier (ADR 0078).
   if [ -n "$(git ls-files CLAUDE.md CLAUDE.local.md AGENTS.md .claude)" ]; then

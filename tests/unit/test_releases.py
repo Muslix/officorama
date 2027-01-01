@@ -1,6 +1,5 @@
 """Versionen, Releases und was seit der laufenden Fassung dazukam."""
 
-import json
 import os
 import sys
 from ast import literal_eval
@@ -9,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from officorama.fassung.adapters.github import REPOSITORIES, GitHub, installed_gh
+from officorama.fassung.adapters.github import GitHub, installed_gh
 from officorama.fassung.domain.release import (
     FIXED,
     NEW,
     Asset,
     Release,
-    archives_of,
+    archive_of,
     news,
     section,
 )
@@ -43,7 +42,7 @@ BEFORE = BODY.replace("## New", "## Neu").replace("## Fixed", "## Behoben")
 def a_release(tag: str, *new: str, archive: bool = True) -> Release:
     version = Version.exactly(tag)
     assert version
-    asset = Asset(archives_of(version)[0], 10) if archive else None
+    asset = Asset(archive_of(version), 10) if archive else None
     return Release(version, NOON, new, (f"Fehler vor {tag}",), asset)
 
 
@@ -144,10 +143,12 @@ posix = pytest.mark.skipif(os.name == "nt", reason="braucht eine Shell")
 ANSWER = """[
  {"tag_name": "v0.13.0", "body": "## New\\n\\n- Ein Kran (TB-1) (#2)", "draft": false,
   "prerelease": false, "published_at": "2026-12-27T10:00:00Z", "assets": [
-   {"name": "teambuero-v0.13.0.zip", "size": 7}, {"name": "teambuero-v0.13.0.zip.sha256", "size": 1}
+   {"name": "officorama-v0.13.0.zip", "size": 7},
+   {"name": "officorama-v0.13.0.zip.sha256", "size": 1}
  ]},
  {"tag_name": "v0.12.0", "body": null, "draft": false, "prerelease": false,
-  "published_at": "2026-12-26T10:00:00Z", "assets": [{"name": "teambuero-v0.12.0.zip", "size": 7}]},
+  "published_at": "2026-12-26T10:00:00Z", "assets": [
+   {"name": "officorama-v0.12.0.zip", "size": 7}]},
  {"tag_name": "probe", "body": "", "draft": false, "prerelease": false,
   "published_at": "2026-12-26T10:00:00Z", "assets": []},
  {"tag_name": "v0.14.0", "body": "", "draft": true, "prerelease": false, "published_at": null,
@@ -166,7 +167,7 @@ def test_the_releases_come_from_the_own_repository_only(
     assert (whole.version, whole.new, whole.archive) == (
         Version(0, 13, 0),
         ("Ein Kran",),
-        Asset("teambuero-v0.13.0.zip", 7),
+        Asset("officorama-v0.13.0.zip", 7),
     )
     assert whole.published == datetime.fromisoformat("2026-12-27T10:00:00+00:00")
     # Ohne Prüfsumme gibt es nichts zu vergleichen, also auch nichts einzurichten.
@@ -174,38 +175,12 @@ def test_the_releases_come_from_the_own_repository_only(
 
 
 @posix
-@pytest.mark.parametrize("renamed", [False, True])
-@pytest.mark.parametrize("asked", [False, True])
-def test_the_repository_is_found_under_both_names(
-    tmp_path: Path, renamed: bool, asked: bool
-) -> None:
-    """Umbenannt wird es erst später (ADR 0085). Geladen wird von dort, wo es die Releases gab."""
-    there = REPOSITORIES[0 if renamed else 1]
-    shelf = fake_gh(tmp_path, only_in(there))
-    if asked:
-        assert len(shelf.releases()) == 2
+def test_the_archive_is_loaded_from_there_too(tmp_path: Path) -> None:
+    shelf = fake_gh(tmp_path, "pass")
     shelf.fetch(Version(0, 13, 0), "officorama-v0.13.0.zip", tmp_path)
-    *asks, loads = calls(tmp_path)
-    assert asks == [asks_for(each) for each in REPOSITORIES[: 1 if renamed else 2]]
-    assert loads[:5] == ["release", "download", "v0.13.0", "--repo", f"github.com/{there}"]
+    [loads] = calls(tmp_path)
+    assert loads[:5] == ["release", "download", "v0.13.0", "--repo", "github.com/Muslix/officorama"]
     assert loads[5:9] == ["--pattern", "officorama-v0.13.0.zip", "--dir", str(tmp_path)]
-
-
-@posix
-def test_only_a_missing_repository_leads_to_the_name_of_before(tmp_path: Path) -> None:
-    with pytest.raises(UpdateError):
-        fake_gh(tmp_path, "sys.stderr.write('no such host'); sys.exit(1)").releases()
-    assert calls(tmp_path) == [asks_for("Muslix/officorama")]
-
-
-@posix
-def test_the_new_name_of_the_archive_counts_first(tmp_path: Path) -> None:
-    names = ("officorama-v0.13.0.zip", "teambuero-v0.13.0.zip")
-    sizes = [(name + end, 7) for name in reversed(names) for end in ("", ".sha256")]
-    assets = json.dumps([{"name": name, "size": size} for name, size in sizes])
-    answer = ANSWER.replace(ANSWER[ANSWER.index("[\n   {") : ANSWER.index("]}") + 1], assets, 1)
-    whole, _ = fake_gh(tmp_path, f"print({answer!r})").releases()
-    assert whole.archive == Asset("officorama-v0.13.0.zip", 7)
 
 
 @posix

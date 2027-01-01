@@ -5,7 +5,7 @@ import http.client
 import json
 import socket
 
-from officorama.programm.domain.health import OURS
+from officorama.programm.domain.health import HEALTHY
 
 SHORT = 1.0
 """Sekunden. Ein laufendes Büro antwortet sofort."""
@@ -33,7 +33,7 @@ def is_open(host: str, port: int) -> bool:
     connection = http.client.HTTPConnection(host, port, timeout=SHORT)
     try:
         connection.request("GET", "/health")
-        return json.loads(connection.getresponse().read(1000)) in OURS
+        return json.loads(connection.getresponse().read(1000)) == HEALTHY
     except OSError, http.client.HTTPException, ValueError:
         return False
     finally:

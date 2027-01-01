@@ -556,27 +556,6 @@ def test_a_crash_while_clearing_away_leaves_only_half(yard: Yard) -> None:
     assert "verloren" in git(yard.folder, "worktree", "list")
 
 
-@pytest.mark.parametrize("step", ["join", "push"])
-def test_what_a_version_of_before_left_is_cleared_away(
-    yard: Yard, monkeypatch: pytest.MonkeyPatch, step: str
-) -> None:
-    """Sie nannte ihren Ordner noch `teambuero-merge-…` (ADR 0085)."""
-    with monkeypatch.context() as before:
-        before.setattr(git_bench, "OURS", OURS[1:] * 2)
-        with pytest.raises(Crash):
-            yard.merge(GREEN, bench=Dying(yard.bench, step, after=True))
-    left = yard.leftovers()
-    assert left
-    assert all(name.startswith("teambuero-merge-") for name in left)
-    assert set(yard.states()) == {"karte-12-kran"}
-    Merging(yard.bench).resume(yard.folder, yard.landed.append)
-    # Kam der Push an, sagt es die Notiz von damals.
-    assert [each.ticket for each in yard.landed] == (["12"] if step == "push" else [])
-    done = yard.merge(GREEN)
-    assert {each.commit for each in yard.landed} == {done.landing.commit}
-    assert yard.leftovers() == []
-
-
 def lfs(yard: Yard) -> Path:
     """Git LFS, nachgestellt: Ein Filter macht aus Bildern Zeiger, und vor dem Push lädt ein Hook
     die Bilder hoch. So weit reicht, was wir davon brauchen."""

@@ -64,7 +64,7 @@ def messages(lines: Iterator[str]) -> Iterator[tuple[str, dict[str, object]]]:
 
 def test_without_sources_the_state_is_empty_and_says_why() -> None:
     with running(Building(not_connected(), lambda: NOON)) as (client, _, _):
-        assert client.get("/health").json() == {"status": "ok", "programm": "teambuero"}
+        assert client.get("/health").json() == {"status": "ok", "programm": "officorama"}
         assert "Officorama" in client.get("/").text
         assert client.get("/openapi.json").status_code == 404
         state = client.get("/api/stand").json()

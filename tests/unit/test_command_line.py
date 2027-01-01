@@ -380,42 +380,12 @@ def test_elsewhere_the_own_folder_is_in_the_home(
     assert command_line.own_folder() == tmp_path / ".local" / "share" / "Officorama"
 
 
-@pytest.mark.parametrize(
-    ("there", "used"),
-    [
-        ((), "Officorama"),
-        (("Officorama",), "Officorama"),
-        (("Teambuero",), "Teambuero"),
-        (("Officorama", "Teambuero"), "Teambuero"),
-    ],
-)
-def test_the_folder_of_before_stays_in_use(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, there: tuple[str, ...], used: str
-) -> None:
-    """Nichts zieht um, und gefragt zu haben legt nichts an (ADR 0085)."""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    for name in there:
-        (tmp_path / name).mkdir()
-    assert command_line.own_folder() == tmp_path / used
-    assert {path.name for path in tmp_path.iterdir()} == set(there)
-
-
-def test_a_file_with_the_name_of_before_is_no_folder(
+def test_asking_for_the_own_folder_creates_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    (tmp_path / "Teambuero").touch()
     assert command_line.own_folder() == tmp_path / "Officorama"
-
-
-def test_a_running_office_never_changes_its_folder(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Auch nicht, wenn jemand daneben eine Fassung von vor der Umbenennung startet."""
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    before = command_line.own_folder()
-    (tmp_path / "Teambuero").mkdir()
-    assert command_line.own_folder() == before
+    assert not list(tmp_path.iterdir())
 
 
 ADDS_A_CARD = """
@@ -432,10 +402,7 @@ Board(BoardFile(own_folder()), now).create("hafen", Draft(Texts(sys.argv[1]), Co
 """
 
 
-@pytest.mark.parametrize("there", [None, "Teambuero"])
-def test_two_starts_at_once_share_one_folder(tmp_path: Path, there: str | None) -> None:
-    if there:
-        (tmp_path / there).mkdir()
+def test_two_starts_at_once_share_one_folder(tmp_path: Path) -> None:
     starts = [
         subprocess.Popen(
             [sys.executable, "-c", ADDS_A_CARD, title],
@@ -457,7 +424,7 @@ def test_two_starts_at_once_share_one_folder(tmp_path: Path, there: str | None) 
         start.communicate(timeout=30)
         assert start.returncode == 0
     [folder] = tmp_path.iterdir()
-    assert folder.name == (there or "Officorama")
+    assert folder.name == "Officorama"
     text = Board(BoardFile(folder), command_line.now).as_markdown("hafen", "Hafen", german)
     assert "Kran" in text
     assert "Kai" in text

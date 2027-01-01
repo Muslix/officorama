@@ -12,7 +12,7 @@ Der Nutzer will Officorama veröffentlichen. Bisher laufen die Prüfungen auf se
 
 ## Entscheidung
 
-- **Ein neues Repo statt des alten** (Nutzer, 01.01.2027). `Muslix/officorama` beginnt mit dem geprüften Stand als erstem Commit. In der Historie, in Pull Requests und in CI-Protokollen des alten stand, was nur den Nutzer angeht, und bei GitHub bliebe es auch nach dem Bereinigen sichtbar. `Muslix/teambuero` bleibt privat liegen: Von dort holt sich eine ältere Version noch ihr letztes Update ([ADR 0085](0085-name-officorama.md)). Nummern wie „TB-62“ und „#95“ in der Doku stammen von dort.
+- **Ein neues Repo statt des alten** (Nutzer, 01.01.2027). `Muslix/officorama` beginnt mit dem geprüften Stand als erstem Commit. In der Historie, in Pull Requests und in CI-Protokollen des alten stand, was nur den Nutzer angeht, und bei GitHub bliebe es auch nach dem Bereinigen sichtbar. Das alte bleibt privat liegen. Nummern wie „TB-62“ und „#95“ in der Doku stammen von dort.
 - **Nach außen Englisch** (Nutzer, 01.01.2027): README, Anleitung, CONTRIBUTING, Titel der Pull Requests und damit die Releases ([ADR 0001](0001-schlankes-geruest.md)). README und Anleitung gibt es auch auf Deutsch. Spezifikation, Entscheidungen und Kommentare bleiben deutsch: Sie sind für die, die daran arbeiten, und eine zweite Fassung liefe auseinander.
 - **Regeln für Agenten liegen nicht im Repo** (Nutzer, 01.01.2027), weder `CLAUDE.md` noch `.claude`; `ci.sh pruefungen` prüft es. Was für jeden gilt, steht in [docs/development.md](../development.md).
 - **Bilder** für README und Anleitung macht `scripts/pictures.py` aus der Vorführung, nie jemand von Hand: So zeigen sie nur Erfundenes.

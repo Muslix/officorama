@@ -5,7 +5,6 @@ from ctypes import wintypes
 from functools import cache
 from typing import ClassVar
 
-from officorama.git.application.renamed_keyring import RenamedKeyring
 from officorama.git.domain.refusals import KeyringError
 from officorama.git.ports.forge import Keyring
 from officorama.shared.language import sentence
@@ -86,10 +85,6 @@ class WindowsKeyring(Keyring):
 
     def _target(self, server: str) -> str:
         return f"{self._prefix}:{server}"
-
-
-def windows_keyring(name: str = "Officorama", before: str = "Teambuero") -> Keyring:
-    return RenamedKeyring(WindowsKeyring(name), WindowsKeyring(before))
 
 
 def _refused() -> KeyringError:
