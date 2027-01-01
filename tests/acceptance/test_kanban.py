@@ -90,15 +90,15 @@ def test_a_new_card_takes_one_line_and_waits_for_the_lead(
     field = board.get_by_label("Titel der neuen Karte")
     field.fill("Fähre zum Leuchtturm")
     field.press("Enter")
-    expect(news(board)).to_have_text("Karte 25 angelegt, unter „Als Nächstes“.")
-    expect(card(page, 25)).to_contain_text("Leitung verteilt")
+    expect(news(board)).to_have_text("Karte 27 angelegt, unter „Als Nächstes“.")
+    expect(card(page, 27)).to_contain_text("Leitung verteilt")
     # Die Zeile ist gleich frei für die nächste.
     expect(field).to_be_focused()
     expect(field).to_have_value("")
     field.fill("Nur so ein Gedanke")
     board.get_by_role("button", name="Als Idee").click()
     expect(lane(page, "Ideen")).to_contain_text("Nur so ein Gedanke")
-    title(page, 25).click()
+    title(page, 27).click()
     expect(detail).to_contain_text("Sie wartet darauf, dass die Leitung sie verteilt.")
     # Der Prüfer bekommt nie eine Karte, also steht er nicht zur Wahl.
     for choice in (
@@ -108,7 +108,7 @@ def test_a_new_card_takes_one_line_and_waits_for_the_lead(
         expect(choice.get_by_role("option", name="Tester").first).to_be_attached()
         expect(choice.get_by_role("option", name="Prüfer")).to_have_count(0)
     detail.get_by_label("Für wen").select_option(label="Grafik")
-    expect(card(page, 25)).to_contain_text("Grafik")
+    expect(card(page, 27)).to_contain_text("Grafik")
     expect(detail).to_contain_text("Für Grafik")
     assert errors == []
 
@@ -119,20 +119,20 @@ def test_a_card_is_drawn_into_another_column_and_to_its_place(
     # Hoch genug, dass keine Spalte rollt: Sonst zöge der Test an der Karte vorbei.
     page.set_viewport_size({"width": 1920, "height": 1080})
     opened(page, app)
-    assert numbers(page, "Als Nächstes") == ["17", "18", "19"]
+    assert numbers(page, "Als Nächstes") == ["17", "18", "19", "26"]
     drag(page, 21, card(page, 18))
     expect(news(board)).to_have_text("Karte 21 liegt jetzt unter „Als Nächstes“.")
     expect(card(page, 21)).to_have_count(1)
-    assert numbers(page, "Als Nächstes") == ["17", "21", "18", "19"]
+    assert numbers(page, "Als Nächstes") == ["17", "21", "18", "19", "26"]
     drag(page, 17, card(page, 19), below=True)
     expect(news(board)).to_have_text("Karte 17 liegt jetzt an ihrem neuen Platz.")
-    assert numbers(page, "Als Nächstes") == ["21", "18", "19", "17"]
+    assert numbers(page, "Als Nächstes") == ["21", "18", "19", "17", "26"]
     # Der Stand sagt danach dasselbe.
     page.reload()
     expect(page.locator("[data-person]")).to_have_count(6)
     page.keyboard.press("a")
     expect(card(page, 21)).to_be_visible()
-    assert numbers(page, "Als Nächstes") == ["21", "18", "19", "17"]
+    assert numbers(page, "Als Nächstes") == ["21", "18", "19", "17", "26"]
     assert errors == []
 
 
@@ -187,7 +187,7 @@ def test_nothing_moves_while_the_user_drags(page: Page, app: App, errors: list[s
     meanwhile(page, app, "karten", {"titel": "Kommt mitten im Ziehen", "spalte": "als_naechstes"})
     meanwhile(page, app, "karten/21/verschieben", {"spalte": "als_naechstes"})
     page.wait_for_timeout(1500)
-    assert numbers(page, "Als Nächstes") == ["17", "18", "19"]
+    assert numbers(page, "Als Nächstes") == ["17", "18", "19", "26"]
     page.mouse.up()
     expect(lane(page, "In Arbeit")).to_contain_text("Lager zeigt an, was fehlt")
     expect(lane(page, "Als Nächstes")).to_contain_text("Kommt mitten im Ziehen")
@@ -536,7 +536,7 @@ def test_the_answer_goes_to_whoever_needs_it(
     """Gefragt hat die Leitung, die Karte hat die Grafik."""
     page.goto(app.demo_at(152))
     page.get_by_role("button", name="Aufgaben", exact=True).click()
-    question = card(page, 25)
+    question = card(page, 27)
     expect(question.locator(".author")).to_have_text("Sophie")
     expect(question).to_contain_text("Antwort geht an Grafik")
     question.get_by_role("button", name="Nur bei Nacht").click()
@@ -762,7 +762,7 @@ def test_nobody_sorts_a_column_whose_order_the_search_changed(
     page.set_viewport_size({"width": 1920, "height": 1080})
     opened(page, app)
     before = numbers(page, "Als Nächstes")
-    assert before == ["17", "18", "19"]
+    assert before == ["17", "18", "19", "26"]
     meanwhile(page, app, "karten/17/kommentare", {"text": "Danach kommt 19."})
     board.get_by_label("Text oder Nummer").fill("19")
     expect(card(page, 17)).to_be_visible()
@@ -776,7 +776,7 @@ def test_nobody_sorts_a_column_whose_order_the_search_changed(
     expect(news(board)).to_have_text("Karte 19 liegt jetzt unter „Ideen“.")
     board.get_by_role("button", name="Alles zeigen").click()
     expect(card(page, 18)).to_be_visible()
-    assert numbers(page, "Als Nächstes") == ["17", "18"]
+    assert numbers(page, "Als Nächstes") == ["17", "18", "26"]
     assert errors == []
 
 
@@ -848,7 +848,7 @@ def test_all_offices_at_once_name_the_project_on_each_card(
     # Ordnen geht auch hier, jede Karte unter denen ihres Büros.
     title(page, 18).press("Shift+ArrowUp")
     expect(news(board)).to_have_text("Karte 18 liegt jetzt an ihrem neuen Platz.")
-    assert numbers(page, "Als Nächstes") == ["18", "17", "19", "1"]
+    assert numbers(page, "Als Nächstes") == ["18", "17", "19", "26", "1"]
     title(page, 12).click()
     expect(detail).to_contain_text("Karte 12 · In Arbeit · Mondhafen")
     assert errors == []
@@ -864,7 +864,7 @@ def test_everything_works_with_the_keyboard(
     board.get_by_label("Titel der neuen Karte").focus()
     page.keyboard.type("Boje vor dem Kai")
     page.keyboard.press("Enter")
-    expect(card(page, 25)).to_be_visible()
+    expect(card(page, 27)).to_be_visible()
     title(page, 17).focus()
     page.keyboard.press("ArrowDown")
     expect(title(page, 18)).to_be_focused()
@@ -924,7 +924,7 @@ def test_two_hundred_cards_stay_fluid(page: Page, app: App, errors: list[str]) -
         words = {"titel": f"Karte Nummer {number} für den Hafen", "spalte": "als_naechstes"}
         meanwhile(page, app, "karten", words)
     page.keyboard.press("a")
-    expect(lane(page, "Als Nächstes").locator("li")).to_have_count(203)
+    expect(lane(page, "Als Nächstes").locator("li")).to_have_count(204)
     # Ein neuer Stand, an dem sich am Board nichts ändert, kostet fast nichts, und eine Änderung
     # hält kein Bild lange auf. Die Grenze ist großzügig: Die CI teilt sich ihren Rechner.
     longest = page.evaluate(
@@ -955,10 +955,10 @@ def test_nothing_sticks_out(page: Page, app: App, detail: Locator, width: int, h
     opened(page, app)
     long = "Hafenkranführerausbildungsverordnungsentwurf" * 3
     meanwhile(page, app, "karten", {"titel": long, "beschreibung": f"{long}\n\n- {long}"})
-    expect(card(page, 25)).to_be_visible()
+    expect(card(page, 27)).to_be_visible()
     page.evaluate("document.fonts.ready.then(() => new Promise(requestAnimationFrame))")
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
-    title(page, 25).click()
+    title(page, 27).click()
     expect(detail.locator(".prose li")).to_be_visible()
     assert "\n".join(page.evaluate(PROTRUDING)) == ""
     detail.get_by_role("button", name="Bearbeiten").click()

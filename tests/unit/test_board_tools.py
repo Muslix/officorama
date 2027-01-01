@@ -701,3 +701,21 @@ def test_who_became_the_examiner_reads_nothing_of_the_cards_from_before(
         known(tmp_path, (actor,))
         for tool in ("aufgaben", "einstieg"):
             assert ("Farben prüfen" in talk.reads(tool)) is reads_it
+
+
+def test_whoever_takes_a_card_hears_who_is_at_the_same_files(desk: Desk, talk: Talk) -> None:
+    crane = Texts("Kran", files=("game/hafen/kran.gd",))
+    for who in (ART, GAME):
+        number = desk.board.create(
+            "hafen", Draft(crane, Column.NEXT, meant_for=Meant(who.role or "")), USER
+        )
+        if who is ART:
+            desk.board.take("hafen", number, ART)
+    first, second = talk.reads("nehmen", nummer=2).split("\n")
+    assert first.startswith("Karte 2 ist deine: Kran.")
+    assert second == "An denselben Dateien arbeitet Grafik, Karte 1: game/hafen/kran.gd"
+
+
+def test_a_card_says_that_its_files_are_unknown(desk: Desk, talk: Talk) -> None:
+    desk.add("Kran")
+    assert "Dateien: unbekannt" in talk.reads("karte", nummer=1)

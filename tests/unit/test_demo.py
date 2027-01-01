@@ -532,7 +532,7 @@ def test_what_the_user_moved_away_the_demo_leaves_alone() -> None:
     sources.board.give_back(HARBOUR, 12, THE_USER)
     now = 85.0
     tally = sources.boards.read().value[HARBOUR]
-    assert (tally.columns[Column.NEXT], len(tally.done)) == (4, 3)
+    assert (tally.columns[Column.NEXT], len(tally.done)) == (5, 3)
 
 
 def test_an_examiner_without_a_meeting_records_nothing() -> None:

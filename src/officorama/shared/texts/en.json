@@ -1544,7 +1544,7 @@
   "dispatch.beware": "Careful, somebody else is at work here: {who}. Talk to them before you change anything there.",
   "dispatch.waited": "Card {number} “{title}” has been waiting for more than four hours, only because others are still working on the same files. That is why the office brings it to you. If you assign it again with `ordnen`, it goes out anyway. If it should keep waiting, say there under `braucht` what for.",
   "files.and": "{one}; {other}",
-  "files.branch_changes": "branch {branch} changes {files}",
-  "files.card_changes": "card {number} changes {files}",
-  "files.folder_changes": "somebody changes {files} in the main folder"
+  "files.branch_changes": "branch {branch} is changing {files}",
+  "files.card_changes": "card {number} is changing {files}",
+  "files.folder_changes": "somebody is changing {files} in the main folder"
 }

@@ -159,7 +159,7 @@ from officorama.buero.ports.roles import UnknownPersonError
 from officorama.buero.ports.sources import Reading, Sources
 from officorama.buero.ports.starts import Starts
 from officorama.diagnose.domain.trouble import Crash
-from officorama.git.domain.repository import Commit, Overlap, Repository, Strand, Worktree
+from officorama.git.domain.repository import Commit, Overlap, Repository, Strand, Touched, Worktree
 from officorama.last.domain.programs import CODEX, HELPERS
 from officorama.shared.language import Language, Sentence, catalogues, sentence, speaking
 from officorama.shared.roles import as_here
@@ -1295,7 +1295,13 @@ class Day:
         overlaps = tuple(
             _overlap(office, row) for row in office.overlaps if row.since <= second < row.until
         )
-        repository = Repository(self.time(elapsed), tuple(worktrees), tuple(commits), overlaps)
+        repository = Repository(
+            self.time(elapsed),
+            tuple(worktrees),
+            tuple(commits),
+            overlaps,
+            tuple(_touched(office, self.merged.get(office.id, {}))),
+        )
         if not office.git:  # Nur für die Überschneidungen gefragt.
             return Checkout(repository, makers)
         branches = DemoRepository(
@@ -1448,6 +1454,17 @@ def _overlap(office: ScriptOffice, row: ScriptOverlap) -> Overlap:
     worktrees = (office.people[who].worktree for who in row.who)
     one, other = (Strand(worktree, _folder(office, worktree)) for worktree in worktrees)
     return Overlap(one, other, uncommitted=row.files)
+
+
+def _touched(office: ScriptOffice, merged: Collection[str]) -> Iterator[Touched]:
+    """Was an den Branches anders ist als im Hauptbranch. `merged`: heute zusammengeführt."""
+    for person in office.people.values():
+        if person.worktree and person.files and person.worktree not in merged:
+            strand = Strand(person.worktree, _folder(office, person.worktree))
+            yield Touched(strand, frozenset(person.files))
+    for branch in office.branches:
+        if branch.files and not branch.taken and branch.name not in merged:
+            yield Touched(Strand(branch.name), frozenset(branch.files))
 
 
 def _turns(steps: Iterable[Step]) -> Iterator[int]:

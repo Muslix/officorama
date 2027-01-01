@@ -72,7 +72,8 @@ class World:
         self.now = NOON
         self.office = Office("hafen", "Hafen", "D:\\Hafen", dispatch=OfficeDispatch(on=True))
         self.folder = folder
-        self.board = Board(BoardFile(folder), self.clock)
+        self.store = BoardFile(folder)
+        self.board = Board(self.store, self.clock)
         self.post = Post()
         self.staff: dict[str, Person] = {}
         self.week: float | None = 40
@@ -92,8 +93,9 @@ class World:
         """Das Programm beginnt neu: Was es sich nur merkte, ist weg."""
         self.steering = Steering(self.post, FakeEnclosures(), self.clock, lambda: "geheim")
         self.commands = Commands(self.steering, lambda: (self.office,), self.people)
+        self.delivering = Delivering(BoardFile(self.folder), self.clock)
         self.dispatching = Dispatching(
-            Delivering(BoardFile(self.folder), self.clock),
+            self.delivering,
             self.commands,
             self,  # pyright: ignore[reportArgumentType]
             self.readings,

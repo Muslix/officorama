@@ -186,6 +186,8 @@ def test_the_lead_puts_a_card_back_and_it_goes_out_after_the_one_it_needs(
     until_out(page, app, {20: "Spiel"})
     expect(card(page, 20)).to_contain_text("Prüft: Kevin")
     assert {each["id"]: each["zustand"] for each in people(page, app)}[INDUSTRY] == "frei"
+    # Karte 26 wartet nur, weil 20 dieselbe Datei ändert, und ginge danach vor 18 hinaus.
+    meanwhile(page, app, "karten/26/verschieben", {"spalte": "ideen"})
     # Der Nutzer urteilt selbst: Die ungelesene Nachricht kommt zurück. Auf den Hauptbranch will er
     # nicht warten und nimmt die Voraussetzungen weg, erst dann geht 18 hinaus.
     meanwhile(page, app, "karten/20/verschieben", {"spalte": "fertig"})
@@ -244,4 +246,42 @@ def test_the_team_says_who_checks_along(page: Page, app: App, errors: list[str])
     expect(checks("Grafik")).not_to_be_checked()
     expect(checks("Industrie")).to_be_checked()
     fits(page)
+    assert errors == []
+
+
+def test_cards_for_the_same_file_go_out_one_after_the_other(
+    page: Page, app: App, errors: list[str]
+) -> None:
+    """Die zweite erst, wenn die erste fertig ist, die dritte schon vorher (ADR 0091)."""
+    page.goto(app.demo_at(120))
+    tasks(page)
+    lock, radio = "game/hafen/schleuse.gd", "game/schiffe/funk.gd"
+    cards = (("Schleuse", "Spiel", lock), ("Tor", "Industrie", lock), ("Funk", "Industrie", radio))
+    for name, role, file in cards:
+        body = {"titel": name, "fuer": {"name": role}, "dateien": [file], "prioritaet": "dringend"}
+        meanwhile(page, app, "karten", {"spalte": "als_naechstes", **body})
+    first, second, third = (27, 28, 29)
+    expect(card(page, third)).to_contain_text("Funk")
+    meanwhile(page, app, "zustellen", {"an": True, "zugleich": 20, "woche": 100})
+    until_out(page, app, {first: "Spiel", third: "Industrie"})
+    waits = f"Wartet: Karte {first} ändert {lock}"
+    expect(card(page, second)).to_contain_text(waits)
+    expect(card(page, 26)).to_contain_text("Wartet: Karte 20 ändert game/hafen/lampen.gd")
+    expect(card(page, 18)).to_contain_text("Dateien unbekannt")
+    fits(page)
+    # Industrie ist wieder frei und bekommt die nächste, die passt.
+    meanwhile(page, app, f"karten/{third}/verschieben", {"spalte": "fertig"})
+    until_out(page, app, {first: "Spiel", 18: "Industrie"})
+    title(page, second).click()
+    detail = page.locator("#tasks .kanban").get_by_role("complementary")
+    expect(detail).to_contain_text(waits)
+    detail.get_by_text("Verlauf", exact=True).click()
+    expect(detail.locator(".history")).to_contain_text("jemand dieselben Dateien ändert")
+    fits(page)
+    meanwhile(page, app, "karten/18/verschieben", {"spalte": "fertig"})
+    page.wait_for_timeout(1500)
+    assert second not in out(page, app)
+    meanwhile(page, app, f"karten/{first}/verschieben", {"spalte": "fertig"})
+    until_out(page, app, {20: "Spiel", second: "Industrie"})
+    expect(card(page, second)).not_to_contain_text("Wartet")
     assert errors == []

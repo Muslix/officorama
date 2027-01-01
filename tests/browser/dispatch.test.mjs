@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { cardLine, checkLine, dispatchFacts, needsLine, nextCardFacts, orphanOf, standLine, unsureLine } from "../../src/officorama/buero/adapters/static/dispatch.mjs";
+import { cardLine, checkLine, dispatchFacts, filesLine, filesUnknown, needsLine, nextCardFacts, orphanOf, standLine, unsureLine } from "../../src/officorama/buero/adapters/static/dispatch.mjs";
 import { speak } from "../../src/officorama/buero/adapters/static/texts.mjs";
 
 const NOW = "2026-12-28T15:02:00+01:00";
@@ -204,4 +204,32 @@ test("was die Leitung zurückstellte, sagt es, mit dem Grund, und auch, worauf e
   assert.equal(cardLine({ ...card, braucht: [5], wartet_auf: [5] }, here([])), "Von der Leitung zurückgestellt · Wartet auf 5");
   assert.equal(cardLine({ ...card, braucht: [5] }, here([])), "Von der Leitung zurückgestellt");
   assert.equal(cardLine({ ...card, entschieden: "spaeter" }, here([])), "");
+});
+
+const taken = (more = {}) => ({ karte: 12, branch: null, dateien: ["game/hafen/kran.gd"], weitere: 0, ...more });
+
+test("wartet eine Karte nur, weil jemand dieselben Dateien ändert, steht da, wer und welche", () => {
+  const card = { nummer: 18, spalte: "als_naechstes", braucht: [], wartet_auf: [], entschieden: null };
+  const line = (...belegt) => cardLine(card, here([], [], [], [{ nummer: 18, belegt }]));
+  assert.equal(line(taken()), "Wartet: Karte 12 ändert game/hafen/kran.gd");
+  assert.equal(line(taken({ karte: null, branch: "prototyp" })), "Wartet: Branch prototyp ändert game/hafen/kran.gd");
+  assert.equal(line(taken({ karte: null })), "Wartet: im Hauptordner ändert jemand game/hafen/kran.gd");
+  assert.equal(line(taken(), taken({ karte: 14, dateien: ["a.gd", "b.gd"] })), "Wartet: Karte 12 ändert game/hafen/kran.gd; Karte 14 ändert a.gd und b.gd");
+  assert.match(line(taken({ dateien: ["a", "b", "c", "d", "e", "f"] })), / …$/);
+  assert.match(line(taken({ weitere: 3 })), /kran\.gd …$/);
+  assert.equal(filesLine({ nummer: 19 }, here([], [], [], [{ nummer: 18, belegt: [taken()] }])), "");
+  assert.equal(filesLine(card, { zustellen: null }), "");
+  speak("en");
+  assert.equal(line(taken()), "Waiting: card 12 is changing game/hafen/kran.gd");
+});
+
+test("am Knopf steht, wem sie mit der nächsten Karte in die Quere käme", () => {
+  const stuck = person({ naechste_karte: { ...next, von_selbst: false, belegt: [taken()] } });
+  assert.deepEqual(nextCardFacts(stuck, office(), NOW), { title: "18 „Kran“", line: "Achtung: Karte 12 ändert game/hafen/kran.gd.", offered: true });
+});
+
+test("ohne Angabe sind die Dateien unbekannt, bis die Karte fertig ist", () => {
+  assert.equal(filesUnknown({ ohne_dateien: true, spalte: "ideen" }), true);
+  assert.equal(filesUnknown({ ohne_dateien: true, spalte: "fertig" }), false);
+  assert.equal(filesUnknown({ ohne_dateien: false, spalte: "ideen" }), false);
 });

@@ -9,6 +9,7 @@ from collections.abc import Collection, Iterable
 from functools import lru_cache
 
 _WILD = re.compile(r"[*?]")
+_ENDING = re.compile(r"[^\\/]\.[^.\\/]+$")
 
 
 def meeting(named: Iterable[str], others: Iterable[str]) -> tuple[str, ...]:
@@ -22,7 +23,7 @@ def meeting(named: Iterable[str], others: Iterable[str]) -> tuple[str, ...]:
 def touching(named: tuple[str, ...], changed: frozenset[str]) -> tuple[str, ...]:
     """Welche der Dateien, die Git nennt, unter die Angaben fallen, sortiert. Endet eine mit `/`,
     ist es ein neuer Ordner, in den noch niemand hineinsah."""
-    patterns = [_as_regex(each) for one in named for each in _readings(one)]
+    patterns = [_as_regex(each) for one in named for way in _readings(one) for each in way]
     return tuple(
         sorted(
             file
@@ -42,20 +43,20 @@ def _plain(file: str) -> str:
 
 
 @lru_cache(maxsize=4096)
-def _readings(named: str) -> tuple[str, ...]:
-    """Was die Angabe alles heißen kann. Ob sie eine Datei oder ein Ordner ist, steht nicht dabei.
+def _readings(named: str) -> tuple[frozenset[str], frozenset[str]]:
+    """Was die Angabe alles heißen kann: für sich und, falls sie ein Ordner ist, was darin liegt.
     Ohne `/` gilt sie in jedem Ordner, wie in `gemeinsame_dateien`."""
     one = _plain(named)
     # Ein `/` am Ende sagt schon: dieser Ordner, nicht einer, der irgendwo so heißt.
     anywhere = one.startswith("**/") or not re.search(r"[\\/]", named.strip().removeprefix("./"))
     one = one.removeprefix("**/")
     if not one:
-        return ()
+        return frozenset(), frozenset()
     # `a/**/b` meint auch `a/b`.
     ways = {one, one.replace("/**/", "/")}
     if anywhere:
         ways |= {f"*/{way}" for way in ways}
-    return tuple(sorted(ways | {f"{way}/*" for way in ways}))
+    return frozenset(ways), frozenset(f"{way}/*" for way in ways)
 
 
 def _as_regex(pattern: str) -> re.Pattern[str]:
@@ -68,7 +69,24 @@ def _as_regex(pattern: str) -> re.Pattern[str]:
 @lru_cache(maxsize=4096)
 def can_meet(one: str, other: str) -> bool:
     """Ob es eine Datei geben kann, die beide meinen."""
-    return any(_overlap(mine, theirs) for mine in _readings(one) for theirs in _readings(other))
+    (mine, in_mine), (theirs, in_theirs) = _readings(one), _readings(other)
+    return (
+        any(_overlap(each, their) for each in mine for their in theirs)
+        or _lies_in(one, in_mine, theirs)
+        or _lies_in(other, in_theirs, mine)
+    )
+
+
+def _lies_in(folder: str, inside: Iterable[str], others: Iterable[str]) -> bool:
+    """Mit Endung ist es wohl eine Datei. Ein Ordner ist sie nur, wenn die andere Angabe genau
+    sagt, was darin liegt: Sonst träfe `*.tscn` auch `kran.gd`."""
+    is_file = _ENDING.search(folder.strip())
+    return any(
+        _overlap(each, their)
+        for their in others
+        if not (is_file and _WILD.search(their))
+        for each in inside
+    )
 
 
 def _overlap(one: str, other: str) -> bool:
