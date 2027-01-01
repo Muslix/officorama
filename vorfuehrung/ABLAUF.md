@@ -7,7 +7,7 @@ So arbeitet das Team am Mondhafen. Jede Session liest zuerst diese Datei.
 | Rolle | Aufgabe | Ordner |
 | --- | --- | --- |
 | Leitung | verteilt die Aufgaben und hält den Hafenplan aktuell | docs/leitung |
-| Spiel | baut Schiffe und Kräne | docs/spiel |
+| Coder | baut Schiffe und Kräne | docs/spiel |
 | Grafik | baut die Modelle in Blender | docs/grafik |
 
 ## Arbeiten

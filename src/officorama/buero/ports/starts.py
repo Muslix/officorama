@@ -1,6 +1,6 @@
 """Der Nutzer startet Sitzungen, setzt beendete fort und holt ihr Fenster nach vorn."""
 
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -55,6 +55,11 @@ class Starts(Protocol):
 
     def expected(self, office: str, role: str) -> datetime | None:
         """Wann das Büro mit dieser Rolle zuletzt jemanden startete, auch vor seinem Neustart."""
+        ...
+
+    def waiting(self, before: datetime) -> Mapping[str, str]:
+        """Je Person ihr Ordner: Wer vor `before` in einem gewöhnlichen Fenster neu begann und sich
+        noch nie meldete, während es offen ist. Vielleicht wartet dort noch eine Frage."""
         ...
 
     def board_command(self, office: str, person: str, session: str, role: str | None) -> str:

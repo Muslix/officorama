@@ -259,6 +259,38 @@ def test_directly_on_main_only_her_own_count(harbour: Harbour) -> None:
     assert ([each.title for each in seen.made], seen.files) == (["steg.gd 5"], 1)
 
 
+def test_what_is_only_in_the_main_branch_here_is_not_hers(harbour: Harbour, crane: Repo) -> None:
+    """Zusammengeführt wird hier, gepusht selten: `origin/main` liegt weit zurück."""
+    harbour.with_remote()
+    harbour.commit("kai.gd", "Neu\n", 5)
+    harbour.commit("steg.gd", "1", 6)
+    crane.git("merge", "--quiet", "--no-ff", "--no-edit", "main", minute=7)
+    crane.commit("kran.gd", "1", 8)
+    seen = looked(crane.folder, 4)
+    assert ([each.title for each in seen.made], seen.commits, seen.files) == (["kran.gd 8"], 1, 1)
+
+
+@pytest.mark.parametrize("way", ["--no-ff", "--ff"])
+def test_the_work_of_helpers_comes_in_by_merge(harbour: Harbour, crane: Repo, way: str) -> None:
+    """Ein eigener Commit ist nicht dabei, trotzdem fehlt keiner. Gepusht sein muss es."""
+    harbour.with_remote()
+    helper = harbour.worktree("helfer", "-b", "helfer")
+    helper.commit("kran.gd", "1", 5)
+    crane.git("merge", "--quiet", way, "--no-edit", "helfer", minute=6)
+    seen = looked(crane.folder, 4)
+    assert (seen.handed, seen.merged, seen.commits, seen.files) == (None, True, 1, 1)
+    assert lacks_in(seen, "Probiert", None) == (Lack.PUSH,)
+    crane.git("push", "--quiet", "origin", "kran")
+    assert lacks_in(looked(crane.folder, 4), "Probiert", None) == ()
+
+
+def test_only_the_main_branch_came_in_and_that_is_no_work(harbour: Harbour, crane: Repo) -> None:
+    harbour.commit("kai.gd", "Neu\n", 5)
+    crane.git("merge", "--quiet", "--no-edit", "main", minute=6)
+    seen = looked(crane.folder, 4)
+    assert (seen.merged, lacks_in(seen, "Probiert", None)) == (False, (Lack.COMMIT,))
+
+
 def test_handed_in_with_only_a_merge_has_no_commits_of_her_own(
     harbour: Harbour, crane: Repo
 ) -> None:

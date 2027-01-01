@@ -254,7 +254,7 @@ def test_the_demo_merges_two_and_gives_the_third_back(monkeypatch: pytest.Monkey
             done = [each["was"] for each in site.get(f"karten/{number}")["verlauf"]]
             assert "zusammengefuehrt" in done
         card = site.get("karten/8")
-        assert (card["spalte"], card["fuer"]["name"]) == ("als_naechstes", Meant("Spiel").name)
+        assert (card["spalte"], card["fuer"]["name"]) == ("als_naechstes", Meant("Coder").name)
         why = card["verlauf"][-1]
         assert why["was"] == "nicht_zusammengefuehrt"
         assert "game/hafen/kai.gd" in why["text"]

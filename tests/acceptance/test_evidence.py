@@ -133,4 +133,9 @@ def test_without_a_push_it_stays_and_after_it_the_card_has_its_evidence(
     expect(shown).to_contain_text("Branch karte-1-kran · Commits: 1, geänderte Dateien: 1")
     expect(shown).to_contain_text("Der Kran dreht sich langsamer")
     expect(shown.locator(".without")).to_be_hidden()
+    # Auch ohne Bild dazwischen klebt beides nicht aneinander.
+    words, size = shown.locator(".prose").bounding_box(), shown.locator(".size").bounding_box()
+    assert words
+    assert size
+    assert size["y"] - (words["y"] + words["height"]) >= 6
     assert page.evaluate(PROTRUDING) == []

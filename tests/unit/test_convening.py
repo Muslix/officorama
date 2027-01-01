@@ -316,7 +316,7 @@ def test_from_the_button_to_the_rule_in_the_entry(monkeypatch: pytest.MonkeyPatc
         assert client.post(MEETING).status_code == 204
         [notice] = proposed(runs(proposed))
         assert notice["text"] == "Hol vor jedem Push zuerst den Stand von main."
-        assert notice["regel"]["fuer"] == ["Industrie", "Grafik"]
+        assert notice["regel"]["fuer"] == ["Leveldesign", "Grafik"]
         path = f"/api/bueros/mondhafen/ablauf/{notice['nummer']}/entscheidung"
         assert client.post(path, json={"art": "vielleicht"}).status_code == 422
         answer = client.post(path, json={"art": "bestaetigen", "fuer": ["Grafik"]})

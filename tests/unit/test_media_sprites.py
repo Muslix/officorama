@@ -439,6 +439,59 @@ def test_the_picture_of_a_sprite() -> None:
     assert pixel[3] == 0
 
 
+@pytest.mark.parametrize("mode", ["L", "RGB", "RGBA"])
+def test_a_mask_without_transparency_only_says_how_much(mode: str) -> None:
+    """So rendert Blender sie: schwarz, wo nichts ist, und die Schatten stehen schon im Bild."""
+    grey = Image.new("RGBA", (40, 40), (200, 200, 200, 255))
+    grey.paste((100, 100, 100, 255), (20, 0, 40, 40))
+    grey.paste((0, 0, 0, 0), (0, 30, 40, 40))
+    mask = Image.new(mode, (40, 40), "black")
+    mask.paste("white", (0, 0, 40, 20))
+    whole = (0, 0, 40, 40)
+    picture = Still(
+        (60, 40),
+        (
+            Piece(file("a_color.png"), "color", whole, (-10, 0)),
+            Piece(file("a_team.png"), "team", whole, (-10, 0)),
+        ),
+    )
+    image = drawn(picture, {"a_color": grey, "a_team": mask})
+    bright, dark = ((*(each * shade // 255 for each in TEAM), 255) for shade in (200, 100))
+    for at, wanted in {
+        (4, 8): bright,
+        (24, 8): dark,
+        (4, 25): (200, 200, 200, 255),
+        (24, 25): (100, 100, 100, 255),
+    }.items():
+        pixel = image.getpixel(at)
+        assert isinstance(pixel, tuple)
+        assert all(abs(one - other) < 14 for one, other in zip(pixel, wanted, strict=True)), at
+    assert image.getpixel((4, 37))[3] == image.getpixel((50, 8))[3] == 0  # type: ignore[index]
+
+
+def test_light_without_transparency_has_no_black_around_it() -> None:
+    light = Image.new("RGB", (40, 40), "black")
+    light.paste((240, 120, 40), (10, 10, 30, 30))
+    picture = Still((40, 40), (Piece(file("a_glow.png"), "glow", (0, 0, 40, 40), (0, 0)),))
+    image = drawn(picture, {"a_glow": light})
+    middle, edge = image.getpixel((20, 20)), image.getpixel((2, 2))
+    assert isinstance(middle, tuple)
+    assert isinstance(edge, tuple)
+    assert (middle[3], edge[3]) == (255, 0)
+    assert abs(middle[0] - 240) < 14
+    light.putalpha(Image.new("L", light.size, 128))
+    half = drawn(picture, {"a_glow": light}).getpixel((20, 20))
+    assert isinstance(half, tuple)
+    assert abs(half[3] - 128) < 4
+
+
+def test_a_building_site_is_shown_half_done() -> None:
+    build = {"rows": 1, "cols": 6, "fps": 0, "row_meaning": "variant", "col_meaning": "stage"}
+    site = {"cell_size": [10, 20], "sheets": {"build": build | {"passes": ["color"]}}}
+    [piece] = still(sprite(site, build_color=(60, 20))).pieces
+    assert piece.box == (30, 0, 40, 20)
+
+
 def test_a_sprite_that_would_fill_the_memory_or_is_gone(monkeypatch: pytest.MonkeyPatch) -> None:
     piece = Piece(file("a.png"), "color", (0, 0, 8, 8), (0, 0))
     large = drawn(Still((900, 600), (piece,)), {"a": Image.new("RGBA", (8, 8), "red")})

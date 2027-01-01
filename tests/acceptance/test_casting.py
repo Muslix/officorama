@@ -204,7 +204,7 @@ def test_the_message_lands_in_the_field_of_the_lead_and_is_not_sent(
     page.goto(app.demo_at(62))
     opener(page).click()
     # Eine Rolle, die jemand hat, lässt sich nicht ausblenden.
-    taken = view.get_by_role("button", name="Spiel ausblenden")
+    taken = view.get_by_role("button", name="Coder ausblenden")
     expect(taken).to_have_attribute("aria-disabled", "true")
     expect(taken).to_have_attribute("title", re.compile("Hat gerade jemand"))
     view.get_by_role("button", name="Grafik ändern").click()

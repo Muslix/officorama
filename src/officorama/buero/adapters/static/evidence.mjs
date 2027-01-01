@@ -7,7 +7,7 @@ const WITHOUT = {
   commit: "evidence.without_commit", nicht_committet: "evidence.without_clean", push: "evidence.without_push",
   befehl: "evidence.without_quiet", pruefung: "evidence.without_proof",
 };
-const UNSURE = { git: "evidence.unsure_git", geteilt: "evidence.unsure_shared", befehle: "evidence.unsure_commands" };
+const UNSURE = { git: "evidence.unsure_git", geteilt: "evidence.unsure_shared", befehle: "evidence.unsure_commands", hereingeholt: "evidence.unsure_merged" };
 
 /**
  * Was davon zu zeigen ist, solange jemand danach urteilt oder noch nachsieht.

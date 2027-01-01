@@ -5,7 +5,7 @@ from collections.abc import Collection
 from pathlib import Path
 
 from officorama.git.adapters.git_branches import Branches
-from officorama.git.adapters.git_places import HEADS, PATIENCE, Survey, below, decoded
+from officorama.git.adapters.git_places import HEADS, PATIENCE, REMOTES, Survey, below, decoded
 from officorama.git.domain.drift import Arrival, Drift
 from officorama.shared.git import run_git
 from officorama.shared.git_command import GitError
@@ -17,7 +17,7 @@ class Drifts(Branches):
     """Mit eigenem Gedächtnis: Die Git-Ansicht fragt nach anderem und in einem anderen Takt."""
 
     def drift(self, found: Survey, branches: Collection[str]) -> Drift | None:
-        """`None`, wenn es keinen Hauptbranch gibt."""
+        """`None`, wenn es keinen Hauptbranch gibt. Einer von drüben heißt `origin/…`."""
         with self._lock:
             self._before, self._answers = self._answers, {}
             newest = self._newest(found)
@@ -26,7 +26,7 @@ class Drifts(Branches):
             lags = {
                 name: self._lag(newest.commit, tip, found.inner)
                 for name in branches
-                if (tip := found.tips.get(f"{HEADS}{name}"))
+                if (tip := found.tips.get(f"{HEADS}{name}", found.tips.get(f"{REMOTES}{name}")))
             }
             return Drift(newest, lags)
 

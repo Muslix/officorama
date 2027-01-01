@@ -64,11 +64,13 @@ from officorama.buero.application.attaching import Attaching, DialogOpenError, N
 from officorama.buero.application.building import Building
 from officorama.buero.application.casting import Casting
 from officorama.buero.application.commands import Commands, Reached
+from officorama.buero.application.enlisting import Enlisting
 from officorama.buero.application.founding import Founding
 from officorama.buero.application.relieving import Relieving
 from officorama.buero.application.rolebook import AlreadyFoundedError
 from officorama.buero.application.speech import Speech
 from officorama.buero.application.starting import Starting
+from officorama.buero.domain.enlisting import NotStartableError
 from officorama.buero.domain.known_settings import LONGEST_NAME
 from officorama.buero.domain.offices import (
     FolderRefusedError,
@@ -98,6 +100,7 @@ from officorama.buero.domain.templates import TemplateRefusedError
 from officorama.buero.ports.alerts import UnknownAlertError
 from officorama.buero.ports.roles import UnknownPersonError
 from officorama.buero.ports.sources import SourceError
+from officorama.git.domain.ground import GroundError
 from officorama.shared.language import Language, Sentence, in_words, sentence
 from officorama.shared.texts import mended
 from officorama.steuerung.domain.enclosures import (
@@ -264,6 +267,10 @@ class Resumed(Anyway):
     """Eines ihrer früheren Gespräche. Ohne gilt ihr letztes."""
 
 
+class ForCard(Anyway):
+    """Für wen, steht an der Karte."""
+
+
 class FreshSession(Anyway):
     mit: Model | None = None
     """Ohne gilt, womit die alte Sitzung läuft."""
@@ -373,6 +380,8 @@ def _where_possible(building: Building) -> Iterator[APIRouter]:
 
 def _handing_over(building: Building) -> Iterator[APIRouter]:
     """Wie jemand ein Gespräch gut zu Ende bringt."""
+    if building.enlisting:
+        yield _enlisting(building.enlisting, building.speech)
     if building.relieving:
         yield _relieving(building.relieving, building.speech)
     if building.freshening:
@@ -624,6 +633,23 @@ def _starting(starting: Starting, speech: Speech) -> APIRouter:
     def hide(person: str) -> None:  # pyright: ignore[reportUnusedFunction]
         with _refusals(speech):
             starting.hide(person)
+
+    return router
+
+
+def _enlisting(enlisting: Enlisting, speech: Speech) -> APIRouter:
+    """„Dafür jemanden starten“. Ohne `async`: Den Ordner anzulegen dauert."""
+    router = APIRouter()
+
+    @router.post("/bueros/{office}/karten/{number}/starten", status_code=204)
+    def start(office: str, number: int, how: ForCard) -> None:  # pyright: ignore[reportUnusedFunction]
+        with _refusals(speech, _NOT_STARTED):
+            try:
+                enlisting.start(office, number, anyway=how.trotzdem)
+            except NotStartableError:
+                raise HTTPException(409, speech.say(sentence("enlist.not_now"))) from None
+            except GroundError as error:
+                raise HTTPException(409, in_words(error.why, speech.say)) from None
 
     return router
 

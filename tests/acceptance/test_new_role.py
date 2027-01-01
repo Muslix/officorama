@@ -143,7 +143,7 @@ def test_a_role_starts_with_what_the_view_says(
     expect(model.locator(":checked")).to_have_text("Wie für alle (Opus, xhigh)")
     expect(effort).to_be_hidden()
     # Wer gerade läuft, behält sein Modell bis zum nächsten Start.
-    expect(rows.filter(has_text="Spiel")).to_contain_text("Gilt ab dem nächsten Start")
+    expect(rows.filter(has_text="Coder")).to_contain_text("Gilt ab dem nächsten Start")
     expect(rows.filter(has_text="Prüfer").get_by_text("Gilt ab dem")).to_be_hidden()
 
     model.select_option("")

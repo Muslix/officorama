@@ -730,7 +730,7 @@
 }
 
 /* Der Nachweis: zuerst, was fehlte, dann wie geprüft wurde und was daran zu prüfen ist. */
-.kanban .evidence > *:not([hidden]) + *:not([hidden]) {
+.kanban .evidence > *:not([hidden]) ~ *:not([hidden]) {
   margin-top: 6px;
 }
 

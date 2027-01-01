@@ -168,6 +168,23 @@ def test_handed_in_twice(desk: Checking) -> None:
     assert (desk.evidence().lacks, desk.card(1).handed_in) == ((), CRANE)
 
 
+def test_after_git_was_silent_once_the_commit_is_asked_for_again(desk: Checking) -> None:
+    desk.hands_in(Seen(UNANSWERED, silent=True))
+    desk.board.reopen("hafen", 1, ART, "Er klemmt")
+    desk.board.take("hafen", 1, GAME)
+    with refused(
+        Reason.INCOMPLETE, NOT_YET.format("Es gibt keinen Commit, seit du sie genommen hast.")
+    ):
+        desk.hands_in(Seen())
+
+
+def test_what_only_came_in_by_merge_holds_nobody_up_but_is_said(desk: Checking) -> None:
+    desk.hands_in(replace(GOOD, handed=None, merged=True))
+    assert (desk.evidence().lacks, desk.evidence().doubts) == ((), (Doubt.MERGED,))
+    assert "Commits: 1, geänderte Dateien: 2." in desk.as_text()
+    assert "kamen Commits nur per Merge herein." in desk.as_text()
+
+
 def test_git_hears_since_when_and_what_was_there_before(desk: Checking) -> None:
     desk.hands_in(GOOD)
     desk.board.reopen("hafen", 1, ART, "Er klemmt")

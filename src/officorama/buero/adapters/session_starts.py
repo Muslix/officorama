@@ -1,6 +1,14 @@
 """Startet echte Sitzungen und weiß, welche früheren es gibt."""
 
-from collections.abc import Callable, Collection, Generator, Iterable, Iterator, Sequence
+from collections.abc import (
+    Callable,
+    Collection,
+    Generator,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from contextlib import AbstractContextManager, contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
@@ -106,7 +114,7 @@ class SessionStarts(Starts):
         """Wer kommt, steht schon vorher fest. Am Board ist er so vom ersten Schritt an derselbe,
         auch wenn das Büro ihn noch nicht gesehen hat."""
         session = None if resume else self._new_session()
-        person = self._staff.expect(resume or session or "", office, name or "", role)
+        person = self._staff.expect(resume or session or "", office, name or "", role, folder)
         try:
             board = self._access_of(office, person, role)
             entry = self._access.entry(office, person)
@@ -139,6 +147,15 @@ class SessionStarts(Starts):
 
     def expected(self, office: str, role: str) -> datetime | None:
         return self._staff.expected(office, role)
+
+    def waiting(self, before: datetime) -> Mapping[str, str]:
+        return {
+            person.id: person.begins_in
+            for person in self._staff.unseen()
+            if person.expected
+            and person.expected <= before
+            and any(self._launcher.is_open(session) for session in person.sessions)
+        }
 
     @contextmanager
     def _cards_of(self, relieved: Sequence[Actor], office: str, fresh: Actor) -> Generator[None]:

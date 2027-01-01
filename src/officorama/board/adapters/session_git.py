@@ -47,6 +47,8 @@ _CHANGED = re.compile(
 """Davor steht der Befehl, und darin kann ein Doppelpunkt stehen: `pull --rebase C:/Spiel main`.
 Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
 nach einem Rebase liegt: Seine alte Kennung hat dann kein Branch mehr."""
+_BROUGHT = re.compile(r"commit \(merge\)|.*: (?:Merge made|Fast-forward)")
+"""So kommt etwas per Merge herein, mit und ohne eigenen Commit dafür."""
 _HERE, _REMOTES, _THERE = "refs/heads/", "refs/remotes/", "refs/remotes/origin/"
 _MAINS = (f"{_THERE}HEAD", f"{_THERE}main", f"{_THERE}master", f"{_HERE}main", f"{_HERE}master")
 MOST_COMMITS = 200
@@ -118,18 +120,37 @@ class _Place:
 
     def sized(self, seen: Seen, since: datetime | None) -> Seen:
         """Welche Commits zur Karte gehören und wie viele Dateien sie ändern. Auf einem Branch sind
-        es die, die der Hauptbranch nicht hat; baute sie direkt auf ihm, ihre eigenen."""
-        tip = seen.handed and seen.handed.tip
-        if tip is None or since is None:
+        es die, die kein Hauptbranch hat, auch nicht der hier, der vor `origin` liegen kann; baute
+        sie direkt auf ihm, ihre eigenen."""
+        if since is None:
             return seen
         begun = int(since.timestamp())
-        main = next((found for name in _MAINS if (found := self._commit_of(name))), None)
-        found = self._made(begun, tip.commit, *((f"^{main}",) if main else ()))
+        if seen.handed is None:
+            return self._brought(seen, begun)
+        tip = seen.handed.tip
+        if tip is None:
+            return seen
+        found = self._beyond_main(begun, tip.commit)
         if not found:
             wrote = [commit for commit, what in self._steps(begun) if _WROTE.match(what)]
             reachable = set(self._reachable(tip.commit))
             own = [commit for commit in dict.fromkeys(wrote) if commit in reachable]
             found = self._made(begun, "--no-walk", *own) if own else []
+        return self._counted(seen, found)
+
+    def _brought(self, seen: Seen, begun: int) -> Seen:
+        """Eigene Commits gibt es nicht. Vielleicht bauten Helfer in eigenen Worktrees, und sie
+        holte deren Branches herein: Das weiß Git nicht, also ist es nur unklar."""
+        if not any(_BROUGHT.match(what) for _, what in self._steps(begun)):
+            return seen
+        found = self._beyond_main(begun, "HEAD")
+        return replace(self._counted(seen, found), merged=True) if found else seen
+
+    def _beyond_main(self, begun: int, head: str) -> list[tuple[str, str]]:
+        mains = filter(None, map(self._commit_of, _MAINS))
+        return self._made(begun, head, *(f"^{main}" for main in dict.fromkeys(mains)))
+
+    def _counted(self, seen: Seen, found: Sequence[tuple[str, str]]) -> Seen:
         if not found:
             return seen
         commits = [commit for commit, _ in found]
@@ -141,11 +162,15 @@ class _Place:
     def pushed(self, seen: Seen, before: HandedIn | None) -> Seen:
         """Gefragt ist nur, was hier von der Gegenstelle bekannt ist: Ins Netz geht es nie."""
         handed = seen.handed or before
-        if handed is None or handed.tip is None or handed.reached.is_final:
+        if seen.merged:
+            commit = "HEAD"
+        elif handed and handed.tip and not handed.reached.is_final:
+            commit = handed.tip.commit
+        else:
             return seen
         if not self._git("remote"):
             return seen
-        there = ("for-each-ref", "--count=1", f"--contains={handed.tip.commit}", _REMOTES)
+        there = ("for-each-ref", "--count=1", f"--contains={commit}", _REMOTES)
         return replace(seen, unpushed=not self._git(*there))
 
     def tidied(self, seen: Seen, *, shared: bool) -> Seen:

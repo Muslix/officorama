@@ -140,7 +140,7 @@ def test_pause_go_on_and_skip(
     expect(bar).to_contain_text("Pause, 1 von 7")
     expect(bubble).to_have_text(text)
     press(page, "Weiter")
-    until(page, lambda: "Spiel, 2 von 7" in bar.inner_text())
+    until(page, lambda: "Coder, 2 von 7" in bar.inner_text())
     press(page, "Überspringen")
     page.clock.run_for(250)
     expect(bar).to_be_hidden()
@@ -169,7 +169,7 @@ def test_meanwhile_an_empty_desk_still_starts_somebody_who_then_sits_down_too(
     expect(page.locator("[data-person=mondhafen-neu-1]")).to_have_count(1)
     expect(vacant).to_have_count(2)
     # Das Meeting geht weiter. Beim nächsten Mal sagt der Prüfer sein Urteil selbst.
-    until(page, lambda: "Spiel, 2 von 7" in bar.inner_text())
+    until(page, lambda: "Coder, 2 von 7" in bar.inner_text())
     replay(page)
     until(page, lambda: "Prüfer, 1 von 7" in bar.inner_text() and bubble.count() == 1)
     expect(bubble).not_to_contain_text("lässt ausrichten")

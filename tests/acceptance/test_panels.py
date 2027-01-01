@@ -258,7 +258,7 @@ def test_the_card_says_what_somebody_does(
     does = card.locator(".does")
     expect(does).to_have_text("probiert fertige Aufgaben aus und meldet Fehler")
     card.get_by_role("button", name="Rolle ändern").click()
-    industry = card.get_by_role("button", name="Industrie", exact=True)
+    industry = card.get_by_role("button", name="Leveldesign", exact=True)
     expect(industry).to_have_accessible_description(re.compile("^baut die Fabriken am Kai.*…$"))
     expect(industry).to_have_attribute("title", re.compile("stimmt das mit der Leitung ab$"))
     industry.click()

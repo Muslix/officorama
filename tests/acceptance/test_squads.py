@@ -82,10 +82,10 @@ def test_a_squad_goes_to_another_office_which_offers_the_missing_roles(
     expect(view.get_by_role("status")).to_have_text("Kopiert nach Vereinsseite.")
     tab(page, "Vereinsseite").click()
     page.get_by_role("button", name="Team starten").click()
-    industry = row(view, "Industrie")
+    industry = row(view, "Leveldesign")
     expect(industry).to_contain_text("Diese Rolle gibt es hier nicht")
     expect(industry.get_by_role("checkbox")).to_be_disabled()
-    view.get_by_role("button", name="Industrie in diesem Büro dazunehmen").click()
+    view.get_by_role("button", name="Leveldesign in diesem Büro dazunehmen").click()
     expect(industry.get_by_role("checkbox")).to_be_checked()
     assert errors == []
 
@@ -106,8 +106,8 @@ def half_there(state: dict[str, Any]) -> None:
         return {"rolle": role, "stand": stand, "grund": why, "neu_begonnen": stand == "da"}
 
     why = "Claude Code ist auf diesem Rechner nicht zu finden. " * 3
-    rows = [one("Leitung", "da"), one("Spiel", "gescheitert", why), one("Grafik", "startet")]
-    rows += [one("Industrie", "wartet"), one("Tester", "still")]
+    rows = [one("Leitung", "da"), one("Coder", "gescheitert", why), one("Grafik", "startet")]
+    rows += [one("Leveldesign", "wartet"), one("Tester", "still")]
     state["bueros"][0]["teamstart"] = {"name": "Alle", "laeuft": True, "mitglieder": rows}
 
 
@@ -199,11 +199,11 @@ def test_whoever_left_a_handover_goes_on_without_a_message(
     page.get_by_role("button", name="Team starten").first.click()
     view.get_by_role("button", name="Neues Team").click()
     view.get_by_role("textbox", name="Name").fill("Frühschicht")
-    for role in ("Leitung", "Spiel", "Industrie"):
+    for role in ("Leitung", "Coder", "Leveldesign"):
         view.get_by_role("checkbox", name=role).check()
     view.get_by_role("button", name="Speichern").click()
     expect(row(view, "Leitung")).to_contain_text("Wartet auf dich")
-    for role in ("Spiel", "Industrie"):
+    for role in ("Coder", "Leveldesign"):
         expect(row(view, role)).to_contain_text("Macht weiter, Übergabe von")
     view.get_by_role("button", name="3 Sessions starten").click()
     expect(view.get_by_role("heading", name="„Frühschicht“ ist da")).to_be_visible()

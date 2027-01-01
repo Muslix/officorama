@@ -35,8 +35,8 @@ test("was fehlte, steht mit dem Grund da", () => {
 });
 
 test("was das Büro nicht wusste, steht auch da", () => {
-  const found = lacking({ unklar: ["git", "geteilt", "befehle"] });
-  assert.equal(new Set(found.unsure).size, 3);
+  const found = lacking({ unklar: ["git", "geteilt", "befehle", "hereingeholt"] });
+  assert.equal(new Set(found.unsure).size, 4);
   assert.match(found.unsure[0], /Git/);
 });
 

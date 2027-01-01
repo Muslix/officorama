@@ -1,9 +1,11 @@
 """Die Mediathek der Vorführung: im Raum, als große Ansicht und über ihre Schnittstelle."""
 
 import re
+from io import BytesIO
 from typing import Any
 
 import pytest
+from PIL import Image
 from playwright.sync_api import Locator, Page, Route, expect
 
 from tests.acceptance.conftest import App
@@ -723,6 +725,55 @@ def test_a_damaged_sheet_shows_what_is_left(page: Page, app: App) -> None:
     tile(media, "rover").click()
     expect(media.locator(".why")).to_contain_text("Ein Bogen fehlt oder ist beschädigt")
     expect(media.locator(".lying.ready img")).to_be_visible()
+
+
+PAINTED = """(node) => {
+    const {data} = node.getContext("2d").getImageData(0, 0, node.width, node.height);
+    const shown = data.filter((_, at) => at % 4 === 3);
+    return shown.filter((each) => each > 8).length / shown.length;
+}"""
+"""Welcher Teil der Fläche bemalt ist."""
+
+
+def test_masks_and_light_without_transparency_leave_no_black_box(
+    page: Page, app: App, errors: list[str]
+) -> None:
+    """So kommen sie aus Blender: Schwarz heißt „hier ist nichts“."""
+    media = shown(page, app)
+
+    def painted() -> float:
+        tile(media, "rover").click()
+        media.locator(".beside").get_by_text("Nacht", exact=True).click()
+        expect(media.locator(".lying.ready canvas")).to_be_visible()
+        page.wait_for_timeout(300)
+        return media.locator(".lying canvas").evaluate(PAINTED)
+
+    before = painted()
+    assert 0 < before < 0.8
+    _, found = read(page, LIBRARY)
+    [rover] = [
+        entry
+        for each in found["gruppen"]
+        for entry in each["eintraege"]
+        if entry["name"] == "rover"
+    ]
+
+    def solid(route: Route) -> None:
+        picture = Image.open(BytesIO(route.fetch().body())).convert("RGBA")
+        whole = Image.new("RGBA", picture.size, "black")
+        whole.alpha_composite(picture)
+        data = BytesIO()
+        whole.convert("RGB").save(data, "PNG")
+        route.fulfill(body=data.getvalue(), content_type="image/png")
+
+    for each in rover["dateien"]:
+        if each["ebene"] in ("team", "glow"):
+            page.route(re.compile(f"/dateien/{each['id']}\\?"), solid)
+    page.reload()
+    page.locator("#motion").get_by_text("Aus", exact=True).click()
+    page.keyboard.press("m")
+    assert painted() == pytest.approx(before, abs=0.03)
+    assert errors == []
 
 
 def test_layers_without_a_json_say_so(page: Page, app: App, errors: list[str]) -> None:

@@ -32,6 +32,8 @@ class Doubt(StrEnum):
     SHARED = "geteilt"
     """Im Ordner liegt Uncommittetes, aber dort arbeiten auch andere."""
     COMMANDS = "befehle"
+    MERGED = "hereingeholt"
+    """Seit sie die Karte nahm, kamen Commits nur per Merge dazu, und niemand weiß, von wem."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +67,8 @@ class Seen:
     """Nur, was in einem Ordner liegt, in dem allein sie baut."""
     shared: bool = False
     """Uncommittetes liegt auch, wo andere arbeiten: Es kann von ihnen sein."""
+    merged: bool = False
+    """Die Commits kamen nur per Merge herein, ein eigener ist nicht dabei."""
     silent: bool = False
     """Git antwortete auf mindestens eine Frage nicht."""
     commands: tuple[str, ...] | None = ()
@@ -87,12 +91,14 @@ class Evidence:
 
 
 def lacks_in(seen: Seen, proof: str, before: HandedIn | None) -> tuple[Lack, ...]:
-    """`before` ist, was von der Karte schon abgegeben war: Dann gibt es Commits zu ihr."""
+    """`before` ist, was von der Karte schon abgegeben war. Steht darin ein Commit, gibt es einen
+    zu ihr; schwieg Git damals, sagt es nichts."""
     return tuple(_lacks(seen, proof, before))
 
 
 def _lacks(seen: Seen, proof: str, before: HandedIn | None) -> Iterator[Lack]:
-    if seen.handed is None and before is None and not seen.silent:
+    known = seen.handed or (before and before.tip)
+    if not (known or seen.merged or seen.silent):
         yield Lack.COMMIT
     if seen.uncommitted:
         yield Lack.UNCOMMITTED
@@ -124,6 +130,8 @@ def _doubts(seen: Seen) -> Iterator[Doubt]:
         yield Doubt.SHARED
     if seen.commands is None:
         yield Doubt.COMMANDS
+    if seen.merged:
+        yield Doubt.MERGED
 
 
 _MISSING = {
@@ -153,6 +161,7 @@ _UNSURE = {
     Doubt.GIT: "evidence.unsure_git",
     Doubt.SHARED: "evidence.unsure_shared",
     Doubt.COMMANDS: "evidence.unsure_commands",
+    Doubt.MERGED: "evidence.unsure_merged",
 }
 
 
