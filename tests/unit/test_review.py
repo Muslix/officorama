@@ -427,6 +427,28 @@ def test_questions_at_the_same_time_replay_a_finished_day_only_once(
     assert before_today(3) == before_today(1)
 
 
+def test_one_question_replays_today_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    replayed: Counter[float] = Counter()
+    people = ScriptedPeople.people
+
+    def counted(day: ScriptedPeople, elapsed: float) -> People:
+        replayed[elapsed] += 1
+        return people(day, elapsed)
+
+    sources, _ = demo(120)
+    offices, daybook = sources.offices.read().value, sources.daybook
+    assert daybook
+    assert daybook.news(offices, NOON).marks  # Danach sind die Tage davor fertig.
+    monkeypatch.setattr(ScriptedPeople, "people", counted)
+    daybook.news(offices, NOON)
+    once = replayed.copy()
+    assert once
+    for asked in (lambda: daybook.search(offices, "Kiste"), lambda: daybook.commits(offices, 12)):
+        replayed.clear()
+        assert asked().found
+        assert replayed == once
+
+
 def quiet(_sources: Sources) -> None:
     """Der Nutzer sieht nur zu."""
 

@@ -1,11 +1,12 @@
-// „Arbeitsregeln“ in der Ansicht „Team“ (Spec 6): was gilt, in der Reihenfolge des Nutzers, was die Leitung vorschlägt und was einmal galt.
+// Die Tafel „Arbeitsregeln“ groß über dem Raum (Spec 6): oben, was die Leitung vorschlägt, dann was gilt, geordnet danach, für wen, und was einmal galt.
 
 import { addGuideline, changeGuideline, decideGuideline, decideReform, guidelineStory, guidelinesOf, orderGuidelines } from "../actions.mjs";
 import { button, create, keyed, once, refill, say, sayingButton, write } from "../dom.mjs";
 import { notice } from "../bringing.mjs";
-import { crewOf, former, LONGEST_RULE, moved, proposals, rules, story, tooMany } from "../guidelines.mjs";
+import { crewOf, former, groups, LONGEST_RULE, moved, proposals, rules, story, tooMany } from "../guidelines.mjs";
 import { choices } from "../ruling.mjs";
 import { text } from "../texts.mjs";
+import { frame } from "./boards.mjs";
 import { drawn } from "./prose.mjs";
 import { rulingForm } from "./ruling.mjs";
 
@@ -16,11 +17,14 @@ const wording = () => create("div", "", "rule-text prose");
 const word = (node, words) => refill(node, words, (each) => drawn(each));
 
 /**
- * @param {{fetch: typeof fetch, token: string}} server
- * @param {() => void} bring öffnet, was davon noch in den Dateien des Teams steht
+ * @param {HTMLElement} panel leeres Element über dem Raum
+ * @param {object} actions
+ * @param {{fetch: typeof fetch, token: string}} actions.server
+ * @param {() => void} actions.bring öffnet, was davon noch in den Dateien des Teams steht
+ * @param {() => void} actions.close
  */
-export function guidelinesPart(server, bring) {
-  const root = create("section", "", "guidelines");
+export function guidelinesView(panel, { server, bring, close }) {
+  const { head, body, show } = frame(panel, () => text("rulebook.title"), close);
   /** Das Büro, für das alles hier gilt, und die Uhrzeit des Servers. */
   let [office, now] = [null, ""];
   /** Alles vom Server; `null`, bis es da ist. */
@@ -33,22 +37,17 @@ export function guidelinesPart(server, bring) {
    * Ändert sie sich inzwischen anderswo, lehnt der Server ab, statt dass die andere Änderung verschwindet.
    */
   let editing = null;
-  /** Ob der Nutzer hierher will, sobald etwas dasteht. */
-  let aimed = false;
+  /** Je Kennung ihre Zeile. Wechselt eine Regel die Gruppe, zieht ihre Zeile mit um, samt dem, was der Nutzer gerade hineinschreibt. */
+  let ruleRows = new Map();
+  /** Je vorgeschlagener Regel ihr Formular. */
+  let forms = new Map();
 
-  const heading = create("h3");
-  heading.tabIndex = -1;
-  heading.id = "guidelines-title";
-  say(heading, { text: "rulebook.title" });
-  root.setAttribute("aria-labelledby", heading.id);
   const add = sayingButton("rulebook.new", "choice", () => {
     writing.hidden = !writing.hidden;
     add.setAttribute("aria-expanded", `${!writing.hidden}`);
     if (!writing.hidden) begin(writing, "", []);
   });
   add.setAttribute("aria-expanded", "false");
-  const top = create("div", "", "over");
-  top.append(heading, add);
   const old = create("div", "", "old-files");
   const look = button("", "choice", bring);
   old.append(create("p"), look);
@@ -58,13 +57,25 @@ export function guidelinesPart(server, bring) {
     if (await step((place) => addGuideline(server, place, words, roles), text("rulebook.added"))) stop();
   }, stop);
   const waiting = say(create("ul", "", "proposed"), { label: "rulebook.waiting" });
-  const list = say(create("ol", "", "valid"), { label: "rulebook.title" });
+  const asked = create("section", "", "group asked");
+  asked.append(headed(), waiting);
+  const list = create("div", "", "groups");
   const none = say(create("p", "", "hint"), { text: "rulebook.none" });
   const much = create("p", "", "hint");
   const past = create("details", "", "former");
   const gone = create("ul");
   past.append(say(create("summary"), { text: "rulebook.former" }), gone);
-  root.append(top, say(create("p", "", "hint"), { text: "rulebook.hint" }), old, said, writing, waiting, list, none, much, past);
+  const roll = create("div", "", "roll");
+  roll.append(writing, asked, old, much, none, list, past, say(create("p", "", "hint"), { text: "rulebook.hint" }));
+  head.append(add);
+  body.append(said, roll);
+
+  /** Eine Überschrift, die stehen bleibt, solange ihre Regeln vorbeirollen. */
+  function headed() {
+    const top = create("div", "", "whose");
+    top.append(create("h3"), create("span", "", "how-many"));
+    return top;
+  }
 
   function stop() {
     writing.hidden = true;
@@ -90,7 +101,8 @@ export function guidelinesPart(server, bring) {
     form.append(words, whom, press);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      once(go, () => done(words.value, [...whom.querySelectorAll("input:checked")].map(({ value }) => value)));
+      const now = written(form);
+      once(go, () => done(now.words, now.roles));
     });
     return form;
   }
@@ -110,6 +122,22 @@ export function guidelinesPart(server, bring) {
     form.scrollIntoView({ block: "nearest" });
   }
 
+  /**
+   * Was der Nutzer gerade schrieb, gehört zu nichts mehr, was es gibt: Die Regel ist abgeschafft oder über den Vorschlag ist anderswo entschieden.
+   * Sein Text geht trotzdem nicht verloren.
+   */
+  function rescue({ words, roles }) {
+    const field = writing.querySelector("textarea");
+    if (writing.hidden || !field.value.trim()) {
+      writing.hidden = false;
+      add.setAttribute("aria-expanded", "true");
+      begin(writing, words, roles);
+    } else field.value += `\n\n${words}`;
+    tell(text("rulebook.rescued"));
+  }
+
+  const written = (form) => ({ words: form.querySelector("textarea").value, roles: [...form.querySelectorAll("input:checked")].map(({ value }) => value) });
+
   const current = (id) => rules(facts).find((each) => each.id === id);
 
   function ruleRow({ id, meeting }) {
@@ -117,7 +145,12 @@ export function guidelinesPart(server, bring) {
     const body = create("div", "", "rule");
     body.append(wording(), create("p", "", "held"));
     const handles = create("div", "", "handles");
-    const shift = (by) => step((place) => orderGuidelines(server, place, moved(facts.regeln.map((each) => each.id), id, by)));
+    const shift = async (by) => {
+      const group = groups(facts, crewOf(office)).find(({ rows }) => rows.some((each) => each.id === id));
+      if (!group) return;
+      await step((place) => orderGuidelines(server, place, moved(facts.regeln.map((each) => each.id), group.rows.map((each) => each.id), id, by)));
+      row.scrollIntoView({ block: "nearest" });
+    };
     const up = say(button("↑", "quiet-button", () => once(up, () => shift(-1))), { title: "rulebook.up" });
     const down = say(button("↓", "quiet-button", () => once(down, () => shift(1))), { title: "rulebook.down" });
     const change = sayingButton("crew.change", "quiet-button", () => {
@@ -129,7 +162,7 @@ export function guidelinesPart(server, bring) {
     const drop = sayingButton("rulebook.drop", "quiet-button", () => once(drop, async () => {
       const { number } = current(id);
       const end = meeting ? decideReform : decideGuideline;
-      if (await step((place) => end(server, place, number, DROP), text("rulebook.dropped_now"))) add.focus({ preventScroll: true });
+      if (await step((place) => end(server, place, number, DROP), text("rulebook.dropped_now"), id)) add.focus({ preventScroll: true });
     }));
     handles.append(up, down, change, drop);
     const leave = () => {
@@ -143,6 +176,7 @@ export function guidelinesPart(server, bring) {
     }, leave);
     row.append(body, handles, form);
     if (!meeting) row.append(storyOf(() => current(id).number));
+    ruleRows.set(id, row);
     return row;
   }
 
@@ -151,8 +185,11 @@ export function guidelinesPart(server, bring) {
     const [up, down, change, drop] = handles.children;
     word(body.children[0], words);
     write(body.children[1], about);
+    // Ein gesperrter Knopf verlöre den Fokus. Am Ende der Gruppe geht er zum nächsten, der noch etwas tut.
+    const held = [up, down].includes(document.activeElement);
     up.disabled = first;
     down.disabled = last;
+    if (held && document.activeElement.disabled) [first ? down : up, change, drop].find((each) => !each.disabled && !each.hidden).focus({ preventScroll: true });
     up.ariaLabel = text("rulebook.up_of", { rule: spoken });
     down.ariaLabel = text("rulebook.down_of", { rule: spoken });
     change.ariaLabel = text("rulebook.change_of", { rule: spoken });
@@ -178,17 +215,47 @@ export function guidelinesPart(server, bring) {
     return past;
   }
 
-  function proposalRow() {
+  function proposalRow({ id }) {
     const row = create("li");
     const form = rulingForm(async (_, number, wanted) => {
-      await step((place) => decideGuideline(server, place, number, wanted), text("ruling.decided"));
+      if (await step((place) => decideGuideline(server, place, number, wanted), text("ruling.decided"), id)) panel.focus({ preventScroll: true });
       return { trouble: null }; // Was schiefging, steht schon oben.
     }, { own: true });
     row.append(wording(), create("p", "", "held"), form.root);
-    forms.set(row, form);
+    forms.set(id, form);
     return row;
   }
-  const forms = new WeakMap();
+
+  function group() {
+    const section = create("section", "", "group");
+    const top = headed();
+    section.append(top, create("ol", "", "valid"));
+    return section;
+  }
+
+  function fillGroup({ children: [top, list] }, { title, rows }) {
+    write(top.children[0], title);
+    write(top.children[1], `${rows.length}`);
+    list.ariaLabel = title;
+    keyed(list, rows, (each) => ruleRows.get(each.id) ?? ruleRow(each), fillRule);
+  }
+
+  /** Was gerade geschrieben wird und wozu es die Regel oder den Vorschlag nicht mehr gibt. @param {string} [settled] darüber hat der Nutzer hier eben entschieden */
+  function orphans(listed, wanted, settled) {
+    const found = [];
+    if (editing && !listed.some(({ id }) => id === editing.id)) {
+      const draft = written(ruleRows.get(editing.id).querySelector("form"));
+      if (editing.id !== settled && draft.words !== editing.words) found.push(draft);
+      editing = null;
+    }
+    for (const [id, form] of forms) {
+      if (wanted.some((each) => each.id === id)) continue;
+      const draft = form.draft();
+      if (id !== settled && draft) found.push(draft);
+      forms.delete(id);
+    }
+    return found;
+  }
 
   function showOld() {
     const waiting = notice(office);
@@ -197,22 +264,29 @@ export function guidelinesPart(server, bring) {
     write(look, waiting?.press ?? "");
   }
 
-  function render() {
+  /** @param {string} [settled] siehe `orphans` */
+  function render(settled) {
     showOld();
-    root.classList.toggle("waiting", !facts);
+    roll.classList.toggle("waiting", !facts);
     if (!facts) return;
-    const listed = rules(facts);
-    if (!listed.some(({ id }) => id === editing?.id)) editing = null;
-    const wanted = proposals(facts, office);
-    waiting.hidden = !wanted.length;
-    keyed(waiting, wanted, proposalRow, (row, { words, about, ruling }) => {
+    const [listed, wanted] = [rules(facts), proposals(facts, office)];
+    const left = orphans(listed, wanted, settled);
+    asked.hidden = !wanted.length;
+    // Ohne Vorschlag steht es auch verborgen nicht da: Dann wartet hier niemand.
+    write(asked.querySelector("h3"), wanted.length ? text("rulebook.waiting") : "");
+    write(asked.querySelector(".how-many"), `${wanted.length}`);
+    keyed(waiting, wanted, proposalRow, (row, { id, words, about, ruling }) => {
       word(row.children[0], words);
       write(row.children[1], about);
-      forms.get(row).show(ruling);
+      forms.get(id).show(ruling);
     });
+    const focused = document.activeElement;
+    keyed(list, groups(facts, crewOf(office)), group, fillGroup);
+    for (const id of ruleRows.keys()) if (!listed.some((each) => each.id === id)) ruleRows.delete(id);
+    // Zieht eine Regel in eine andere Gruppe um, behält sie so auch den Fokus.
+    if (focused !== document.activeElement && !focused.disabled && list.contains(focused)) focused.focus({ preventScroll: true });
     list.hidden = !listed.length;
     none.hidden = !list.hidden;
-    keyed(list, listed, ruleRow, fillRule);
     write(much, tooMany(facts));
     much.hidden = !much.textContent;
     const ended = former(facts);
@@ -226,6 +300,7 @@ export function guidelinesPart(server, bring) {
       write(row.children[1], about);
       write(row.children[2], reason);
     });
+    left.forEach(rescue);
   }
 
   /** Nur die letzte Antwort zählt. */
@@ -236,12 +311,10 @@ export function guidelinesPart(server, bring) {
     facts = answer ?? facts;
     if (trouble) tell(trouble, true);
     render();
-    if (aimed) reach();
-    aimed = false;
   }
 
-  /** @returns ob es geklappt hat */
-  async function step(work, done = "") {
+  /** @param {string} [id] worüber es entscheidet @returns ob es geklappt hat */
+  async function step(work, done = "", id = undefined) {
     const here = office;
     const { answer, trouble } = await work(here.id);
     if (here.id !== office?.id) return false;
@@ -249,39 +322,40 @@ export function guidelinesPart(server, bring) {
     turn += 1;
     facts = answer ?? facts;
     tell(trouble ?? done, Boolean(trouble));
-    render();
+    render(trouble ? undefined : id);
     if (trouble) refresh(); // Vielleicht sieht es inzwischen anders aus.
     return !trouble;
   }
 
-  function reach() {
-    root.scrollIntoView({ block: "start" });
-    heading.focus({ preventScroll: true });
-  }
-
   return {
-    root,
-    /** Dorthin, wo sie stehen; ist noch nichts gelesen, sobald es da ist. @param {string} [words] was dabei zu sagen ist */
-    reach(words) {
-      if (words) tell(words);
-      if (facts) reach();
-      else aimed = true;
+    /** Oben stehen die Vorschläge. Wer mitten im Schreiben war, kommt dorthin zurück. */
+    open() {
+      const open = [...panel.querySelectorAll("form")].find((form) => !form.closest("[hidden]"));
+      if (open) open.scrollIntoView({ block: "nearest" });
+      else roll.scrollTop = 0;
     },
-    show(next, at) {
-      now = at;
-      if (next.id !== office?.id) {
+    tell,
+    show(state, { office: next }) {
+      now = state.zeit;
+      if (next?.id !== office?.id) {
         [facts, read, editing] = [null, null, null];
+        [ruleRows, forms] = [new Map(), new Map()];
+        for (const part of [waiting, list, gone]) part.replaceChildren();
         turn += 1;
         tell("");
         writing.hidden = true;
         add.setAttribute("aria-expanded", "false");
       }
       office = next;
+      add.hidden = !office;
+      show(state, office, office ? "" : text("view.no_office"), { source: "Board" });
+      if (!office) return;
       const facet = JSON.stringify([office.id, office.board?.aenderung, crewOf(office)]);
       if (facet === read) return render();
       read = facet;
       render();
       refresh();
     },
+    focus: () => panel.focus({ preventScroll: true }),
   };
 }

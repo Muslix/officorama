@@ -135,6 +135,15 @@ class LedgerFile(Ledger, LimitDiary):
             _expect(file, office)
             return _amounts(file, office, since, until)
 
+    def elsewhere(self, office: str, since: datetime, until: datetime | None) -> frozenset[str]:
+        with self._file.reading() as file:
+            _expect(file, office)
+            rows = file.execute(
+                "SELECT DISTINCT session FROM answer WHERE office != ? AND at >= ? AND at < ?",
+                (office, *_bounds(since, until)),
+            )
+            return frozenset(session for (session,) in rows)
+
     def used(self, office: str) -> Used | None:
         with self._file.reading() as file:
             begin = file.execute("SELECT since FROM office WHERE id = ?", (office,)).fetchone()
@@ -227,12 +236,16 @@ def _amounts(
         "SELECT session, count(*), total(weighted), total(reread), sum(input),"
         " sum(cache_write_5m), sum(cache_write_1h), sum(cache_read), sum(output)"
         " FROM answer WHERE office = ? AND at >= ? AND at < ? GROUP BY session",
-        (office, since.timestamp(), until.timestamp() if until else float("inf")),
+        (office, *_bounds(since, until)),
     )
     return {
         session: Amount(answers, weighted, reread, Tokens(*tokens))
         for session, answers, weighted, reread, *tokens in rows
     }
+
+
+def _bounds(since: datetime, until: datetime | None) -> tuple[float, float]:
+    return since.timestamp(), until.timestamp() if until else float("inf")
 
 
 def _note(file: sqlite3.Connection, office: str, session: str, uses: Sequence[Use]) -> None:

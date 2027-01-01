@@ -43,6 +43,7 @@ Verworfen: die Regeln in den Auftrag beim Starten zu schreiben (nach `/clear` w�
 
 ## Folgen
 
-- Eine Regel hat höchstens 1.000 Zeichen, 60 gelten zugleich, alle zusammen 30.000. Passen nicht alle in den Einstieg einer Rolle, steht das in der Ansicht „Team“.
+- Eine Regel hat höchstens 1.000 Zeichen, 60 gelten zugleich, alle zusammen 30.000. Passen nicht alle in den Einstieg einer Rolle, steht das an ihrer Tafel.
+- **Im Büro haben sie eine eigene Tafel** (Nachtrag vom 01.01.2027, TB-189). Zuerst standen sie in der Ansicht „Team“ unter den Rollen, dort fand sie der Nutzer nicht. Die Tafel ordnet nur die Anzeige danach, für wen eine Regel gilt. Gespeichert bleibt eine Liste, und in ihrer Reihenfolge liest sie jede Sitzung: ↑ und ↓ tauschen zwei Regeln derselben Gruppe, alle anderen behalten ihren Platz. Dafür lässt sich eine Regel für alle nicht mehr vor eine für eine Rolle schieben.
 - Die Beschreibungen der Werkzeuge der Leitung sind nach Zeichen hochgerechnet 2.320 Tokens lang, ihr Ziel steigt auf 2.350. Bei den anderen bleibt es bei 2.000.
 - Was in `ABLAUF.md` steht, holt der Nutzer mit einem Knopf ans Board ([ADR 0079](0079-regeln-aus-den-dateien.md)). Bis dahin gelten Datei und Board nebeneinander. Neue Teams haben sie nicht ([ADR 0086](0086-team-ohne-dateien.md)).

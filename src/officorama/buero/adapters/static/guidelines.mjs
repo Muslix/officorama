@@ -3,7 +3,7 @@
 import { lately, shortDate } from "./amounts.mjs";
 import { plain } from "./markdown.mjs";
 import { audience } from "./ruling.mjs";
-import { list, text } from "./texts.mjs";
+import { compare, list, text } from "./texts.mjs";
 
 export const LONGEST_RULE = 1000;
 
@@ -28,21 +28,40 @@ const whose = ({ meeting, von, seit, stand }) => {
   return von.id === "du" ? text("rulebook.from_you", { day }) : text("rulebook.from", { who: von.rolle || von.name, day });
 };
 
-/** Eine Zeile je Regel, die gilt, in der Reihenfolge des Nutzers. */
+/** Jede Regel, die gilt, in der Reihenfolge des Nutzers. Für wen, sagt ihre Gruppe. */
 export const rules = ({ regeln }) =>
-  regeln.map((each, at) => ({
+  regeln.map((each) => ({
     id: each.id,
     number: each.nummer,
     words: each.text,
     /** Zum Vorlesen, ohne die Zeichen des Markdowns. */
     spoken: plain(each.text),
     roles: each.fuer,
-    about: `${audience(each.fuer)}. ${whose(each)}`,
+    about: whose(each),
     version: each.fassung,
     meeting: FROM_MEETING.test(each.id),
-    first: at === 0,
-    last: at === regeln.length - 1,
   }));
+
+/**
+ * Was gilt, geordnet danach, für wen: zuerst für alle, dann je Rolle, dann für mehrere. Jede Regel steht genau einmal da, in ihrer Gruppe in der Reihenfolge des Nutzers.
+ * @param {string[]} crew die Rollen des Büros; was es davon nicht mehr gibt, steht dahinter
+ */
+export function groups(facts, crew) {
+  const place = (role) => (crew.includes(role) ? crew.indexOf(role) : crew.length);
+  const found = new Map();
+  for (const rule of rules(facts)) {
+    const roles = [...rule.roles].sort((a, b) => place(a) - place(b) || compare(a, b));
+    const id = JSON.stringify(roles);
+    if (!found.has(id)) found.set(id, { id, roles, rows: [] });
+    found.get(id).rows.push(rule);
+  }
+  const before = (a, b) => a.roles.length - b.roles.length || a.roles.reduce((sum, role, at) => sum || place(role) - place(b.roles[at]) || compare(role, b.roles[at]), 0);
+  return [...found.values()].sort(before).map(({ id, roles, rows }) => ({
+    id,
+    title: roles.length ? list(roles) : text("ruling.for_all"),
+    rows: rows.map((rule, at) => ({ ...rule, first: at === 0, last: at === rows.length - 1 })),
+  }));
+}
 
 /** Was die Leitung vorschlug, wie `rulingForm` es nimmt. */
 export const proposals = ({ vorschlaege }, office) =>
@@ -63,13 +82,15 @@ export const former = ({ frueher }) =>
 
 export const crewOf = (office) => office.rollen.map(({ name }) => name);
 
-/** Die Kennungen, wenn diese um einen Platz wandert. @param {-1 | 1} by */
-export function moved(ids, id, by) {
-  const [from, order] = [ids.indexOf(id), [...ids]];
-  const to = from + by;
-  if (from < 0 || to < 0 || to >= ids.length) return ids;
-  [order[from], order[to]] = [order[to], order[from]];
-  return order;
+/**
+ * Alle Kennungen, wenn diese in ihrer Gruppe um einen Platz wandert. Sie tauscht mit ihrer Nachbarin: Was in anderen Gruppen steht, behält seinen Platz, und hin und zurück ist wieder dasselbe.
+ * @param {string[]} group die Kennungen ihrer Gruppe
+ * @param {-1 | 1} by
+ */
+export function moved(ids, group, id, by) {
+  const other = group.includes(id) ? group[group.indexOf(id) + by] : undefined;
+  if (!other) return ids;
+  return ids.map((each) => (each === id ? other : each === other ? id : each));
 }
 
 /** Für wen nicht alle in den Einstieg passen; leer, wenn sie passen. */

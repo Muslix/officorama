@@ -46,10 +46,9 @@ def view(page: Page) -> Locator:
     return page.locator("#bringing")
 
 
-def opened(page: Page, name: str = "Team", rules: str = "Arbeitsregeln") -> Locator:
-    page.get_by_role("button", name=name, exact=True).click()
-    page.locator("#crew").get_by_role("button", name=rules, exact=True).click()
-    return page.locator("#crew .guidelines")
+def opened(page: Page) -> Locator:
+    page.get_by_role("button", name="Regeln", exact=True).click()
+    return page.locator("#rules")
 
 
 def row(view: Locator, words: str) -> Locator:

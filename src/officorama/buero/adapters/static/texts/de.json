@@ -467,6 +467,11 @@
   "crew.model_next": "Gilt ab dem nächsten Start",
   "crew.model_of": "Modell von {role}",
   "crew.name": "Name",
+  "crew.rules": {
+    "one": "{count} Arbeitsregel hängt an der Tafel.",
+    "other": "{count} Arbeitsregeln hängen an der Tafel."
+  },
+  "crew.to_rules": "Zur Tafel",
   "crew.new_role": "Neue Rolle",
   "crew.new_role_more": "Neue Rolle …",
   "crew.nobody": "hat gerade niemand",
@@ -2678,6 +2683,7 @@
   "rulebook.added": "Die Regel gilt.",
   "rulebook.saved": "Die Regel ist geändert.",
   "rulebook.dropped_now": "Die Regel gilt nicht mehr.",
+  "rulebook.rescued": "Das hat sich inzwischen erledigt. Dein Text steht jetzt unter „Neue Regel“.",
   "rulebook.words": "Was gelten soll",
   "rulebook.example": "Etwa: Jede Karte bekommt einen eigenen Branch.",
   "rulebook.none": "Noch steht hier keine Regel.",
