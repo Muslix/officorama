@@ -94,6 +94,13 @@ class Bookkeeper:
         self._books[office].stretches = found
         return found
 
+    def elsewhere(
+        self, office: str, stretches: Collection[Stretch]
+    ) -> dict[Stretch, frozenset[str]]:
+        """Wer in jeder dieser Strecken in einem anderen Büro antwortete. Wirft `LedgerError`."""
+        with self._starting_over(office):
+            return {each: self._ledger.elsewhere(office, *each) for each in stretches}
+
     @contextmanager
     def _starting_over(self, office: str) -> Generator[None]:
         """Fing das Buch neu an, gilt nichts mehr, was wir uns gemerkt haben."""

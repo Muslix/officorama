@@ -105,6 +105,11 @@ class Staff(Roles, Reliefs, FreshNotes):
         Wartet auf niemanden."""
         return self._held
 
+    def watched(self) -> frozenset[str]:
+        """Büros, in denen wir schon nachgesehen haben, wer da ist. Vorher nennt `known` höchstens,
+        was von früher gemerkt ist."""
+        return self._watched
+
     def known(self) -> dict[str, Former]:
         """Wem jede Sitzung gehört, von der wir wissen, auch wenn niemand mehr da ist."""
         with self._lock:

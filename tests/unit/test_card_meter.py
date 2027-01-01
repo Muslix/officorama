@@ -3,23 +3,25 @@ Kassenbuch vergessen es nach 30 Tagen. Das Erwartete steht in docs/spec.md, Absc
 
 from collections.abc import Collection, Mapping
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from officorama.board.application.counting import Counting
+from officorama.board.domain.actors import USER
 from officorama.board.domain.card import Column, Contents
 from officorama.board.domain.history import Entry, What
 from officorama.board.domain.measuring import Figures, Measure
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.stints import Stint
 from officorama.board.domain.tally import tally
-from officorama.buero.adapters.card_meter import CardMeter, Ledger
+from officorama.buero.adapters.card_meter import SETTLES, CardMeter, Ledger
 from officorama.buero.domain.readings import Condition, Office
 from officorama.buero.domain.spending import Consumption
 from officorama.shared.language import sentence
 from officorama.sitzungen.domain.beginning import Beginning
+from officorama.sitzungen.domain.fit import Doubt
 from officorama.verlauf.adapters.history_file import HistoryFile
 from officorama.verlauf.application.looking_back import LookingBack
 from officorama.verlauf.domain.recording import Chapter, HistoryError, Present, Said, Stretch
@@ -36,12 +38,20 @@ class Watch:
     def __init__(self, folder: Path) -> None:
         self.shop = Workshop(folder)
         self.history = HistoryFile(folder)
-        self.meter = CardMeter(self.shop.numbers, LookingBack(self.history))
+        self.now = at(5000)
+        self.doubts: dict[str, Doubt] = {}
+        self.meter = CardMeter(
+            self.shop.numbers, LookingBack(self.history), lambda: self.doubts, lambda: self.now
+        )
         self.answers: list[tuple[str, float]] = []
         """Wer in welcher Minute eine Antwort bekam. Jede wiegt 100."""
         self.firsts: list[tuple[str, str, datetime]] = []
         self.beginnings: dict[str, Beginning] = {}
-        self.since = at(-1000)
+        self.reach = at(-1000)
+        self.owners = {"s-1": GAME.id, "s-2": LEAD.id}
+        self.strange: list[float] = []
+        """In welchen Minuten eine Sitzung antwortete, die niemandem gehört."""
+        self.unread: set[str] = set()
 
     def saw(self, *stretches: tuple[str, float, float], person: str = GAME.id) -> None:
         rows = tuple(Stretch(person, how, at(begin), at(end)) for how, begin, end in stretches)
@@ -61,7 +71,22 @@ class Watch:
             )
             return Consumption(answers=count, weighted=100 * count)
 
-        return Ledger(self.since, self.since, spent, lambda: self.firsts, self.beginnings.get)
+        def missing(stints: Collection[Stint]) -> bool:
+            return any(
+                stint.since <= at(minute) < (stint.until or at(9999))
+                for stint in stints
+                for minute in self.strange
+            )
+
+        return Ledger(
+            self.reach,
+            spent,
+            missing,
+            lambda: self.firsts,
+            self.beginnings.get,
+            self.owners,
+            self.unread,
+        )
 
     def measure(self) -> Mapping[int, Figures]:
         self.meter.measure(HARBOUR, Counting(self.shop.store).tallies(), self.ledger())
@@ -176,7 +201,7 @@ def test_older_than_the_ledger_there_is_no_spending(watch: Watch) -> None:
     number = watch.finish()
     watch.saw((WORKING, 0, 60))
     watch.answers = [(GAME.id, 30)]
-    watch.since = at(11)
+    watch.reach = at(11)
     figures = watch.measure()[number]
     assert (figures.spent, figures.messages, figures.held) == (None, None, 0)
 
@@ -218,6 +243,157 @@ def test_a_card_open_again_is_measured_anew(watch: Watch) -> None:
     watch.shop.move(70, number, Column.CHECKING)
     watch.shop.move(80, number, Column.DONE, LEAD)
     assert watch.measure()[number] == Figures(at(80), held=0, messages=0, spent=200)
+
+
+def test_it_waits_until_the_last_answer_is_surely_there(watch: Watch) -> None:
+    number = watch.finish()
+    watch.answers = [(GAME.id, 30)]
+    watch.now = at(50) + SETTLES - timedelta(seconds=1)
+    assert watch.measure() == {}
+    watch.answers.append((GAME.id, 39))
+    watch.now = at(50) + SETTLES
+    assert watch.measure()[number].spent == 200
+
+
+def test_it_waits_until_the_people_are_loaded(watch: Watch) -> None:
+    """Nach dem Start steht das Board manchmal schon da und die Personen noch nicht."""
+    number = watch.finish()
+    watch.answers = [(GAME.id, 30)]
+    owners, watch.owners = watch.owners, {}
+    assert watch.measure() == {}, "nicht messbar stünde für immer da"
+    watch.owners = owners
+    assert watch.measure()[number].spent == 100
+
+
+def test_it_waits_for_the_log_of_everybody_who_had_the_card(watch: Watch) -> None:
+    """Andere Karten und die Protokolle anderer hält das nicht auf."""
+    mine = watch.finish()
+    theirs = watch.shop.create(60)
+    watch.shop.move(61, theirs, Column.RUNNING, LEAD)
+    watch.shop.move(62, theirs, Column.CHECKING, LEAD)
+    watch.shop.move(63, theirs, Column.DONE, USER)
+    watch.answers = [(GAME.id, 30), (LEAD.id, 61)]
+    watch.unread = {"s-1"}
+    assert [(each, found.spent) for each, found in watch.measure().items()] == [(theirs, 100)]
+    watch.unread = {"s-3"}
+    assert mine not in watch.measure(), "niemand weiß, wem es gehört: vielleicht ihr"
+    watch.unread = {"s-2"}
+    assert watch.measure()[mine].spent == 100
+
+
+def test_while_it_waits_it_does_not_read_the_board_again(
+    watch: Watch, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    number = watch.finish()
+    watch.answers = [(GAME.id, 30)]
+    watch.unread = {"s-1"}
+    assert watch.measure() == {}
+    with monkeypatch.context() as patched:
+        patched.setattr(watch.shop.numbers, "unmeasured", None)
+        assert watch.measure() == {}
+        watch.unread = set()
+        assert watch.measure()[number].spent == 100
+
+
+def test_a_card_open_again_while_it_waits_counts_once_it_is_done_again(watch: Watch) -> None:
+    number = watch.finish()
+    watch.answers = [(GAME.id, 30), (GAME.id, 65)]
+    watch.unread = {"s-1"}
+    assert watch.measure() == {}
+    watch.shop.move(60, number, Column.NEXT, LEAD)
+    watch.unread = set()
+    assert watch.measure() == {}
+    watch.shop.move(61, number, Column.RUNNING)
+    watch.shop.move(70, number, Column.CHECKING)
+    watch.shop.move(80, number, Column.DONE, LEAD)
+    assert watch.measure()[number] == Figures(at(80), spent=200)
+
+
+def test_it_does_not_wait_for_what_the_ledger_has_forgotten(watch: Watch) -> None:
+    number = watch.finish()
+    watch.saw((WORKING, 0, 60))
+    watch.owners, watch.unread = {}, {"s-1"}
+    watch.reach = at(11)
+    assert watch.measure()[number] == Figures(at(50), held=0)
+
+
+def test_without_everybody_who_had_it_the_sum_would_be_too_small(watch: Watch) -> None:
+    """Eine von beiden hat das Büro vergessen. Was die andere verbrauchte, ist nicht alles."""
+    number = watch.finish()
+    watch.shop.move(60, number, Column.NEXT, LEAD)
+    watch.shop.move(61, number, Column.RUNNING, LEAD)
+    watch.shop.move(70, number, Column.CHECKING, LEAD)
+    watch.shop.move(80, number, Column.DONE, USER)
+    watch.saw((WORKING, 0, 100))
+    watch.answers = [(GAME.id, 30), (LEAD.id, 65)]
+    watch.owners = {"s-2": LEAD.id}
+    figures = watch.measure()[number]
+    assert (figures.spent, figures.messages, figures.held) == (None, None, 0)
+
+
+def test_the_user_needs_no_session_to_have_a_card(watch: Watch) -> None:
+    number = watch.finish()
+    watch.shop.move(60, number, Column.NEXT, LEAD)
+    watch.shop.move(61, number, Column.RUNNING, USER)
+    watch.shop.move(70, number, Column.CHECKING, USER)
+    watch.shop.move(80, number, Column.DONE, USER)
+    watch.answers = [(GAME.id, 30)]
+    assert watch.measure()[number].spent == 100
+
+
+@pytest.mark.parametrize(
+    ("session", "office", "minute", "spent"),
+    [
+        ("s-1", OFFICE, 30, None),
+        ("s-1", OFFICE, 5, 100),
+        ("s-2", OFFICE, 30, 100),
+        ("s-3", OFFICE, 30, None),
+        ("s-3", "werft", 30, 100),
+    ],
+    ids=["ihr fehlten Tokens", "davor", "jemand anderem", "niemand weiß, wem", "anderes Büro"],
+)
+def test_if_tokens_were_missing_the_sum_is_unknown(
+    watch: Watch, session: str, office: str, minute: float, spent: int | None
+) -> None:
+    """Die Nachrichten kennt der Verlauf trotzdem."""
+    number = watch.finish()
+    watch.saw((WORKING, 0, 60))
+    watch.said(15)
+    watch.answers = [(GAME.id, 30)]
+    watch.doubts = {session: Doubt(office, at(minute))}
+    figures = watch.measure()[number]
+    assert (figures.spent, figures.messages) == (spent, 1)
+
+
+@pytest.mark.parametrize(("minute", "spent"), [(25, None), (45, 100)], ids=["dabei", "danach"])
+def test_if_nobody_knows_who_answered_meanwhile_the_sum_is_unknown(
+    watch: Watch, minute: float, spent: int | None
+) -> None:
+    number = watch.finish()
+    watch.saw((WORKING, 0, 60))
+    watch.said(15)
+    watch.answers = [(GAME.id, 30)]
+    watch.strange = [minute]
+    figures = watch.measure()[number]
+    assert (figures.spent, figures.messages) == (spent, 1), "das Büro war offen und sah jede"
+
+
+def test_messages_are_unknown_if_perhaps_she_worked_unseen(watch: Watch) -> None:
+    number = watch.finish()
+    watch.saw((WORKING, 0, 15), (WORKING, 30, 60))
+    watch.said(12)
+    watch.answers = [(GAME.id, 12)]
+    watch.strange = [20]
+    assert watch.measure()[number].messages is None
+
+
+def test_what_was_read_is_unknown_if_perhaps_another_session_began(watch: Watch) -> None:
+    number = watch.finish()
+    watch.saw((WORKING, 0, 60))
+    watch.firsts = [(GAME.id, "s-1", at(2))]
+    watch.beginnings = {"s-1": Beginning(base=1, read=7, files=(), done=True)}
+    watch.strange = [8]
+    assert watch.measure()[number].read is None
 
 
 def test_a_board_that_cannot_be_read_is_tried_again(

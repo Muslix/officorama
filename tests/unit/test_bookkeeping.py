@@ -79,6 +79,7 @@ class World:
         self.offices: Offices = (OFFICE,)
         self.people: People = ()
         self.known: Mapping[str, Former] = {}
+        self.looked = True
         self.teams: Teams = {}
         self.boards: Boards = {}
         self.meter: CardMeter | None = None
@@ -107,6 +108,7 @@ class World:
             boards=lambda: self.boards,
             meter=self.meter,
             rounds=self.rounds,
+            watched=lambda: [office.id for office in self.offices if self.looked],
         )
 
     def cards(self) -> list[tuple[int, str, bool, int]]:
@@ -868,36 +870,178 @@ def test_if_the_ledger_starts_anew_the_cards_wait(
     assert world.cards() == [(1, "p1", False, 0)]
 
 
-def test_a_finished_card_keeps_what_it_took_once_every_log_is_read(tmp_path: Path) -> None:
+class Finished:
+    """Eine fertige Karte, an der eine Person zwei Antworten bekam, vom Protokoll bis ins Board."""
+
+    people: Mapping[str, Former] = {
+        "s-1": Former(GAME.id, "Kran", "Spiel"),
+        "s-2": Former(LEAD.id, "Leitung", "Leitung"),
+    }
+
+    def __init__(self, home: Path) -> None:
+        self.home, self.world, self.shop = home, World(home), Workshop(home / "board")
+        world, shop = self.world, self.shop
+        world.known = self.people
+        self.mine, self.other = world.session("s-1"), world.session("s-2")
+        for second, session in (
+            (0, self.mine),
+            (100, self.mine),
+            (110, self.other),
+            (400, self.mine),
+        ):
+            world.at(second, partial(session.answers, TEXT, usage=USAGE))
+        shop.now = BEGIN - timedelta(minutes=10)
+        draft = Draft(Texts("Kran"), Column.NEXT, meant_for=FOR_GAME)
+        number = shop.board.create("spiel", draft, USER)
+        for minute, step in ((-5, Column.RUNNING), (5, Column.CHECKING), (15, Column.DONE)):
+            shop.now = BEGIN + timedelta(minutes=minute)
+            shop.board.move("spiel", number, step, LEAD if step is Column.DONE else GAME)
+        world.at(1500)
+        self.restart()
+
+    def restart(self) -> None:
+        self.world.meter = CardMeter(
+            self.shop.board.numbers,
+            LookingBack(HistoryFile(self.home / "verlauf")),
+            LedgerFile(self.world.own).doubts,
+            lambda: self.world.claude.now,
+        )
+        self.world.restart()
+        self.world.boards = Counting(self.shop.store).tallies()
+
+    def read(self) -> list[int | None]:
+        """Der Verbrauch, der nach einer weiteren Lesung am Board steht; leer, solange keiner
+        festgehalten ist."""
+        self.world.source.read()
+        with self.shop.store.reading("spiel") as sheet:
+            return [each.spent for each in sheet.figures().values()]
+
+
+@pytest.fixture
+def finished(tmp_path: Path) -> Finished:
+    return Finished(tmp_path)
+
+
+def test_a_finished_card_keeps_what_it_took_once_every_log_is_read(finished: Finished) -> None:
     """Solange noch Protokolle fehlen, wäre die Zahl zu klein, und sie gälte für immer."""
-    world, shop = World(tmp_path), Workshop(tmp_path / "board")
-    begun = BEGIN - timedelta(minutes=10)
-    session = world.session("s-1")
-    world.known = {"s-1": Former(GAME.id, "Kran", "Spiel")}
-    world.at(0, lambda: session.answers(TEXT, usage=USAGE))
-    shop.now = begun
-    draft = Draft(Texts("Kran"), Column.NEXT, meant_for=FOR_GAME)
-    number = shop.board.create("spiel", draft, USER)
-    for minute, step in enumerate((Column.RUNNING, Column.CHECKING, Column.DONE)):
-        shop.now = BEGIN + timedelta(minutes=10 * minute - 5)
-        shop.board.move("spiel", number, step, LEAD if step is Column.DONE else GAME)
-    history = LookingBack(HistoryFile(tmp_path / "verlauf"))
-    world.meter = CardMeter(shop.board.numbers, history)
-    world.budget = 1
-    world.restart()
-    world.boards = Counting(shop.store).tallies()
+    finished.world.budget = 1
+    finished.restart()
+    assert finished.read() == []
+    assert finished.world.source.read().hint, "es fehlen noch welche"
+    finished.world.budget = 32 * 1024 * 1024
+    finished.restart()
+    assert finished.read() == [2 * ONE]
 
-    def figures() -> list[tuple[int | None, int | None]]:
-        with shop.store.reading("spiel") as sheet:
-            return [(each.spent, each.read) for each in sheet.figures().values()]
 
+def test_right_after_a_start_a_card_waits_for_the_people(finished: Finished) -> None:
+    finished.world.known = {}
+    assert finished.read() == []
+    finished.world.known = finished.people
+    assert finished.read() == [2 * ONE]
+
+
+def test_who_was_there_last_time_is_not_enough_to_measure(finished: Finished) -> None:
+    """Der gespeicherte Stand kennt die Sitzung nicht, mit der sie nach einem `/clear`
+    weitermachte. Erst die erste Runde ordnet sie zu."""
+    world = finished.world
+    later = world.session("s-3")
+    world.at(200, lambda: later.answers(TEXT, usage=USAGE))
     world.at(1500)
-    assert world.source.read().hint, "es fehlen noch welche"
-    assert figures() == []
-    world.budget = 32 * 1024 * 1024
+    world.looked = False
+    assert finished.read() == []
+    world.looked, world.known = True, {**finished.people, "s-3": finished.people["s-1"]}
+    assert finished.read() == [3 * ONE]
+
+
+@pytest.mark.parametrize(
+    ("second", "spent"), [(200, None), (600, 2 * ONE)], ids=["während der Karte", "danach"]
+)
+def test_a_session_nobody_knows_makes_the_sum_unknown(
+    finished: Finished, second: int, spent: int | None
+) -> None:
+    """Ihre Person machte `/clear` und ging, während das Büro zu war."""
+    stranger = finished.world.session("s-3")
+    finished.world.at(second, lambda: stranger.answers(TEXT, usage=USAGE))
+    finished.world.at(1500)
+    assert finished.read() == [spent]
+
+
+def test_a_locked_log_of_nobody_holds_up_only_its_own_office(finished: Finished) -> None:
+    """Vielleicht gehört es der, die an der Karte saß. In einem anderen Büro nicht."""
+    world = finished.world
+    yard = Office("werft", "Werft", "D:\\Projekte\\werft")
+    world.offices = (OFFICE, yard)
+    far = world.claude.session("s-8", "Fern", yard.folder)
+    near = world.session("s-9")
+    for session in (far, near):
+        world.at(600, partial(session.answers, TEXT, usage=USAGE))
+    world.at(1500)
+    world.locked = {"s-8", "s-9"}
+    assert finished.read() == []
+    world.locked = {"s-8"}
+    assert finished.read() == [2 * ONE]
+
+
+def test_what_moved_to_an_office_of_its_own_is_missing_in_the_sum(finished: Finished) -> None:
+    """Die Leitung machte eine zweite Runde. Was die erste kostete, zog mit ihrem Unterordner um."""
+    world, shop = finished.world, finished.shop
+    for minute, step in ((1, Column.NEXT), (2, Column.RUNNING), (8, Column.CHECKING)):
+        shop.now = BEGIN + timedelta(minutes=15 + minute)
+        shop.board.move("spiel", 1, step, LEAD, reason="Wackelt.")
+    shop.now = BEGIN + timedelta(minutes=30)
+    shop.board.move("spiel", 1, Column.DONE, USER)
+    world.at(1100, lambda: finished.other.answers(TEXT, usage=USAGE))
+    world.at(2000)
+    folder = PROJECT + "\\werkzeuge"
+    finished.mine.moves_to(folder)
+    world.offices = (OFFICE, Office("werkzeug", "Werkzeuge", folder))
+    finished.restart()
+    assert finished.read() == [None]
+
+
+def test_a_card_waits_while_the_log_of_its_person_is_locked(finished: Finished) -> None:
+    """Auch, wenn ein Teil davon schon gebucht ist: Dann stünde eine zu kleine Zahl da."""
+    world = finished.world
+    meter, world.meter = world.meter, None
     world.restart()
     world.source.read()
-    assert figures() == [(ONE, None)]
+    world.at(200, lambda: finished.mine.answers(TEXT, usage=USAGE))
+    world.at(1500)
+    world.meter, world.locked = meter, {"s-1"}
+    world.restart()
+    assert finished.read() == []
+    world.locked = set()
+    assert finished.read() == [3 * ONE]
+
+
+def test_a_card_waits_while_the_log_of_its_person_moves(
+    finished: Finished, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with monkeypatch.context() as patch:
+        patch.setattr(SpendingFile, "read", _gone)
+        assert finished.read() == []
+    assert finished.read() == [2 * ONE]
+
+
+def test_a_card_does_not_wait_for_the_log_of_somebody_else(finished: Finished) -> None:
+    """Eine Datei, die für immer gesperrt ist, hielte sonst alles auf."""
+    finished.world.locked = {"s-2"}
+    assert finished.read() == [2 * ONE]
+
+
+@pytest.mark.parametrize(
+    ("days", "spent"), [(20, 2 * ONE), (31, None)], ids=["nach dem Urlaub", "vergessen"]
+)
+def test_a_card_is_measured_as_long_as_the_ledger_knows_it(
+    finished: Finished, days: int, spent: int | None
+) -> None:
+    finished.world.locked = {"s-1"}
+    assert finished.read() == []
+    finished.world.at(days * DAY)
+    if spent:
+        finished.world.locked = set()
+    finished.restart()
+    assert finished.read() == [spent]
 
 
 class Held:
