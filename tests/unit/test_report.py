@@ -160,7 +160,7 @@ def test_an_empty_period_says_so(morning: Morning) -> None:
     report = morning.examiner().report("E:\\Anderes Spiel", later)
     assert warned(report, "Kein Protokoll hat Einträge aus diesem Zeitraum")
     assert warned(report, "noch nicht zu Ende")
-    assert "## Je Sitzung" not in report_as_markdown(report, Language.GERMAN)
+    assert "## Pro Session" not in report_as_markdown(report, Language.GERMAN)
     assert report.value("anteil_neu_eingelesen") is None
 
 

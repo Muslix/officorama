@@ -44,7 +44,7 @@ def test_with_own_tasks_everybody_has_their_card_from_yesterday(
     for role, number in YESTERDAYS.items():
         expect(row(view, role)).to_contain_text(f"Karte {number} kommt mit")
         expect(row(view, role)).to_contain_text("Erster Auftrag: Räum erst auf")
-    view.get_by_role("button", name="5 Sitzungen starten").click()
+    view.get_by_role("button", name="5 Sessions starten").click()
     expect(view.get_by_role("heading", name="„Frühschicht“ ist da")).to_be_visible()
     page.keyboard.press("Escape")
 

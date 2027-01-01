@@ -152,7 +152,7 @@ def test_an_open_page_hears_the_new_language_without_waiting_for_news() -> None:
         assert next(name for name, _ in news if name == "ereignis")
         say(client, "en")
         reasons = next(str(data["feierabend"]) for name, data in news if name == "stand")
-        assert "Sitzung p1 is still working." in reasons
+        assert "Session p1 is still working." in reasons
 
 
 def test_of_two_quick_clicks_the_last_one_is_remembered() -> None:

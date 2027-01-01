@@ -55,13 +55,13 @@ test("der Fenstertitel sagt, wie viele warten, und endet immer mit dem Namen", (
   assert.equal(windowTitle(1, { questions: 0, warnings: 3 }), "● 1 wartet auf dich, 3 Warnungen · Officorama");
 });
 
-test("was die Messung selbst benennt, spricht beide Sprachen, Namen von Programmen und Sitzungen bleiben", () => {
+test("was die Messung selbst benennt, spricht beide Sprachen, Namen von Programmen und Sessions bleiben", () => {
   const measured = [
     ["Hilfsprogramme", undefined, "Helper programs"],
     ["Übriges", null, "Everything else"],
     ["Weitere Programme", undefined, "More programs"],
     ["Ohne Namen", undefined, "No name"],
-    ["Unbekannte Sitzung 0a1b2c3d", "0a1b2c3d-4e5f", "Unknown session 0a1b2c3d"],
+    ["Unbekannte Session 0a1b2c3d", "0a1b2c3d-4e5f", "Unknown session 0a1b2c3d"],
     ["Kräne steuern (beendet)", "s-1", "Kräne steuern (ended)"],
   ];
   const kept = [["Godot", undefined], ["Windows", undefined], ["WSL", null], ["Übriges", "s-1"], ["Hilfsprogramme", "s-1"], ["Kräne steuern", "s-1"]];

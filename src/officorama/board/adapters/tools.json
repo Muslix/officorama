@@ -85,7 +85,7 @@
         },
         "uebergabe": {
           "type": "boolean",
-          "description": "An die nächste Sitzung: was fertig ist, fehlt, zu beachten ist. `nummer` 0: für die Rolle"
+          "description": "An die nächste Session: was fertig ist, fehlt, zu beachten ist. `nummer` 0: für die Rolle"
         },
         "aufgeteilt": {
           "type": "integer",

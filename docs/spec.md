@@ -471,7 +471,7 @@ letzte Wert. Warum so gerechnet wird: [ADR 0006](adr/0006-summe-der-last.md).
 - **Je Sitzung eine**, auch für Sitzungen ohne Büro. Zuordnung erst über den Prozessbaum, dann über die geerbte Variable `CLAUDE_CODE_SESSION_ID`: So bleibt Godot zugeordnet, auch wenn Git
   Bash den Zwischenprozess schon beendet hat, und auch nach `/clear` und dem Fortsetzen, wenn das Büro die alte Kennung noch erlebt hat. Eine
   Sitzung in zwei Terminals ist eine Zeile. Was eine beendete Sitzung laufen lässt, steht unter „<Name> (beendet)“, eine
-  nie gesehene Kennung unter „Unbekannte Sitzung …“.
+  nie gesehene Kennung unter „Unbekannte Session …“.
 - **„WSL“** ist alles, was in Linux auf diesem PC läuft, und so steht es im Tooltip. Windows zeigt es nur als einen Prozess, `vmmemWSL`: Was darin läuft und für wen, ist nicht zu sehen, also gehört es keiner Sitzung.
 - **Codex** läuft unter Windows (`codex exec`) und hat keine eigene Zeile. Es zählt wie jedes Programm zu der Sitzung, die es gestartet hat, und heißt dort „Codex“. Ohne Sitzung, etwa im eigenen Terminal
   oder in VS Code, steht es unter „Übriges“. Woran es arbeitet, steht in 3.12.

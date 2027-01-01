@@ -57,7 +57,7 @@ def test_broken_files_and_keys_are_skipped(tmp_path: Path) -> None:
 
 def test_missing_folder_means_no_sessions(tmp_path: Path) -> None:
     registry = RegistryFiles(tmp_path / "fehlt")
-    assert (registry.sessions(), said(registry.hint())) == ([], "Sitzungsliste nicht gefunden")
+    assert (registry.sessions(), said(registry.hint())) == ([], "Session-Liste nicht gefunden")
 
 
 @pytest.mark.parametrize(
@@ -84,7 +84,7 @@ def test_entries_nobody_understands_are_reported(tmp_path: Path) -> None:
     assert (registry.sessions(), registry.hint()) == ([], None)
     (tmp_path / "1.json").write_text('{"prozess": 1}', encoding="utf-8")
     assert registry.sessions() == []
-    assert said(registry.hint()) == "Sitzungsliste hat Einträge, aber keiner ist verständlich"
+    assert said(registry.hint()) == "Session-Liste hat Einträge, aber keiner ist verständlich"
     (tmp_path / "2.json").write_text('{"pid": 2, "sessionId": "s"}', encoding="utf-8")
     assert len(registry.sessions()) == 1
     assert registry.hint() is None

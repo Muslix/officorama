@@ -251,7 +251,7 @@ LANGUAGES = pytest.mark.parametrize(
     [
         (
             Language.GERMAN,
-            "Diese Sitzung läuft schon in einem anderen Fenster. Hier startet sie nicht.\n",
+            "Diese Session läuft schon in einem anderen Fenster. Hier startet sie nicht.\n",
             "{program} ließ sich in {folder} nicht starten: {why}\n",
         ),
         (

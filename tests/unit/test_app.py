@@ -430,7 +430,7 @@ def test_the_office_says_why_something_does_not_work(office: Office) -> None:
             404, {"detail": "Diese Person ist nicht mehr da."},
         )  # fmt: skip
         assert office.says(f"personen/p3/{command}", text="Hallo") == (
-            409, {"detail": "Diese Sitzung hat das Büro nicht gestartet."},
+            409, {"detail": "Diese Session hat das Büro nicht gestartet."},
         )  # fmt: skip
     for command in ("hold", "weiter", "nachrichten"):
         assert office.says(f"bueros/nirgends/{command}", text="Hallo") == (

@@ -129,7 +129,7 @@ def test_the_table_sorts_by_every_column(opened: Locator) -> None:
     ram.get_by_role("button").click()
     expect(ram).to_have_attribute("aria-sort", "ascending")
     expect(first).not_to_contain_text("Übriges")
-    opened.get_by_role("button", name="Sitzung und Programme").click()
+    opened.get_by_role("button", name="Session und Programme").click()
     expect(first).to_contain_text("Greta")
 
 

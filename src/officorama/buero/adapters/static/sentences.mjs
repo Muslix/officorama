@@ -34,7 +34,7 @@ const ENDED = " (beendet)"; // kein Text: So nennt die Messung, was eine beendet
 /** Der Name eines Postens der Last oder eines Programms darin. */
 export function loadName({ name, sitzung }) {
   const id = sitzung?.slice(0, 8);
-  if (id && name === `Unbekannte Sitzung ${id}`) return text("load.unknown_session", { id }); // kein Text: So nennt sie die Messung.
+  if (id && name === `Unbekannte Session ${id}`) return text("load.unknown_session", { id }); // kein Text: So nennt sie die Messung.
   if (id && name.endsWith(ENDED)) return text("load.ended", { name: name.slice(0, -ENDED.length) });
   return !sitzung && Object.hasOwn(LOADS, name) ? text(LOADS[name]) : name;
 }

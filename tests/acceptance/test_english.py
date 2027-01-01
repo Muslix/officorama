@@ -217,7 +217,7 @@ def test_every_view_over_the_office(
     backups.locator(".shut").click()
     slim = covers(page, "#open-slim", "#slim")
     slim.locator(".member").nth(3).click()
-    check(page, "Schlanke Sitzung")
+    check(page, "Schlanke Session")
     slim.locator(".shut").click()
     diagnosis = covers(page, "#open-diagnosis", "#diagnosis")
     expect(diagnosis.locator("pre")).to_contain_text("# Officorama, diagnosis")

@@ -46,7 +46,7 @@ test("zwei Neubeginne hintereinander sind einer", () => {
   assert.deepEqual(ids(talk), ["a", "c", "d"]);
 });
 
-test("spricht die Sitzung nach ihren Schritten weiter, steht ihr Name nur einmal da", () => {
+test("spricht die Session nach ihren Schritten weiter, steht ihr Name nur einmal da", () => {
   const talk = new Talk();
   talk.follow(page([part("a", "du"), part("b", "sitzung"), steps("c", 2, "15:00", "15:01"), part("d", "sitzung"), part("e", "abgebrochen"), part("f", "sitzung")], null, "s:1"));
   assert.deepEqual(talk.rows.filter(({ follows }) => follows).map(({ id }) => id), ["d"]);
