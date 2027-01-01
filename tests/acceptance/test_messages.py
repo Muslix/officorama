@@ -35,7 +35,7 @@ def test_who_writes_stands_at_the_other_desk_and_says_it(
     expect(page.locator("[data-person=mondhafen-leitung]")).to_be_visible()
     expect(bubble).to_be_hidden()
 
-    # Nach 24 Sekunden schreibt die Leitung an „Fabriken“, zwei Sekunden später an „Ruckler finden“.
+    # Nach 24 Sekunden schreibt „Sophie“ an „Jonas“, zwei Sekunden später an „Nia“.
     expect(bubble).to_be_visible(timeout=40_000)
     expect(bubble).to_have_text(FIRST)
     bubble.hover()

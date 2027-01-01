@@ -139,7 +139,7 @@ def test_a_card_waits_for_an_answer_that_can_be_chosen(language: Language) -> No
 def test_people_and_warnings_speak_english() -> None:
     sources, _ = demo(80, language=Language.ENGLISH)
     people = {person.id: person for person in sources.people.read().value}
-    assert people["mondhafen-spiel"].name == "Steering the cranes"
+    assert people["mondhafen-spiel"].name == "Kevin"
     [text] = [
         alert.text for alert in sources.alerts.read().value if alert.person == "mondhafen-industrie"
     ]

@@ -91,13 +91,13 @@ def test_two_branches_catch_up_one_after_the_other(show: Show) -> None:
     # Zuerst der, auf den mehr Karten warten.
     until(lambda: show.queue() == [(KAI, "gebeten"), (FOG, "wartet")])
     [turn, _] = show.office()["git"]["aufholen"]
-    assert (turn["wer"], turn["grund"], turn["karten"]) == ("Kräne steuern", None, 1)
+    assert (turn["wer"], turn["grund"], turn["karten"]) == ("Kevin", None, 1)
     show.runs_until(lambda: show.queue() == [(FOG, "gebeten")])
     show.runs_until(lambda: show.queue() == [])
     asked = show.letters("Aufholen, vom Büro")
     assert {name: len(texts) for name, texts in asked.items()} == {
-        "Kräne steuern": 1,
-        "Grafik": 1,
+        "Kevin": 1,
+        "Greta": 1,
     }
     look = show.site.get("git")
     now = {each["name"]: each["aufholen"] for each in look["branches"]}

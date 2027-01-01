@@ -61,7 +61,7 @@ def test_connect_read_and_disconnect(page: Page, app: App, view: Locator, desk: 
     expect(view.get_by_role("button", name="Pull Requests · 7")).to_be_visible()
     crane, light, belt = rows.nth(0), rows.nth(1), rows.nth(2)
     expect(crane).to_contain_text("Prüfungen laufen")
-    expect(crane).to_contain_text("Kräne steuern")
+    expect(crane).to_contain_text("Kevin")
     expect(light.locator(".marks li")).to_have_text(
         ["Wartet auf dich", "Prüfungen grün", "Freigegeben"]
     )

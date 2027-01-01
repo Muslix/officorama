@@ -97,7 +97,7 @@ def test_codex_comes_works_shows_its_card_and_goes(page: Page, app: App) -> None
     expect(card.locator("textarea")).to_have_count(0)
 
     # Der Knopf führt zu der Person, und von dort eine Zeile zurück.
-    card.get_by_role("button", name="Arbeitet für Ruckler finden").click()
+    card.get_by_role("button", name="Arbeitet für Nia").click()
     expect(card).to_be_hidden()
     line = page.locator("#card .helpers button")
     expect(line).to_contain_text("Codex arbeitet seit")
