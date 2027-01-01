@@ -147,7 +147,8 @@ def test_a_round_is_kept_in_german_and_read_in_either_language(meetings: Meeting
     rounds = [replace(kept, numbers=json.dumps(numbers))]
     text = rounds_as_markdown(rounds, Language.ENGLISH)
     assert text.startswith("# Numbers per round\n\nIn brackets per 100 calls.\n")
-    assert f"| Number | Round 4, until {QUIET.end:%d} Dec 2026, {QUIET.end:%H:%M} |" in text
+    until = QUIET.end.astimezone()
+    assert f"| Number | Round 4, until {until:%d} Dec 2026, {until:%H:%M} |" in text
     for title in ("Tool calls", "Eingecheckt", "Gibt es nicht mehr"):
         assert f"| {title} |" in text
     [found] = json.loads(rounds_as_json(rounds, Language.ENGLISH))

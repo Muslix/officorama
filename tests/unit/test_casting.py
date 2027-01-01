@@ -160,7 +160,7 @@ def test_a_role_joins_a_running_team_and_its_file_stays_as_it_is(site: Site) -> 
         assert site.shown["rollen"][1]["aufgabe"] == "baut den Kran"
         table = site.shown["team"]["rollentabelle"]
         assert table == {
-            "uebernommen_am": "2026-12-28T13:00:00+01:00",
+            "uebernommen_am": NOON.astimezone().isoformat(timespec="seconds"),
             "rollen": ["Leitung", "Spiel"],
             "ausgelassen": [],
             "anders": [],
