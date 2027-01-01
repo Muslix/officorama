@@ -12,6 +12,7 @@ from officorama.buero.domain.dispatch import OfficeDispatch
 from officorama.buero.domain.freshening import is_clearing, was_not_woken
 from officorama.buero.domain.helpers import Helpers
 from officorama.buero.domain.readings import Condition, Limits, People, Person
+from officorama.buero.domain.same_files import NO_WORK, Obstacles, Work, in_the_way
 from officorama.steuerung.domain.post import Letter
 
 PATIENCE = timedelta(minutes=2)
@@ -82,13 +83,26 @@ def is_idle(person: Person, board: Tally, helpers: Helpers, now: datetime) -> bo
 
 
 def next_for(
-    person: Person, board: Tally, crew: Collection[Actor], spared: Collection[str] = ()
+    person: Person,
+    board: Tally,
+    crew: Collection[Actor],
+    spared: Collection[str] = (),
+    work: Work = NO_WORK,
 ) -> Ready | None:
-    """Was zu oft liegen blieb, kommt zuletzt: Von selbst geht es nicht mehr hinaus.
-    `spared`: siehe `checkers`."""
+    """Was zu oft liegen blieb, kommt zuletzt: Von selbst geht es nicht mehr hinaus. Davor kommt,
+    wobei sie jemandem in die Quere käme. `spared`: siehe `checkers`."""
     me = next((actor for actor in crew if actor.id == person.id), None)
-    ready = sorted(board.dispatch.ready, key=lambda card: card.troubled)
+    ready = sorted(
+        board.dispatch.ready,
+        key=lambda card: (card.troubled, bool(stopping(card, person.id, board.dispatch, work))),
+    )
     return next((card for card in ready if me and fits(card, me, crew, spared)), None)
+
+
+def stopping(card: Ready, person: str, dispatch: Dispatch, work: Work) -> Obstacles:
+    """Weshalb sie ihr nicht von selbst zugestellt wird. Hat die Leitung schon entschieden, hält sie
+    nichts davon mehr auf."""
+    return () if card.waived else in_the_way(card, person, dispatch, work)
 
 
 def was_passed(person: Person, passed: datetime | None) -> bool:

@@ -6,8 +6,8 @@ import { speak } from "../../src/officorama/buero/adapters/static/texts.mjs";
 
 const NOW = "2026-12-28T15:02:00+01:00";
 const plain = (words) => words.replaceAll("\u00a0", " ");
-const office = (more = {}) => ({ zustellen: { an: true, zugleich: 4, woche: 90, halt: null, pruefungen: [], verwaist: [], ...more } });
-const next = { nummer: 18, titel: "Kran", pruefen: false, von_selbst: true, haelt_auf: null };
+const office = (more = {}) => ({ zustellen: { an: true, zugleich: 4, woche: 90, halt: null, pruefungen: [], verwaist: [], dateien: [], ...more } });
+const next = { nummer: 18, titel: "Kran", pruefen: false, von_selbst: true, haelt_auf: null, belegt: [] };
 const person = (more = {}) => ({ naechste_karte: null, zugestellt: null, ...more });
 
 afterEach(() => speak("de"));
@@ -170,7 +170,7 @@ test("oben an der Karte steht der abgegebene Stand, bis er im Hauptbranch ist", 
   assert.equal(line("pruefen"), "Submitted state: commit 9f3c1e0 on branch kran, not in the main branch yet.");
 });
 
-const here = (personen, pruefungen = [], verwaist = []) => ({ personen, zustellen: { an: true, pruefungen, verwaist } });
+const here = (personen, pruefungen = [], verwaist = [], dateien = []) => ({ personen, zustellen: { an: true, pruefungen, verwaist, dateien } });
 const check = (more = {}) => ({ nummer: 18, stand: "wartet", wer: ["Industrie"], tester: false, tester_baute: false, beschaeftigt: false, ...more });
 
 test("unter „Prüfen“ steht, wer eine Karte prüft oder auf wen sie wartet", () => {

@@ -344,6 +344,7 @@
   "desk.field_unknown": "Eine Angabe „{name}“ gibt es bei diesem Werkzeug nicht.",
   "desk.field_wrong": "Die Angabe „{name}“ passt nicht. Was geht, steht beim Werkzeug.",
   "desk.files": "Dateien: {files}",
+  "desk.files_unknown": "Dateien: unbekannt",
   "desk.first_step": "Erster Schritt: {text}",
   "desk.for_role": "für {who}",
   "desk.from_commission": "Aus Auftrag {number} des Nutzers",
@@ -1539,5 +1540,11 @@
   "bring.remove_files": "1. Sieh noch einmal durch: {files}. Findest du etwas, das noch gilt und weder am Board noch in CLAUDE.md steht, frag mich zuerst. Entferne danach alles davon mit `git rm`.",
   "bring.remove_part": "1. Nimm aus {sheet} nur die Regeln und Absprachen heraus, die Aufgaben bleiben stehen. Findest du dort etwas, das noch gilt und weder am Board noch in CLAUDE.md steht, frag mich zuerst.",
   "bring.remove_both": "1. Sieh noch einmal durch: {files} und die Regeln und Absprachen in {sheet}. Findest du etwas, das noch gilt und weder am Board noch in CLAUDE.md steht, frag mich zuerst. Entferne danach mit `git rm`: {files}. Aus {sheet} nimmst du nur die Regeln und Absprachen heraus, die Aufgaben bleiben stehen.",
-  "bring.keep_missed": " Was in {sheet} ganz oben steht, vor dem ersten Abschnitt, lässt du stehen, auch wenn es eine Regel ist: Das Büro hat es mir nie gezeigt, und am Board fehlt es. Sag mir, was davon noch gilt."
+  "bring.keep_missed": " Was in {sheet} ganz oben steht, vor dem ersten Abschnitt, lässt du stehen, auch wenn es eine Regel ist: Das Büro hat es mir nie gezeigt, und am Board fehlt es. Sag mir, was davon noch gilt.",
+  "dispatch.beware": "Achtung, hier ist gerade noch jemand: {who}. Sprich dich ab, bevor du dort etwas änderst.",
+  "dispatch.waited": "Karte {number} „{title}“ wartet seit über vier Stunden nur darauf, dass andere mit denselben Dateien fertig werden. Das Büro bringt sie darum dir. Verteilst du sie mit `ordnen` neu, geht sie trotzdem hinaus. Soll sie weiter warten, nenn dort unter `braucht`, worauf.",
+  "files.and": "{one}; {other}",
+  "files.branch_changes": "Branch {branch} ändert {files}",
+  "files.card_changes": "Karte {number} ändert {files}",
+  "files.folder_changes": "im Hauptordner ändert jemand {files}"
 }

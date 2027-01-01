@@ -12,7 +12,7 @@ from datetime import datetime
 
 from officorama.board.application.answers import letter
 from officorama.board.application.board import Arrangement, Board, CardDetail, Overview
-from officorama.board.application.briefing import Briefing
+from officorama.board.application.briefing import Briefing, shared_with
 from officorama.board.application.examining import NumberDesk
 from officorama.board.application.kinds import KINDS
 from officorama.board.application.moderating import MeetingDesk
@@ -315,8 +315,10 @@ class ToolDesk:
 
     def take(self, number: int) -> str:
         self._board.take(self._office, number, self._actor)
-        title = self._board.card(self._office, number).card.texts.title
-        return self._words("desk.taken", number=str(number), title=title)
+        card = self._board.card(self._office, number).card
+        taken = self._words("desk.taken", number=str(number), title=card.texts.title)
+        contents = self._board.look(self._office).contents
+        return "\n".join([taken, *shared_with(card, contents, self._words)])
 
     def report(self, number: int, text: str, files: Sequence[str] = ()) -> str:
         shown = self._shown(files)
@@ -641,7 +643,8 @@ class ToolDesk:
             lines.append(self._words("desk.first_step", text=texts.first_step))
         if texts.description:
             lines.append(texts.description)
-        lines += self._files(texts.files)
+        # Kein Wort dazu läse sich, als käme sie niemandem in die Quere.
+        lines += self._files(texts.files) or [self._words("desk.files_unknown")]
         if texts.needs:
             needs = (self._need(number, detail) for number in texts.needs)
             lines.append(self._words("desk.needs", needs=", ".join(needs)))
@@ -685,9 +688,8 @@ class ToolDesk:
         said = self._words(_NOTED[entry.what], when=when, who=who, text=entry.text)
         return "\n".join([said, *self._files(entry.files)])
 
-    def _files(self, files: Sequence[str]) -> Iterable[str]:
-        if files:
-            yield self._words("desk.files", files=", ".join(files))
+    def _files(self, files: Sequence[str]) -> list[str]:
+        return [self._words("desk.files", files=", ".join(files))] if files else []
 
     def _whole_question(self, question: Question) -> str:
         lines = [self._words("desk.question", number=called(question), question=question.text)]

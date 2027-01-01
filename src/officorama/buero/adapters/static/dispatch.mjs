@@ -35,7 +35,8 @@ export function nextCardFacts({ naechste_karte: next, zugestellt: out, frisch: f
   const offered = Boolean(zustellen?.halt) || !next.von_selbst;
   // Hält noch etwas anderes an, steht der Grund dafür beim Schalter.
   const stuck = !zustellen?.halt && next.haelt_auf !== null && text("dispatch.held_up", { number: String(next.haelt_auf) });
-  const lines = [next.pruefen && text("dispatch.to_check"), offered ? stuck : text("dispatch.comes")];
+  const beware = next.belegt.length > 0 && text("dispatch.collides", { what: takenLine(next.belegt) });
+  const lines = [next.pruefen && text("dispatch.to_check"), offered ? stuck : text("dispatch.comes"), beware];
   return { title, line: lines.filter(Boolean).join(" "), offered };
 }
 
@@ -133,11 +134,32 @@ export function unsureLine(numbers, office, gates = []) {
   return needsLine(plain.filter((number) => needLine(number, office) !== String(number)), office);
 }
 
-function waitLine({ nummer, spalte, braucht, wartet_auf: waits, nur_bei: gates, entschieden }, office) {
+/** Wer gerade dieselben Dateien ändert. Ohne Karte ist es ein Branch, ohne beides liegt es im Hauptordner. */
+function takenLine(taken) {
+  return taken.map(({ karte, branch, dateien, weitere }) => {
+    const files = list(dateien.slice(0, FILES)) + (weitere || dateien.length > FILES ? " …" : "");
+    if (karte !== null) return text("kanban.card_changes", { number: String(karte), files });
+    return branch === null ? text("kanban.folder_changes", { files }) : text("kanban.branch_changes", { branch, files });
+  }).join("; ");
+}
+
+/** Warum eine Karte nicht hinausgeht, obwohl sonst nichts fehlt (Spec 8). Sonst leer. */
+export function filesLine({ nummer }, { zustellen }) {
+  const waits = zustellen?.dateien.find((each) => each.nummer === nummer);
+  return waits ? text("kanban.files_wait", { what: takenLine(waits.belegt) }) : "";
+}
+
+/** Ob niemand gesagt hat, welche Dateien sie berührt: Dann weiß das Büro nicht, ob sie jemandem in die Quere kommt. Was fertig ist, kommt niemandem mehr in die Quere. */
+export const filesUnknown = ({ ohne_dateien: unknown, spalte }) => unknown && spalte !== "fertig";
+
+function waitLine(card, office) {
+  const { nummer, spalte, braucht, wartet_auf: waits, nur_bei: gates, entschieden } = card;
   const { personen: people } = office;
   if (waits.length) return text("kanban.waits_on", { needs: needsLine(waits, office, gates) });
   const receiver = people.find(({ zugestellt }) => zugestellt?.nummer === nummer);
   if (receiver) return text("kanban.delivered_to", { who: receiver.name });
+  const taken = filesLine(card, office);
+  if (taken) return taken;
   // Eine zurückgestellte Karte wurde nicht frei: Ob sie wieder drankommt, entscheidet die Leitung.
   if (entschieden === "zurueckgestellt") return "";
   if (!braucht.length || !["ideen", "als_naechstes"].includes(spalte)) return "";

@@ -996,12 +996,14 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
       "helfer": [{"id": "…", "art": "codex | unteragent", "name": "Codex", "auftrag": "Fasse die Lichter je Straße zusammen.",
                   "stand": "arbeitet | fertig | gescheitert | abgebrochen", "taetigkeit": "liest | schreibt | fuehrt_aus | denkt | nichts",
                   "satz": "Führt godot aus", "seit": "…", "beendet": "…", "tokens": 1861400}],
-      "naechste_karte": {"nummer": 18, "titel": "…", "pruefen": false, "von_selbst": true, "haelt_auf": 12},
+      "naechste_karte": {"nummer": 18, "titel": "…", "pruefen": false, "von_selbst": true, "haelt_auf": 12,
+        "belegt": [{"karte": 12, "branch": null, "dateien": ["game/hafen/kran.gd"], "weitere": 0}]},
       "zugestellt": {"nummer": 18, "seit": "…"}
     }],
     "zustellen": {"an": false, "zugleich": 4, "woche": 90, "halt": "aus | feierabend | wochenlimit | voll",
       "pruefungen": [{"nummer": 20, "stand": "prueft | wartet | niemand", "wer": ["Tester"], "tester": true, "tester_baute": false, "beschaeftigt": true}],
-      "verwaist": [{"nummer": 12, "hatte": "Spiel", "an": [{"id": "…", "name": "Spiel"}]}]},
+      "verwaist": [{"nummer": 12, "hatte": "Spiel", "an": [{"id": "…", "name": "Spiel"}]}],
+      "dateien": [{"nummer": 25, "belegt": [{"karte": 12, "branch": null, "dateien": ["game/hafen/kran.gd"], "weitere": 0}]}]},
     "schlange": {"von_selbst": true, "halt": "von_hand | hauptbranch_rot | abgelehnt | geschuetzt | feierabend | hold", "satz": "…", "bei": 8,
       "laeuft": {"karte": 9, "titel": "…", "branch": "karte-9-container", "schritt": "holt | fuehrt_zusammen | prueft | prueft_haupt | pusht", "seit": "…", "von_selbst": true},
       "wartet": [{"karte": 10, "titel": "…", "branch": "karte-10-laden", "fehlt": "…"}], "dauerte": 240},
@@ -1078,6 +1080,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
   jetzt bekommen; sie steht nur bei jemandem, der frei ist. `von_selbst` ist `false`, wenn das Büro sie ihr auch ohne `halt` nicht zustellt (8): Dann gibt es den Knopf. **`zugestellt`** ist die Karte, die ihr das Büro gab, solange sie noch nichts damit getan hat.
   **`pruefungen`** nennt jede Karte unter „Prüfen“: wer sie hat (`prueft`), wer sie bekommen könnte (`wartet`) oder dass niemand da ist. `tester`: Es ist der Tester. `tester_baute`: Ein Tester hat daran gebaut, und kein anderer kann. `beschaeftigt`: Von denen in `wer` hat gerade keiner Zeit.
   **`verwaist`** nennt jede Karte in Arbeit bei jemandem, der nicht mehr da ist (8): `hatte` ist sein Name, `an`, wem der Nutzer sie geben kann, leer, wenn mit dieser Rolle niemand da ist oder gerade jemand startet. `haelt_auf` bei `naechste_karte` ist die verwaiste Karte, wegen der sie nicht von selbst kommt, sonst `null`.
+  **`dateien`** nennt jede Karte unter „Als Nächstes“, die wartet, weil jemand dieselben Dateien ändert (8). `belegt` sagt, wer: eine `karte`, sonst ein `branch`; ist beides `null`, liegt es uncommittet im Hauptordner. `dateien` sind höchstens 8, `weitere` zählt den Rest. Bei `naechste_karte` ist `belegt` leer, wenn die Person damit niemandem in die Quere kommt.
 - **`schlange`** ist die Merge-Schlange (3.4), `null`, wenn das Büro nichts von selbst zusammenführt und auch nichts läuft. `halt` sagt, warum nichts beginnt, `satz` dasselbe in Worten, `bei` die Karte, an der es sich zeigte; `null` heißt: Es geht.
   `laeuft` ist auch nach einem Klick da, dann mit `von_selbst` `false`. `wartet` steht in der Reihenfolge, in der sie drankommen; `fehlt` ist `null`, wenn es losgehen kann. `dauerte` sind die Sekunden des letzten, das fertig wurde, seit das Büro läuft.
 - **`prueft_mit`** bei einer Rolle: ob sie Karten prüft, wenn der Tester nicht kann. Beim Prüfer immer `nie`, beim Tester `null`.
@@ -1296,7 +1299,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
     "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
     "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
     "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
-    "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
+    "ohne_dateien": false, "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
   }],
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
@@ -1344,7 +1347,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
   "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
   "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
   "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
-  "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2,
+  "ohne_dateien": false, "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2,
   "beschreibung": "…", "dateien": ["game/hafen/kran.gd"], "nutzen": "…", "aufwand": "klein | mittel | gross", "erster_schritt": "…",
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
@@ -1357,7 +1360,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]}],
   "verlauf": [{
     "zeit": "…", "wer": {"id": "…", "name": "Tester", "rolle": "Tester"},
-    "was": "angelegt | geaendert | eingeplant | zurueckgestellt | spaeter | abgelehnt | zurueckgenommen | geordnet | priorisiert | verteilt | genommen | zurueckgegeben | zum_pruefen | gut | wieder_offen | ausgeblendet | eingeblendet | uebergabe | weitergegeben | zugestellt | liegen_geblieben | zustellung_zurueckgenommen | pruefung_erledigt | an_leitung | frei_geworden | freigabe_weg | freigabe_da | auftrag | wiederhergestellt | zusammengefuehrt | nicht_zusammengefuehrt | erneut_pruefen | hauptbranch",
+    "was": "angelegt | geaendert | eingeplant | zurueckgestellt | spaeter | abgelehnt | zurueckgenommen | geordnet | priorisiert | verteilt | genommen | zurueckgegeben | zum_pruefen | gut | wieder_offen | ausgeblendet | eingeblendet | uebergabe | weitergegeben | zugestellt | liegen_geblieben | zustellung_zurueckgenommen | pruefung_erledigt | an_leitung | dateien_belegt | dateien_frei | frei_geworden | freigabe_weg | freigabe_da | auftrag | wiederhergestellt | zusammengefuehrt | nicht_zusammengefuehrt | erneut_pruefen | hauptbranch",
     "text": "…", "vorher": {}, "dateien": ["art/kran.webp"],
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
   }],

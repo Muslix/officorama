@@ -2,7 +2,7 @@
 // egal was sich währenddessen an der Karte ändert.
 
 import { moment } from "../amounts.mjs";
-import { checkLine, needLine, orphanOf, shelvedLine, standLine, unsureLine } from "../dispatch.mjs";
+import { checkLine, filesLine, filesUnknown, needLine, orphanOf, shelvedLine, standLine, unsureLine } from "../dispatch.mjs";
 import { button, create, keyed, once, refill, say, write } from "../dom.mjs";
 import { named, shareOut } from "../exhibits.mjs";
 import { EFFORT_CHOICES, effortOf } from "../ideas.mjs";
@@ -33,7 +33,7 @@ const DID = {
   gut: "kanban.did_approve", wieder_offen: "kanban.did_reopen", ausgeblendet: "kanban.did_hide", eingeblendet: "kanban.did_show", wiederhergestellt: "kanban.did_restore",
   spaeter: "kanban.did_postpone", abgelehnt: "kanban.did_decline", zurueckgenommen: "kanban.did_undecide",
   uebergabe: "kanban.did_hand_over", weitergegeben: "kanban.did_pass_on",
-  zugestellt: "kanban.did_get", liegen_geblieben: "kanban.did_leave", zustellung_zurueckgenommen: "kanban.did_miss", pruefung_erledigt: "kanban.did_spare", an_leitung: "kanban.did_escalate",
+  zugestellt: "kanban.did_get", liegen_geblieben: "kanban.did_leave", zustellung_zurueckgenommen: "kanban.did_miss", pruefung_erledigt: "kanban.did_spare", an_leitung: "kanban.did_escalate", dateien_belegt: "kanban.did_hold_back", dateien_frei: "kanban.did_let_go",
   frei_geworden: "kanban.did_free", freigabe_weg: "kanban.did_revoke", freigabe_da: "kanban.did_grant", zusammengefuehrt: "kanban.did_merge", nicht_zusammengefuehrt: "kanban.did_bounce", erneut_pruefen: "kanban.did_check_again",
   auftrag: "kanban.did_commission",
 };
@@ -55,6 +55,8 @@ const REACHED = {
 function deed({ wer, was, text: words }) {
   if (was === "hauptbranch") return text(REACHED[words]);
   if (was === "verteilt" && !words) return text("kanban.did_unassign", { who: nameOf(wer) });
+  // Ohne Text blieb sie liegen, mit wartete sie zu lange auf diese Dateien.
+  if (was === "an_leitung" && words) return text("kanban.did_wait_long", { files: words });
   const about = was === "priorisiert" ? urgencyOf(words) : was === "zusammengefuehrt" ? shortId(words) : words;
   const said = text(DID[was], { who: nameOf(wer) });
   return about ? text("kanban.did_with", { did: said, about }) : said;
@@ -143,13 +145,14 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
   const effort = create("p");
   const firstStep = create("div", "", "prose");
   const files = create("ul", "", "file-list");
+  const filesMissing = say(create("p", "", "quiet"), { text: "kanban.files_unknown_why" });
   const texts = {
     description: section("kanban.field_description", description),
     doneWhen: section("kanban.field_done_when", doneWhen),
     benefit: section("ideas.benefit", benefit),
     effort: section("ideas.effort", effort),
     firstStep: section("ideas.first_step", firstStep),
-    files: section("kanban.files", files),
+    files: section("kanban.files", filesMissing, files),
   };
   /** Je Text der Karte die Kacheln darunter, in der Reihenfolge, in der sie dastehen. */
   const shown = Object.entries({ description: "beschreibung", doneWhen: "fertig_wenn", benefit: "nutzen", firstStep: "erster_schritt", files: "dateien" }).map(([name, field]) => {
@@ -442,7 +445,9 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
     texts.benefit.hidden = !card.nutzen;
     texts.effort.hidden = !card.aufwand;
     texts.firstStep.hidden = !card.erster_schritt;
-    texts.files.hidden = !card.dateien.length;
+    const unknown = filesUnknown(card);
+    filesMissing.hidden = !unknown;
+    texts.files.hidden = !card.dateien.length && !unknown;
     const back = returnedOf(card);
     returnedPart.hidden = !back;
     write(returned, back ? named(back.text, back.medien) : "");
@@ -515,7 +520,7 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
 
   function drawWaits() {
     const orphan = orphanOf(card, office);
-    const words = shelvedLine(card) || orphan?.line || checkLine(card, office);
+    const words = shelvedLine(card) || orphan?.line || checkLine(card, office) || filesLine(card, office);
     const [place, mine] = [office, card];
     heirButtons(heirs, orphan?.heirs ?? [], [key()], (heir) => passOn(place, mine, heir));
     standing.hidden = !words;

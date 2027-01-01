@@ -5,7 +5,7 @@ import { button, create, keyed, once, refill, say, write } from "../dom.mjs";
 import {
   answeredOf, arrow, beside, calledOf, choicesOf, columnsOf, emptyOf, isFiltered, isYou, keyOf, needsReason, NO_FILTER, ownerOf, refusal, shifted, spotAt, titleOf, towards, unsortable, urgencyOf, nameOf, wayOf,
 } from "../kanban.mjs";
-import { cardLine, orphanOf } from "../dispatch.mjs";
+import { cardLine, filesUnknown, orphanOf } from "../dispatch.mjs";
 import { named } from "../exhibits.mjs";
 import { isExaminer } from "../roles.mjs";
 import { look, roleColour } from "../room/colours.mjs";
@@ -386,7 +386,7 @@ export function kanbanPart({ board, merge, queue, pick, refresh, questions, goTh
     const press = create("button", "", "card-title");
     press.type = "button";
     press.setAttribute("aria-describedby", hint.id);
-    item.append(top, press, create("div", "", "places"), create("p", "", "waits"), create("p", "", "note"), create("p", "", "project"), create("div", "", "heirs"));
+    item.append(top, press, create("div", "", "places"), create("p", "", "waits"), say(create("p", "", "unknown-files"), { text: "kanban.files_unknown" }), create("p", "", "note"), create("p", "", "project"), create("div", "", "heirs"));
     return item;
   }
 
@@ -408,7 +408,7 @@ export function kanbanPart({ board, merge, queue, pick, refresh, questions, goTh
   }
 
   function drawCard(item, { id, office: place, card, places: found }) {
-    const [top, press, spots, waits, note, project, heirs] = item.children;
+    const [top, press, spots, waits, unknown, note, project, heirs] = item.children;
     const [number, urgency, who] = top.children;
     const owner = ownerOf(card);
     item.style.setProperty("--role", colourOf(place, owner));
@@ -425,6 +425,7 @@ export function kanbanPart({ board, merge, queue, pick, refresh, questions, goTh
       return row;
     }));
     write(waits, cardLine(card, place));
+    unknown.hidden = !filesUnknown(card);
     write(note, again(card));
     write(project, everywhere ? place.name : "");
     heirButtons(heirs, orphanOf(card, place)?.heirs ?? [], [id], (heir) => passOn(place, card, heir));
@@ -485,7 +486,7 @@ export function kanbanPart({ board, merge, queue, pick, refresh, questions, goTh
     const answered = answeredOf(places(), filter, state.zeit);
     const facts = JSON.stringify([
       language(), filter, search.version, search.waiting, everywhere, opened, [...questions.drafts], [...questions.reasons], answered.map(({ id }) => id),
-      places().map(({ id, name, kanban, personen, zustellen }) => [id, name, kanban?.aenderung, zustellen?.pruefungen, zustellen?.verwaist, personen.map((one) => [one.id, one.tisch, one.rolle])]),
+      places().map(({ id, name, kanban, personen, zustellen }) => [id, name, kanban?.aenderung, zustellen?.pruefungen, zustellen?.verwaist, zustellen?.dateien, personen.map((one) => [one.id, one.tisch, one.rolle])]),
     ]);
     if (facts === drawn) return;
     drawn = facts;

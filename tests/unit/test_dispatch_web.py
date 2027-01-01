@@ -142,6 +142,7 @@ def test_switched_on_the_card_goes_out_by_itself_also_after_a_restart(harbour: H
             "pruefen": False,
             "von_selbst": True,
             "haelt_auf": None,
+            "belegt": [],
         }
         assert harbour.says(zugleich=2, woche=80) == (204, None)
         harbour.shows(an=False, zugleich=2, woche=80, halt="aus")

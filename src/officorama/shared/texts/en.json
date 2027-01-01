@@ -344,6 +344,7 @@
   "desk.field_unknown": "This tool has no “{name}”.",
   "desk.field_wrong": "“{name}” does not fit. The tool says what is possible.",
   "desk.files": "Files: {files}",
+  "desk.files_unknown": "Files: unknown",
   "desk.first_step": "First step: {text}",
   "desk.for_role": "for {who}",
   "desk.from_commission": "From request {number} by the user",
@@ -1539,5 +1540,11 @@
   "bring.remove_files": "1. Go through this once more: {files}. If you find something that still holds and is neither on the board nor in CLAUDE.md, ask me first. Then remove all of it with `git rm`.",
   "bring.remove_part": "1. From {sheet}, take out only the rules and agreements, the tasks stay. If you find something there that still holds and is neither on the board nor in CLAUDE.md, ask me first.",
   "bring.remove_both": "1. Go through this once more: {files} and the rules and agreements in {sheet}. If you find something that still holds and is neither on the board nor in CLAUDE.md, ask me first. Then remove with `git rm`: {files}. From {sheet}, take out only the rules and agreements, the tasks stay.",
-  "bring.keep_missed": " Leave what is at the very top of {sheet}, before the first section, even if it is a rule: the office never showed it to me, and it is not on the board. Tell me which of it still holds."
+  "bring.keep_missed": " Leave what is at the very top of {sheet}, before the first section, even if it is a rule: the office never showed it to me, and it is not on the board. Tell me which of it still holds.",
+  "dispatch.beware": "Careful, somebody else is at work here: {who}. Talk to them before you change anything there.",
+  "dispatch.waited": "Card {number} “{title}” has been waiting for more than four hours, only because others are still working on the same files. That is why the office brings it to you. If you assign it again with `ordnen`, it goes out anyway. If it should keep waiting, say there under `braucht` what for.",
+  "files.and": "{one}; {other}",
+  "files.branch_changes": "branch {branch} changes {files}",
+  "files.card_changes": "card {number} changes {files}",
+  "files.folder_changes": "somebody changes {files} in the main folder"
 }

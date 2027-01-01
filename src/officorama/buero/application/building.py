@@ -1083,7 +1083,11 @@ class Building:
         while True:
             await asyncio.sleep(self._pace.dispatch)
             needed = (self._offices, self._people, self._tallies)
-            if not all(feed.current for feed in needed) or not self._limits.answered.is_set():
+            # Ohne das Git von jetzt ginge gleich nach dem Start hinaus, was noch warten soll.
+            once = (self._limits, self._checkouts)
+            if not all(feed.current for feed in needed) or not all(
+                feed.answered.is_set() for feed in once
+            ):
                 continue
             try:
                 if await asyncio.to_thread(dispatching.tend):

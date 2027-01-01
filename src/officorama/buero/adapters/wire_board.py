@@ -261,6 +261,7 @@ def _card(
         "zurueckgestellt_weil": shelved.text if by_lead and shelved else None,
         "abgegeben": _handed_in(card.handed_in) if card.handed_in else None,
         "auftrag": card.commission,
+        "ohne_dateien": not card.texts.files,
     }
 
 

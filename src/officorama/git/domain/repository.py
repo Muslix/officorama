@@ -66,6 +66,18 @@ class Overlap:
     geändert haben."""
 
 
+@dataclass(frozen=True, slots=True)
+class Touched:
+    """Was an einem Branch oder Worktree anders ist als im Hauptbranch, vom Ordner des Projekts aus
+    gesehen. Umbenanntes steht mit altem und neuem Namen da, ein ganz neuer Ordner manchmal nur mit
+    seinem Namen und `/`."""
+
+    strand: Strand
+    committed: frozenset[str] = frozenset()
+    """Committet, aber noch nicht im Hauptbranch."""
+    uncommitted: frozenset[str] = frozenset()
+
+
 class Taken(StrEnum):
     """Wie ein Branch im Hauptbranch angekommen ist."""
 
@@ -101,6 +113,8 @@ class Repository:
     Branch kam, auch wenn es früher geschrieben wurde.
     """
     overlaps: tuple[Overlap, ...] = ()
+    touched: tuple[Touched, ...] = ()
+    """Nur, wo etwas anders ist."""
     branches: tuple[Branch, ...] = ()
     sign: str = ""
     """Ändert sich, sobald sich ein Branch, eine Gegenstelle oder ein Worktree bewegt."""

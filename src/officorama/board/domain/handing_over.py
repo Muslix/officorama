@@ -11,6 +11,7 @@ from datetime import datetime
 from officorama.board.domain.actors import Actor, same_role
 from officorama.board.domain.card import Card, Contents
 from officorama.board.domain.history import OFFICE, Entry
+from officorama.board.domain.named_files import can_meet
 from officorama.board.domain.refusals import Reason, RefusedError
 from officorama.board.domain.rules import card_of, held_by, last_builder_only
 
@@ -157,20 +158,8 @@ def at_same_files(card: Card, contents: Contents) -> tuple[tuple[Card, tuple[str
 
 
 def shared_files(files: Iterable[str], others: Sequence[str]) -> tuple[str, ...]:
-    """Welche von `files` auch bei den anderen stehen, auch als Ordner darüber oder darin."""
-    return tuple(
-        file for file in files if any(_overlap(_plain(file), _plain(other)) for other in others)
-    )
-
-
-def _plain(file: str) -> str:
-    """Windows unterscheidet weder Groß und Klein noch die beiden Schrägstriche."""
-    return file.replace("\\", "/").casefold().strip("/ ")
-
-
-def _overlap(one: str, other: str) -> bool:
-    """Auch ein Ordner und eine Datei darin."""
-    return one == other or one.startswith(f"{other}/") or other.startswith(f"{one}/")
+    """Welche von `files` auch bei den anderen stehen, auch als Ordner oder Muster."""
+    return tuple(file for file in files if any(can_meet(file, other) for other in others))
 
 
 def _time(entry: Entry) -> datetime:

@@ -11,7 +11,7 @@ from threading import Lock
 from officorama.board.application.delivering import Delivering
 from officorama.board.domain.actors import Actor
 from officorama.board.domain.catching_up import CatchUp, first_step
-from officorama.board.domain.dispatch import Out, Overtaken, Ready, fits
+from officorama.board.domain.dispatch import Dispatch, Out, Overtaken, Ready, fits
 from officorama.board.domain.handing_in import whereabouts_of
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.tally import Tally
@@ -30,6 +30,7 @@ from officorama.buero.domain.dispatching import (
     is_free,
     letter_of,
     next_for,
+    stopping,
     was_passed,
 )
 from officorama.buero.domain.freshening import goes_first
@@ -39,6 +40,17 @@ from officorama.buero.domain.offices import UnknownOfficeError, spoken_in
 from officorama.buero.domain.orphans import holding_up
 from officorama.buero.domain.readings import Condition, Office, Person
 from officorama.buero.domain.receiving import only_examiner
+from officorama.buero.domain.same_files import (
+    LONGEST_WAIT,
+    NO_WORK,
+    Obstacles,
+    Work,
+    files_of,
+    held_by_files,
+    in_the_way,
+    in_words,
+    work_in,
+)
 from officorama.buero.domain.state import Readings, assemble
 from officorama.buero.ports.attachments import Attachments
 from officorama.buero.ports.roles import UnknownPersonError
@@ -107,7 +119,9 @@ class Dispatching:
                 changed |= self._settle(office.id, board, readings)
                 changed |= self._call_off(office, board, readings)
                 changed |= self._free_up(office.id, board, readings)
-                if ready := self._going_out(office, board):
+                ready = self._going_out(office, board)
+                changed |= self._let_go(office, board, ready, readings)
+                if ready:
                     changed |= self._escalate(office, ready, readings) or self._hand_out(
                         office, board, ready, readings
                     )
@@ -127,12 +141,12 @@ class Dispatching:
         if not is_free(found, board, readings.helpers, now):
             raise NotFreeError
         crew, spared = crew_in(found.office, readings.people), self._spared(found, readings)
-        card = next_for(found, board, crew, spared)
+        card = next_for(found, board, crew, spared, _work(found.office, readings))
         if card is None:
             raise NothingNextError
         language = spoken_in(readings.offices, found.office)
         with self._lock:
-            if not self._deliver(found, card, crew, spared, language):
+            if not self._deliver(found, card, crew, spared, language, readings, by_hand=True):
                 raise NothingNextError
             self._passed.pop(person, None)
         return card.number
@@ -155,8 +169,12 @@ class Dispatching:
                 return False
             if alone and holding_up(me.role, readings.orphans(office.id)) is not None:
                 return False
-            spared = self._choice(office).spared
-            return self._delivering.deliver(office.id, number, me, crew, spared)
+            spared, work = self._choice(office).spared, _work(office.id, readings)
+
+            def may_go(card: Ready, dispatch: Dispatch) -> bool:
+                return not (alone and stopping(card, person, dispatch, work))
+
+            return self._delivering.deliver(office.id, number, me, crew, spared, may_go)
 
     def sent(self, person: str, number: int, letter: str) -> None:
         """Nach `reserve`: Mit dieser Nachricht wurde sie geweckt."""
@@ -312,7 +330,41 @@ class Dispatching:
         for card in ready:
             if card.troubled and not card.with_lead:
                 changed |= self._delivering.to_lead(office.id, card.number, lead)
+            elif (
+                card.held_back
+                and self._now() - card.held_back >= LONGEST_WAIT
+                and (files := files_of(self._held_by(card, office, readings)))
+            ):
+                changed |= self._delivering.waited(office.id, card.number, files, lead)
         return changed
+
+    def _let_go(
+        self, office: Office, board: Tally, ready: Sequence[Ready], readings: Readings
+    ) -> bool:
+        """Was nicht mehr auf Dateien wartet, oder nicht nur darauf: Nachts und am Wochenlimit ginge
+        ohnehin nichts hinaus."""
+        changed = False
+        for card in board.dispatch.ready:
+            if card.held_back is None:
+                continue
+            if not (card in ready and self._waits_only_for_files(card, office, readings)):
+                changed |= self._delivering.let_go(office.id, card.number)
+        return changed
+
+    def _waits_only_for_files(self, card: Ready, office: Office, readings: Readings) -> bool:
+        """Arbeiten gerade genug, zählt es trotzdem: Das ist bald vorbei."""
+        now = self._halt(office, readings, bounced=bool(card.bounced))
+        return now in (None, Halt.FULL) and bool(self._held_by(card, office, readings))
+
+    def _held_by(self, card: Ready, office: Office, readings: Readings) -> Obstacles:
+        """Mit dem Board von jetzt: In derselben Runde ging vielleicht schon eine hinaus."""
+        return held_by_files(
+            card,
+            crew_in(office.id, readings.people),
+            self._delivering.look(office.id),
+            _work(office.id, readings),
+            self._choice(office).spared,
+        )
 
     def _hand_out(
         self, office: Office, board: Tally, ready: Sequence[Ready], readings: Readings
@@ -336,16 +388,26 @@ class Dispatching:
             ),
             key=lambda person: person.since,
         )
-        changed = False
+        changed, work = False, _work(office.id, readings)
         for card in ready:
-            person = next((each for each in free if _fits(card, each, crew, spared)), None)
+            able = [each for each in free if _fits(card, each, crew, spared)]
             # Blieb sie auch bei der Leitung liegen, muss der Nutzer sie ansehen.
-            if person is None or card.troubled:
+            if not able or card.troubled:
+                continue
+            if card.waived or card.checking:
+                person = able[0]
+            else:
+                now_at = self._delivering.look(office.id)
+                person = next((p for p in able if not in_the_way(card, p.id, now_at, work)), None)
+            if person is None:
+                if not card.held_back and self._waits_only_for_files(card, office, readings):
+                    files = files_of(self._held_by(card, office, readings))
+                    changed |= self._delivering.held_back(office.id, card.number, files)
                 continue
             with self._lock:
                 if self._halt(office, readings, bounced=bool(card.bounced)):
                     break
-                changed |= self._deliver(person, card, crew, spared, office.language)
+                changed |= self._deliver(person, card, crew, spared, office.language, readings)
             free.remove(person)
         return changed
 
@@ -385,11 +447,21 @@ class Dispatching:
         crew: tuple[Actor, ...],
         spared: Collection[str],
         language: Language,
+        readings: Readings,
+        *,
+        by_hand: bool = False,
     ) -> bool:
         """Erst der Eintrag, dann die Nachricht: Endet das Programm dazwischen, ging nichts
-        hinaus, und die Karte kommt von selbst zurück."""
-        me = _me(person, crew)
-        if not self._delivering.deliver(person.office, card.number, me, crew, spared):
+        hinaus, und die Karte kommt von selbst zurück. `by_hand`: Der Nutzer will es, auch wenn
+        jemand dieselben Dateien ändert. Dann sagt es ihr die Nachricht."""
+        me, work = _me(person, crew), _work(person.office, readings)
+        found: list[Obstacles] = []
+
+        def may_go(fresh: Ready, dispatch: Dispatch) -> bool:
+            found.append(in_the_way(fresh, person.id, dispatch, work))
+            return by_hand or not stopping(fresh, person.id, dispatch, work)
+
+        if not self._delivering.deliver(person.office, card.number, me, crew, spared, may_go):
             return False
         number, title = str(card.number), card.title
         if card.bounced:  # Dass sie erst aufholen soll, steht schon im Grund.
@@ -397,9 +469,14 @@ class Dispatching:
             text = speaking(language)(why)
         else:
             kind = "dispatch.to_check" if card.checking else "dispatch.to_build"
+            if card.waived and card.with_lead:
+                kind = "dispatch.waited"
             text = self._with_step(person, sentence(kind, number=number, title=title), language)
             if card.handed_in:
                 text += f"\n\n{speaking(language)(whereabouts_of(card.handed_in))}"
+        if found[0]:
+            beware = sentence("dispatch.beware", who=in_words(found[0]))
+            text += f"\n\n{speaking(language)(beware)}"
         try:
             letter = self._commands.write(person.id, text)
         except NotSteerableError, UnknownPersonError, OSError:
@@ -451,6 +528,11 @@ class _Sent:
     person: str
     letter: str
     at: datetime
+
+
+def _work(office: str, readings: Readings) -> Work:
+    place = next((each for each in readings.offices if each.id == office), None)
+    return work_in(place, readings.checkouts.get(office), readings.people) if place else NO_WORK
 
 
 def _me(person: Person, crew: tuple[Actor, ...]) -> Actor:
