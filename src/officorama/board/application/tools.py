@@ -56,6 +56,7 @@ from officorama.board.domain.rules import (
     named_needs,
     shown_stand,
 )
+from officorama.board.domain.same_files import NO_WORK, Work, who_changes
 from officorama.board.domain.wording import MOST_SHOWN
 from officorama.board.ports.media import Media
 from officorama.board.ports.workplace import Workplace
@@ -100,9 +101,12 @@ class ToolDesk:
         media: Media = _no_media,
         step: CatchUp | None = None,
         workplace: Workplace | None = None,
+        work: Callable[[], Work] = lambda: NO_WORK,
     ) -> None:
         """`does`: was die Rolle dieser Person macht. `step`: Sie soll erst den Hauptbranch
-        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß."""
+        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß. `work`: was Git zuletzt an
+        den Branches des Büros sah."""
+        self._work = work
         self._workplace = workplace
         self._step = step
         if actor.is_user:
@@ -315,8 +319,13 @@ class ToolDesk:
 
     def take(self, number: int) -> str:
         self._board.take(self._office, number, self._actor)
-        title = self._board.card(self._office, number).card.texts.title
-        return self._words("desk.taken", number=str(number), title=title)
+        card = self._board.card(self._office, number).card
+        taken = self._words("desk.taken", number=str(number), title=card.texts.title)
+        # Wie in der Nachricht, wenn das Büro sie zustellt (ADR 0091).
+        found = self._board.in_the_way(self._office, number, self._actor, self._work())
+        if not found:
+            return taken
+        return f"{taken}\n{self._words('dispatch.beware', who=who_changes(found))}"
 
     def report(self, number: int, text: str, files: Sequence[str] = ()) -> str:
         shown = self._shown(files)
@@ -641,7 +650,8 @@ class ToolDesk:
             lines.append(self._words("desk.first_step", text=texts.first_step))
         if texts.description:
             lines.append(texts.description)
-        lines += self._files(texts.files)
+        # Kein Wort dazu läse sich, als käme sie niemandem in die Quere.
+        lines += self._files(texts.files) or [self._words("desk.files_unknown")]
         if texts.needs:
             needs = (self._need(number, detail) for number in texts.needs)
             lines.append(self._words("desk.needs", needs=", ".join(needs)))
@@ -685,9 +695,8 @@ class ToolDesk:
         said = self._words(_NOTED[entry.what], when=when, who=who, text=entry.text)
         return "\n".join([said, *self._files(entry.files)])
 
-    def _files(self, files: Sequence[str]) -> Iterable[str]:
-        if files:
-            yield self._words("desk.files", files=", ".join(files))
+    def _files(self, files: Sequence[str]) -> list[str]:
+        return [self._words("desk.files", files=", ".join(files))] if files else []
 
     def _whole_question(self, question: Question) -> str:
         lines = [self._words("desk.question", number=called(question), question=question.text)]

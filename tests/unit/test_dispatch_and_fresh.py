@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from officorama.board.domain.actors import USER
+from officorama.board.domain.card import Texts
 from officorama.board.domain.history import What
 from officorama.board.domain.refusals import BoardError
 from officorama.buero.application.freshening import Freshening
@@ -94,6 +95,12 @@ class Both(World, FreshNotes):
     def answers(self, outcome: Outcome, who: str = "a") -> None:
         """Das Startskript sagt, was aus dem Leeren wurde."""
         self.set(who, cleared=Cleared(self.post.clearings[f"k-{who}"].id, outcome))
+
+    def next_afresh(self) -> int | None:
+        """Womit `a` nach dem Leeren weitermachte."""
+        fresh = self.member().freshness
+        assert fresh
+        return fresh.next
 
     @property
     def emptied(self) -> list[str]:
@@ -359,3 +366,16 @@ def test_the_user_takes_back_the_letter_that_was_to_wake_her(both: Both) -> None
     both.commands.withdraw("a", letter.id)
     both.dispatching.withdrawn("a", letter.id)
     assert both.history(number) == [What.DELIVERED, What.WITHDRAWN]
+
+
+def test_afresh_she_gets_nothing_others_are_changing(both: Both) -> None:
+    """Von selbst die nächste, die passt. Ist es die einzige, geht es erst danach weiter."""
+    both.comes("b", condition=Condition.WORKING)
+    crane = Texts("Kran", files=("game/kran.gd",))
+    first, second = (both.add(texts=crane) for _ in range(2))
+    both.board.take("hafen", first, both.actor("b"))
+    assert both.next_afresh() is None
+    third = both.add("Steg")
+    assert both.next_afresh() == third
+    assert not both.dispatching.reserve("a", second, alone=True)
+    assert both.dispatching.reserve("a", second, alone=False)

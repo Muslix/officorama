@@ -13,12 +13,13 @@ from typing import Any
 
 import pytest
 
-from officorama.board.adapters import access_files, mcp_server, own_json
+from officorama.board.adapters import access_files, mcp_call, mcp_server, own_json
 from officorama.board.adapters.access_files import AccessFiles
 from officorama.board.adapters.board_file import NAME, BoardFile
 from officorama.board.adapters.mcp import offered
 from officorama.board.adapters.mcp_call import main
 from officorama.board.adapters.people_file import PEOPLE, actor_from
+from officorama.board.adapters.work_file import VALID, WorkFiles
 from officorama.board.application.board import Arrangement, Arrival
 from officorama.board.application.delivering import Delivering
 from officorama.board.application.tools import ToolDesk
@@ -27,6 +28,7 @@ from officorama.board.domain.card import Column, Priority, Question, Texts
 from officorama.board.domain.history import What
 from officorama.board.domain.refusals import Reason
 from officorama.board.domain.rules import Decision, Draft
+from officorama.board.domain.same_files import Ground, Work
 from officorama.buero.adapters.own_files import PeopleFile
 from officorama.buero.domain.acquaintance import Acquaintance
 from officorama.buero.domain.readings import Relief
@@ -701,3 +703,76 @@ def test_who_became_the_examiner_reads_nothing_of_the_cards_from_before(
         known(tmp_path, (actor,))
         for tool in ("aufgaben", "einstieg"):
             assert ("Farben prüfen" in talk.reads(tool)) is reads_it
+
+
+CRANE, STATUS = "game/hafen/kran.gd", "docs/STATUS.md"
+BEWARE = "Achtung, hier ist gerade noch jemand: {who}. Sprich dich ab, bevor du dort etwas änderst."
+
+
+def crane(desk: Desk, who: Actor, *files: str) -> int:
+    draft = Draft(Texts("Kran", files=files), Column.NEXT, meant_for=Meant(who.role or ""))
+    return desk.board.create("hafen", draft, USER)
+
+
+def take_second(desk: Desk, talk: Talk, *files: str) -> list[str]:
+    """Was nach der Zeile steht, dass die Karte ihm gehört."""
+    number = crane(desk, GAME, *(files or (CRANE,)))
+    first, *rest = talk.reads("nehmen", nummer=number).split("\n")
+    assert first.startswith(f"Karte {number} ist deine: Kran.")
+    return rest
+
+
+@pytest.mark.parametrize("state", ["läuft", "beim Prüfen", "zugestellt"])
+def test_whoever_takes_a_card_hears_who_is_at_the_same_files(
+    desk: Desk, talk: Talk, state: str
+) -> None:
+    number = crane(desk, ART, CRANE)
+    if state == "zugestellt":
+        assert Delivering(BoardFile(desk.folder), desk.clock).deliver("hafen", number, ART, [ART])
+    else:
+        desk.board.take("hafen", number, ART)
+    if state == "beim Prüfen":
+        desk.board.submit("hafen", number, ART)
+    assert take_second(desk, talk) == [BEWARE.format(who=f"Karte {number} ändert {CRANE}")]
+
+
+def test_whoever_takes_a_card_hears_what_only_git_sees(desk: Desk, talk: Talk) -> None:
+    """Ein Branch ohne Karte und einer, an dessen Karte keine Dateien stehen."""
+    number = crane(desk, ART)
+    desk.board.take("hafen", number, ART)
+    free = Ground(frozenset({CRANE}), "prototyp")
+    hers = Ground(frozenset({CRANE}), "kran", "kran", people=frozenset({ART.id}))
+    WorkFiles(desk.folder, mcp_call.now).note("hafen", Work((free, hers)))
+    both = f"Karte {number} ändert {CRANE}; Branch prototyp ändert {CRANE}"
+    assert take_second(desk, talk) == [BEWARE.format(who=both)]
+
+
+def test_what_everybody_changes_is_no_reason_to_warn(desk: Desk, talk: Talk) -> None:
+    desk.board.take("hafen", crane(desk, ART, STATUS, "game/texte.csv"), ART)
+    assert take_second(desk, talk, STATUS) == []
+    desk.board.give_back("hafen", 2, GAME)
+    WorkFiles(desk.folder, mcp_call.now).note("hafen", Work(rules=("*.csv",)))
+    assert take_second(desk, talk, "game/texte.csv") == []
+
+
+def test_what_git_saw_long_ago_no_longer_counts(desk: Desk, talk: Talk) -> None:
+    """Das Büro ist zu. Was ohnehin alle ändern, gilt weiter."""
+    desk.board.take("hafen", crane(desk, ART, "game/texte.csv"), ART)
+    closed = WorkFiles(desk.folder, lambda: mcp_call.now() - VALID - timedelta(seconds=1))
+    closed.note("hafen", Work((Ground(frozenset({CRANE}), "prototyp"),), ("*.csv",)))
+    assert take_second(desk, talk, CRANE, "game/texte.csv") == []
+
+
+@pytest.mark.parametrize("broken", ["[]", "kaputt", "{}", '{"stand": 3}', '{"stand": "gestern"}'])
+def test_taking_a_card_works_whatever_stands_in_the_file(
+    desk: Desk, talk: Talk, broken: str
+) -> None:
+    (desk.folder / access_files.FOLDER).mkdir(exist_ok=True)
+    path = desk.folder / access_files.FOLDER / "hafen.dateien.json"
+    path.write_text(broken, encoding="utf-8")
+    assert take_second(desk, talk) == []
+
+
+def test_a_card_says_that_its_files_are_unknown(desk: Desk, talk: Talk) -> None:
+    desk.add("Kran")
+    assert "Dateien: unbekannt" in talk.reads("karte", nummer=1)

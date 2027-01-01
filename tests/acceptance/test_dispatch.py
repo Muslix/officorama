@@ -186,6 +186,8 @@ def test_the_lead_puts_a_card_back_and_it_goes_out_after_the_one_it_needs(
     until_out(page, app, {20: "Coder"})
     expect(card(page, 20)).to_contain_text("Prüft: Kevin")
     assert {each["id"]: each["zustand"] for each in people(page, app)}[INDUSTRY] == "frei"
+    # Karte 26 wartet nur, weil 20 dieselbe Datei ändert, und ginge danach vor 18 hinaus.
+    meanwhile(page, app, "karten/26/verschieben", {"spalte": "ideen"})
     # Der Nutzer urteilt selbst: Die ungelesene Nachricht kommt zurück. Auf den Hauptbranch will er
     # nicht warten und nimmt die Voraussetzungen weg, erst dann geht 18 hinaus.
     meanwhile(page, app, "karten/20/verschieben", {"spalte": "fertig"})
@@ -244,4 +246,44 @@ def test_the_team_says_who_checks_along(page: Page, app: App, errors: list[str])
     expect(checks("Grafik")).not_to_be_checked()
     expect(checks("Leveldesign")).to_be_checked()
     fits(page)
+    assert errors == []
+
+
+def test_cards_for_the_same_file_go_out_one_after_the_other(
+    page: Page, app: App, errors: list[str]
+) -> None:
+    """Die zweite erst, wenn die erste fertig ist, die dritte schon vorher (ADR 0091)."""
+    page.goto(app.demo_at(120))
+    tasks(page)
+    expect(card(page, 26)).to_contain_text("Wartet: Karte 20 ändert game/hafen/lampen.gd")
+    expect(card(page, 18).get_by_text("Dateien unbekannt")).to_be_visible()
+    expect(card(page, 26).get_by_text("Dateien unbekannt")).to_be_hidden()
+    # Sonst bekäme Leveldesign eine davon: In der angehaltenen Vorführung bekommt jeder nur eine.
+    for number, column in ((18, "ideen"), (26, "ideen"), (20, "fertig")):
+        meanwhile(page, app, f"karten/{number}/verschieben", {"spalte": column})
+    lock, radio = "game/hafen/schleuse.gd", "game/schiffe/funk.gd"
+    cards = (("Schleuse", "Coder", lock), ("Tor", "Leveldesign", lock), ("Funk", "Coder", radio))
+    for name, role, file in cards:
+        about = {"titel": name, "fuer": {"name": role}, "dateien": [file]}
+        meanwhile(page, app, "karten", {"spalte": "als_naechstes", **about})
+    first, second, third = (27, 28, 29)
+    meanwhile(page, app, f"karten/{first}/verschieben", {"spalte": "in_arbeit"})
+    meanwhile(page, app, "zustellen", {"an": True, "zugleich": 20, "woche": 100})
+    until_out(page, app, {third: "Coder"})
+    waits = f"Wartet: Karte {first} ändert {lock}"
+    expect(card(page, second)).to_contain_text(waits)
+    fits(page)
+    title(page, second).click()
+    detail = page.locator("#tasks .kanban").get_by_role("complementary")
+    expect(detail).to_contain_text(waits)
+    detail.get_by_text("Verlauf", exact=True).click()
+    expect(detail.locator(".history")).to_contain_text("jemand dieselben Dateien ändert")
+    fits(page)
+    # Leveldesign ist die ganze Zeit frei.
+    assert {each["id"]: each["zustand"] for each in people(page, app)}[INDUSTRY] == "frei"
+    assert out(page, app) == {third: "Coder"}
+    for column in ("pruefen", "fertig"):
+        meanwhile(page, app, f"karten/{first}/verschieben", {"spalte": column})
+    until_out(page, app, {third: "Coder", second: "Leveldesign"})
+    expect(card(page, second)).not_to_contain_text("Wartet")
     assert errors == []

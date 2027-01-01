@@ -8,6 +8,7 @@ from enum import StrEnum
 from officorama.board.application.answers import letter
 from officorama.board.domain.dispatch import Out, Ready
 from officorama.board.domain.handing_over import Handed
+from officorama.board.domain.same_files import Obstacles
 from officorama.board.domain.tally import EMPTY, CardInBrief, Tally
 from officorama.buero.domain.branches import GitInBrief, in_brief
 from officorama.buero.domain.catching_up import Turn
@@ -24,6 +25,7 @@ from officorama.buero.domain.dispatching import (
     halt,
     is_free,
     next_for,
+    stopping,
 )
 from officorama.buero.domain.freshening import Freshness, freshness_of
 from officorama.buero.domain.handovers import Handover, by_role, handover_of
@@ -67,6 +69,7 @@ from officorama.buero.domain.relieving import Progress, progress_of
 from officorama.buero.domain.replying import undeliverable
 from officorama.buero.domain.returning import done_since
 from officorama.buero.domain.roles import only_names_role
+from officorama.buero.domain.same_files import FileWait, waits_in, work_in
 from officorama.buero.domain.spending import (
     Consumption,
     Former,
@@ -151,6 +154,9 @@ class Member:
     """Ob das Büro ihr `next_card` von selbst zustellt, wenn nichts es anhält."""
     held_up_by: int | None = None
     """Die verwaiste Karte ihrer Rolle, wegen der `next_card` nicht von selbst kommt."""
+    next_collides: Obstacles = ()
+    """Wer gerade dieselben Dateien ändert wie `next_card`. Auch deshalb kommt sie nicht von
+    selbst."""
     delivered: Out | None = None
     """Die hat ihr das Büro zugestellt, und sie hat noch nichts damit getan."""
 
@@ -211,6 +217,8 @@ class OfficeState:
     """Zu jeder Karte unter „Prüfen“, wer sie prüft oder auf wen sie wartet."""
     orphans: tuple[Orphan, ...] = ()
     """Karten in Arbeit bei jemandem, der nicht mehr da ist."""
+    file_waits: tuple[FileWait, ...] = ()
+    """Karten, deren Dateien gerade jemand ändert."""
 
     @property
     def founded(self) -> bool:
@@ -466,6 +474,12 @@ def _office(
     team_here = crew_in(office.id, here)
     free = {each.id for each in here if board and is_free(each, board, readings.helpers, at)}
     orphans = readings.orphans(office.id)
+    work = work_in(office, checkout, here)
+    ready = board.dispatch.ready if board else ()
+
+    def collides(person: Person, card: Ready) -> Obstacles:
+        return stopping(card, person.id, board.dispatch, work) if board else ()
+
     members = tuple(
         Member(
             person,
@@ -495,15 +509,18 @@ def _office(
                 board,
                 at,
                 helpers := helpers_of(person, readings.helpers),
+                [card.number for card in ready if collides(person, card)],
             ),
             shared_work=shared_work(person, together),
             helpers=helpers,
             next_card=(
-                following := next_for(person, board, team_here, office.dispatch.spared)
+                following := next_for(person, board, team_here, office.dispatch.spared, work)
                 if board and person.id in free
                 else None
             ),
+            next_collides=(stopped := collides(person, following) if following else ()),
             comes_alone=following is not None
+            and not stopped
             and comes_alone(following, person, readings.passed.get(person.id))
             and holding_up(person.role, orphans) is None,
             held_up_by=holding_up(person.role, orphans) if following else None,
@@ -556,6 +573,9 @@ def _office(
         drift=drift(board, team.leftover.sheet) if team and board else NONE,
         checks=checks_of(board.dispatch, team_here, office.dispatch.spared, free) if board else (),
         orphans=orphans,
+        file_waits=waits_in(board.dispatch, team_here, work, office.dispatch.spared)
+        if board
+        else (),
     )
 
 

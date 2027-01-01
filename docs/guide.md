@@ -73,7 +73,7 @@ Press `A` or click the board on the wall. Cards move from **Ideas** through **Up
 - **You** write cards, answer questions and decide on ideas. One sentence is enough; the lead fills in the rest and assigns it.
 - **Sessions** work on the board through tools the office gives them: take a card, report, hand it in with evidence, ask you, write a handover.
 - **Handovers** stay on the card. A fresh session with the same role reads them and carries on.
-- **"Next task by itself"** gives a free person the next card for their role. It is off until you switch it on, never starts a session, and has limits for how many work at once and for your weekly limit.
+- **"Next task by itself"** gives a free person the next card for their role. It is off until you switch it on, never starts a session, and has limits for how many work at once and for your weekly limit. Cards for the same files go out one after the other: the second one waits and says which card or branch it waits for. Name the files on a card, or it says "Files unknown" and waits for nobody.
 
 Everything is in one database on your PC, backed up by itself. Under "Backup" you can put a readable copy into your project.
 

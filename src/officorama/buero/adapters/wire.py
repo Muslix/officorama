@@ -7,6 +7,7 @@ from officorama.board.domain.actors import TESTERS
 from officorama.board.domain.card import Column
 from officorama.board.domain.dispatch import Out, Ready
 from officorama.board.domain.guidelines import in_force
+from officorama.board.domain.same_files import Obstacles
 from officorama.board.domain.tally import Tally
 from officorama.buero.adapters.wire_queue import queue_as_json
 from officorama.buero.application.taking_over import still_in_files
@@ -336,7 +337,9 @@ def _member(member: Member, say: Say) -> Json:
         "heimweg": _homeward(member.homeward, say) if member.homeward else None,
         "ueberschneidungen": [_shared_work(shared, say) for shared in member.shared_work],
         "helfer": [_helper(helper, say) for helper in member.helpers],
-        "naechste_karte": _next_card(member.next_card, member.comes_alone, member.held_up_by)
+        "naechste_karte": _next_card(
+            member.next_card, member.comes_alone, member.held_up_by, member.next_collides
+        )
         if member.next_card
         else None,
         "zugestellt": _delivered(member.delivered) if member.delivered else None,
@@ -370,16 +373,33 @@ def _dispatch(state: OfficeState) -> Json:
             }
             for orphan in state.orphans
         ],
+        "dateien": [
+            {"nummer": each.number, "belegt": _taken(each.obstacles)} for each in state.file_waits
+        ],
     }
 
 
-def _next_card(card: Ready, comes_alone: bool, held_up_by: int | None) -> Json:
+def _taken(obstacles: Obstacles) -> list[Json]:
+    return [
+        {
+            "karte": each.card,
+            "branch": each.branch,
+            "worktree": each.worktree,
+            "dateien": list(each.files[:SHOWN]),
+            "weitere": len(each.files[SHOWN:]),
+        }
+        for each in obstacles
+    ]
+
+
+def _next_card(card: Ready, comes_alone: bool, held_up_by: int | None, collides: Obstacles) -> Json:
     return {
         "nummer": card.number,
         "titel": card.title,
         "pruefen": card.checking,
         "von_selbst": comes_alone,
         "haelt_auf": held_up_by,
+        "belegt": _taken(collides),
     }
 
 

@@ -32,6 +32,8 @@ class Work:
     open: Files = frozenset()
     """Was nicht committet ist. Ein neuer Ordner steht darin nur mit seinem Namen und `/`."""
     committed: Files = frozenset()
+    folders: Files = frozenset()
+    """Neue Ordner, in die niemand hineinsah, weil anderswo nichts darin liegt."""
 
     @property
     def files(self) -> Files:
@@ -46,20 +48,24 @@ class Overlaps:
         """Was Git über zwei Commits sagt, gilt für immer. Gemerkt ist, was zuletzt gefragt war."""
         self._before: dict[tuple[str, ...], str] = {}
 
-    def among(self, main: str | None, works: Sequence[Work]) -> tuple[Overlap, ...]:
-        """`main` ist der letzte Commit des Hauptbranches; ohne ihn zählt nur Uncommittetes."""
+    def looked_at(self, main: str | None, works: Sequence[Work]) -> list[Work]:
+        """Mit dem, was jeder geändert hat. Gehört vor `among`. `main` ist der letzte Commit des
+        Hauptbranches; ohne ihn zählt nur Uncommittetes."""
         self._before, self._answers = self._answers, {}
         if main:
             works = [replace(work, committed=self._committed(main, work.tip)) for work in works]
-        works = [
+        return [
             self._closer(work, frozenset[str]().union(*(o.files for o in works if o is not work)))
             for work in works
         ]
+
+    def among(self, main: str | None, works: Sequence[Work]) -> tuple[Overlap, ...]:
+        """`works` kommen aus `looked_at`."""
         found = (self._overlap(main, one, other) for one, other in combinations(works, 2))
         return tuple(each for each in found if each.conflicts or each.uncommitted)
 
     def taken(self, main: str, tip: str) -> Taken | None:
-        """Ob alles davon im Hauptbranch steht. Fragt nichts, was `among` nicht schon weiß."""
+        """Ob alles davon im Hauptbranch steht. Fragt nichts, was `looked_at` nicht schon weiß."""
         fork = self._fork(main, tip)
         if fork == tip:
             return Taken.MERGED
@@ -115,7 +121,8 @@ class Overlaps:
         return conflicts if tree else None
 
     def _closer(self, work: Work, elsewhere: Files) -> Work:
-        """Sieht genauer hin, wenn etwas Uncommittetes auch anderswo geändert ist."""
+        """Sieht in neue Ordner genauer hin, wenn auch anderswo etwas darin liegt. Was nur ein
+        Merge hereinholt, hat hier niemand geändert."""
         folders = [
             path
             for path in work.open
@@ -124,9 +131,10 @@ class Overlaps:
         files = frozenset(path for path in work.open if not path.endswith("/"))
         if work.strand.worktree and folders:
             files |= self._inside(Path(work.strand.worktree), folders)
-        if work.strand.worktree and files & elsewhere:
+        if work.strand.worktree and files:
             files -= self._merged_in(Path(work.strand.worktree))
-        return replace(work, open=files)
+        unopened = frozenset(path for path in work.open if path.endswith("/")) - set(folders)
+        return replace(work, open=files, folders=unopened)
 
     def _inside(self, worktree: Path, folders: Iterable[str]) -> Files:
         try:

@@ -272,7 +272,7 @@ ganz normales Büro ohne Aufgabenwand oder ohne Commits.
 `name` darf fehlen, dann gilt der Name des Ordners, ebenso `wandfarbe`, dann gilt eine, die noch kein Büro hat. Die Kennung eines Büros ergibt sich aus dem Ordner: Schließen und wieder eröffnen ergibt dasselbe Büro. Versteht das Programm die Datei
 nicht, sagt es das, zeigt die zuletzt bekannten Büros und überschreibt sie nicht. Andere Einträge darin bleiben beim Speichern stehen, auch innerhalb eines Büros. Was sonst darin steht: 3.15. `"sprache": "en"` steht bei einem Büro nur, wenn dort nicht Deutsch gilt (4).
 
-`gemeinsame_dateien` darf bei einem Büro dabeistehen und nennt, was dort alle ständig ändern und darum keine Überschneidung ist (3.4), etwa `["docs/team/", "docs/STATUS.md"]`. Genau das gilt auch, wenn
+`gemeinsame_dateien` darf bei einem Büro dabeistehen und nennt, was dort alle ständig ändern und darum keine Überschneidung ist (3.4) und keine Karte aufhält (8), etwa `["docs/team/", "docs/STATUS.md"]`. Genau das gilt auch, wenn
 der Eintrag fehlt oder nicht zu verstehen ist; wer ihn setzt, ersetzt die Liste ganz, `[]` heißt keine Ausnahme. Ein `/` am Ende meint den Ordner mit allem darin, `*` steht für alles, ein Name ohne `/` gilt in jedem Ordner, Groß- und Kleinschreibung ist egal.
 
 Hat der Nutzer Modell und Aufwand gewählt (Abschnitt 4), steht beim Büro zusätzlich `"modelle": {"alle": {"modell": "opus", "aufwand": "high"}, "rollen": {"Spiel": {"modell": "sonnet", "aufwand": "medium"}}}`. Was fehlt oder nicht zu verstehen
@@ -414,7 +414,7 @@ es darauf an, ob sie committet ist:
   Ordner außerhalb des Projekts, den es danach nicht mehr gibt. Kann Git es nicht sagen, zählt die gemeinsame Datei.
 - **Mindestens auf einer Seite uncommittet:** Es zählt dieselbe Datei, aber nur, solange auf beiden Seiten eine Sitzung läuft, im Worktree oder im Hauptordner.
 
-Umbenanntes zählt mit altem und neuem Namen. Nicht zählt, was in `main` schon genauso dasteht, was ein Branch von dem hat, auf dem er aufbaut, was alle ständig ändern (`gemeinsame_dateien`, 3) und
+Karten an denselben Dateien stellt das Büro von selbst nacheinander zu (8). Umbenanntes zählt mit altem und neuem Namen. Nicht zählt, was in `main` schon genauso dasteht, was ein Branch von dem hat, auf dem er aufbaut, was alle ständig ändern (`gemeinsame_dateien`, 3) und
 was außerhalb des Ordners des Büros liegt. Heißt der Hauptbranch `master`, gilt der; gibt es keinen von beiden, zählt nur Uncommittetes. Am 28.12.2026 traf das in einem echten Projekt auf zwei Branches zu, mit fünf Dateien.
 
 **Die Git-Ansicht** ([ADR 0041](adr/0041-git-ansicht.md)) zeigt links die Branches dieses Rechners, rechts den Verlauf. Sie fragt Git erst, wenn der Nutzer sie öffnet, und wieder, wenn sich dort etwas bewegt hat; geschlossen
@@ -997,12 +997,14 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
       "helfer": [{"id": "…", "art": "codex | unteragent", "name": "Codex", "auftrag": "Fasse die Lichter je Straße zusammen.",
                   "stand": "arbeitet | fertig | gescheitert | abgebrochen", "taetigkeit": "liest | schreibt | fuehrt_aus | denkt | nichts",
                   "satz": "Führt godot aus", "seit": "…", "beendet": "…", "tokens": 1861400}],
-      "naechste_karte": {"nummer": 18, "titel": "…", "pruefen": false, "von_selbst": true, "haelt_auf": 12},
+      "naechste_karte": {"nummer": 18, "titel": "…", "pruefen": false, "von_selbst": true, "haelt_auf": 12,
+        "belegt": [{"karte": 12, "branch": null, "worktree": null, "dateien": ["game/hafen/kran.gd"], "weitere": 0}]},
       "zugestellt": {"nummer": 18, "seit": "…"}
     }],
     "zustellen": {"an": false, "zugleich": 4, "woche": 90, "halt": "aus | feierabend | wochenlimit | voll", "unterwegs": [18],
       "pruefungen": [{"nummer": 20, "stand": "prueft | wartet | niemand", "wer": ["Tester"], "tester": true, "tester_baute": false, "beschaeftigt": true}],
-      "verwaist": [{"nummer": 12, "hatte": "Spiel", "an": [{"id": "…", "name": "Spiel"}]}]},
+      "verwaist": [{"nummer": 12, "hatte": "Spiel", "an": [{"id": "…", "name": "Spiel"}]}],
+      "dateien": [{"nummer": 25, "belegt": [{"karte": 12, "branch": null, "worktree": null, "dateien": ["game/hafen/kran.gd"], "weitere": 0}]}]},
     "schlange": {"von_selbst": true, "halt": "von_hand | hauptbranch_rot | abgelehnt | geschuetzt | feierabend | hold", "satz": "…", "bei": 8,
       "laeuft": {"karte": 9, "titel": "…", "branch": "karte-9-container", "schritt": "holt | fuehrt_zusammen | prueft | prueft_haupt | pusht", "seit": "…", "von_selbst": true},
       "wartet": [{"karte": 10, "titel": "…", "branch": "karte-10-laden", "fehlt": "…"}], "dauerte": 240},
@@ -1079,6 +1081,7 @@ oder Rolle: Nach `/clear` und Umbenennen ist es noch dieselbe. Wen das Büro sta
   jetzt bekommen; sie steht nur bei jemandem, der frei ist. `von_selbst` ist `false`, wenn das Büro sie ihr auch ohne `halt` nicht zustellt (8): Dann gibt es den Knopf. **`zugestellt`** ist die Karte, die ihr das Büro gab, solange sie noch nichts damit getan hat.
   **`pruefungen`** nennt jede Karte unter „Prüfen“: wer sie hat (`prueft`), wer sie bekommen könnte (`wartet`) oder dass niemand da ist. `tester`: Es ist der Tester. `tester_baute`: Ein Tester hat daran gebaut, und kein anderer kann. `beschaeftigt`: Von denen in `wer` hat gerade keiner Zeit.
   **`verwaist`** nennt jede Karte in Arbeit bei jemandem, der nicht mehr da ist (8): `hatte` ist sein Name, `an`, wem der Nutzer sie geben kann, leer, wenn mit dieser Rolle niemand da ist oder gerade jemand startet. `haelt_auf` bei `naechste_karte` ist die verwaiste Karte, wegen der sie nicht von selbst kommt, sonst `null`.
+  **`dateien`** nennt jede Karte unter „Als Nächstes“, die wartet, weil jemand dieselben Dateien ändert (8). `belegt` sagt, wer: eine `karte`, sonst ein `branch`, sonst der Name eines `worktree`, in dem keiner liegt; ist alles `null`, liegt es uncommittet im Hauptordner. `dateien` sind höchstens fünf, `weitere` zählt den Rest. Bei `naechste_karte` ist `belegt` leer, wenn die Person damit niemandem in die Quere kommt.
 - **`schlange`** ist die Merge-Schlange (3.4), `null`, wenn das Büro nichts von selbst zusammenführt und auch nichts läuft. `halt` sagt, warum nichts beginnt, `satz` dasselbe in Worten, `bei` die Karte, an der es sich zeigte; `null` heißt: Es geht.
   `laeuft` ist auch nach einem Klick da, dann mit `von_selbst` `false`. `wartet` steht in der Reihenfolge, in der sie drankommen; `fehlt` ist `null`, wenn es losgehen kann. `dauerte` sind die Sekunden des letzten, das fertig wurde, seit das Büro läuft.
 - **`prueft_mit`** bei einer Rolle: ob sie Karten prüft, wenn der Tester nicht kann. Beim Prüfer immer `nie`, beim Tester `null`.
@@ -1297,7 +1300,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
     "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
     "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
     "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
-    "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
+    "ohne_dateien": false, "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2
   }],
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
@@ -1345,7 +1348,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
   "hat": {"id": "…", "name": "Kevin", "rolle": "Spiel"}, "gebaut_von": [{"id": "…", "name": "Kevin", "rolle": "Spiel"}],
   "braucht": [11], "wartet_auf": [11], "nur_bei": [{"nummer": 11, "antworten": ["Ja"], "stand": "offen | frei | andere_antwort | eigene_worte | ausgeblendet | keine_frage", "antwort": "…"}],
   "abgegeben": {"commit": "9f3c1e07…", "branch": "agent/karte-12", "stand": "offen | konflikt | im_hauptbranch | kommt_nicht | unbekannt", "dateien": ["game/hafen/kran.gd"]},
-  "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2,
+  "ohne_dateien": false, "wieder_offen": 1, "war_fertig": 1, "fassung": 2, "bisher": "5a", "ausgeblendet": false, "entschieden": "spaeter | nein | zurueckgestellt", "zurueckgestellt_weil": "…", "auftrag": 2,
   "beschreibung": "…", "dateien": ["game/hafen/kran.gd"], "nutzen": "…", "aufwand": "klein | mittel | gross", "erster_schritt": "…",
   "fragen": [{
     "nummer": 11, "frage": "Bei Sturm offen?", "hintergrund": "…", "antworten": ["Ja", "Nein"], "empfehlung": "Ja", "karte": 12,
@@ -1358,7 +1361,7 @@ mehr da. 422: leer oder länger als 40 Zeichen. 503: Es ließ sich nicht speiche
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]}],
   "verlauf": [{
     "zeit": "…", "wer": {"id": "…", "name": "Tester", "rolle": "Tester"},
-    "was": "angelegt | geaendert | eingeplant | zurueckgestellt | spaeter | abgelehnt | zurueckgenommen | geordnet | priorisiert | verteilt | genommen | zurueckgegeben | zum_pruefen | gut | wieder_offen | ausgeblendet | eingeblendet | uebergabe | weitergegeben | zugestellt | liegen_geblieben | zustellung_zurueckgenommen | pruefung_erledigt | an_leitung | frei_geworden | freigabe_weg | freigabe_da | auftrag | wiederhergestellt | zusammengefuehrt | nicht_zusammengefuehrt | erneut_pruefen | hauptbranch",
+    "was": "angelegt | geaendert | eingeplant | zurueckgestellt | spaeter | abgelehnt | zurueckgenommen | geordnet | priorisiert | verteilt | genommen | zurueckgegeben | zum_pruefen | gut | wieder_offen | ausgeblendet | eingeblendet | uebergabe | weitergegeben | zugestellt | liegen_geblieben | zustellung_zurueckgenommen | pruefung_erledigt | an_leitung | dateien_belegt | dateien_frei | frei_geworden | freigabe_weg | freigabe_da | auftrag | wiederhergestellt | zusammengefuehrt | nicht_zusammengefuehrt | erneut_pruefen | hauptbranch",
     "text": "…", "vorher": {}, "dateien": ["art/kran.webp"],
     "medien": [{"id": "…", "name": "kran.webp", "art": "bild | klang | film", "geaendert": "…", "geschrieben": ["art/kran.webp"], "neuer": false, "fehlt": false}]
   }],
@@ -2303,6 +2306,9 @@ Alles, was etwas auslöst, geschieht nur auf Knopfdruck des Nutzers. Zwei Ausnah
   - **Was unter „Prüfen“ liegt,** bekommt der Tester (auch die Rolle „Test“). Erreicht das Büro keinen, der nicht selbst daran gebaut hat, prüft jemand anderes, die Leitung nur, wenn es sonst niemand kann. Arbeitet der Tester gerade, wartet sie auf ihn.
     Welche Rollen dann mitprüfen, wählt der Nutzer in der Ansicht „Team“, voreingestellt alle.
   - **Erst, was liegen blieb:** Hängt eine Karte einer Rolle noch bei einer Sitzung, die nicht mehr da ist (3.9), bekommt niemand mit dieser Rolle von selbst eine neue, auch nicht zum Prüfen. In der Karte der Person steht, welche es ist. „Nächste Karte geben“ geht trotzdem. Andere Rollen betrifft es nicht.
+  - **Karten an denselben Dateien gehen nacheinander hinaus.** Ändert eine laufende Karte, eine beim Prüfen oder ein Branch, der noch nicht im Hauptbranch ist, gerade eine der Dateien, wartet die Karte, und die nächste passende geht hinaus. Es zählt, was an den Karten steht (Dateien, Ordner, Muster), und was Git sieht, Umbenanntes mit beiden Namen. `gemeinsame_dateien` (3) zählen nicht, der eigene Branch dessen, der sie bekäme, auch nicht, und wer prüft, wartet nie. Sitzt dort noch jemand mit einer Karte in Arbeit oder beim Prüfen, etwa im Hauptordner, zählt das Uncommittete in diesem Ordner. An der Karte steht „Wartet: Karte 28 ändert game/hafen/kran.gd“, ohne Karte der Branch, ohne beides der Ordner.
+    Steht an einer Karte keine Datei, geht sie hinaus, und an ihr steht „Dateien unbekannt“, bis sie fertig ist. „Nächste Karte geben“ geht trotzdem, mit demselben Hinweis am Knopf und in der Nachricht, und nimmt zuerst eine, die niemandem in die Quere kommt. Auch „Dafür jemanden starten“ geht, mit dem Hinweis im Auftrag. Wer eine Karte selbst nimmt, liest denselben Hinweis in der Antwort. Was Git sieht, erfährt das Werkzeug vom offenen Büro; ist es länger als zehn Minuten zu, zählt dort nur, was am Board steht.
+    Wartet eine länger als vier Stunden nur deswegen, geht sie an die Leitung. Verteilt die sie neu, wartet sie darauf nicht noch einmal. Ist der Schalter aus, im Feierabend und am Wochenlimit zählt die Zeit nicht. Warum so: [ADR 0091](adr/0091-dieselben-dateien.md).
   - **Der Prüfer bekommt nie eine Karte,** weder zum Bauen noch zum Prüfen, auch nicht auf Knopfdruck: Er misst zum Rückblick und soll vorher an nichts mitgearbeitet haben. Darum lässt sich auch keine an ihn verteilen: Seite, `anlegen` und `ordnen` lehnen es ab und sagen, warum. Hängt von früher noch eine für ihn am Board, gilt sie als nicht verteilt und liegt wieder bei der Leitung; ebenso, wenn eine Rolle in „Prüfer“ umbenannt wird, er jemanden ablöst oder eine Karte, die er baute, vom Zusammenführen zurückkommt. Ist eine Karte für eine bestimmte Person, zählt deren Rolle, nicht ihr Name: Ist oder wird sie Prüfer, nimmt das offene Büro ihr nach wenigen Sekunden ab, was unter „Als Nächstes“ für sie liegt, auch ohne „Nächste Aufgabe von selbst“, und es steht im Verlauf. Woran sie schon arbeitet, behält sie. Selbst nehmen darf er eine, die noch niemandem gehört. Warum so: [ADR 0064](adr/0064-wer-prueft-und-wer-zurueckholt.md).
   - **Niemand prüft umsonst:** Urteilt jemand anderes, während eine Karte zum Prüfen zugestellt ist, nimmt das Büro die ungelesene Nachricht zurück. Ist sie gelesen, kommt ein Hinweis, dass es erledigt ist, ohne jemanden zu wecken.
   - **Grenzen,** einstellbar: Höchstens vier arbeiten zugleich, und ab 90 % des Wochenlimits geht nichts mehr hinaus. Die Zahl steht nur hier: Die Leitung liest sie im Einstieg und erfährt jede Änderung als stillen Hinweis. Ist das Limit unbekannt, hält es nichts auf, und das steht dann beim Schalter. Ab dem Klick auf „Feierabend“ ruht es, auch über Nacht und nach einem Neustart, bis der Nutzer

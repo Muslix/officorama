@@ -70,6 +70,7 @@ from officorama.buero.application.slimming import Slimming
 from officorama.buero.application.speech import Speech
 from officorama.buero.application.squadding import Squadding
 from officorama.buero.application.starting import Starting
+from officorama.buero.application.surveying import Surveying
 from officorama.buero.application.templating import Templating
 from officorama.buero.application.trailing import Trailing
 from officorama.buero.application.versioning import Versioning
@@ -252,6 +253,7 @@ class Building:
         self._shown: State | None = None
         self._shown_at = 0.0
         self._listeners: set[asyncio.Queue[State | Event | None]] = set()
+        self.surveying = Surveying(self._readings, sources.work, now) if sources.work else None
         self._equip(sources, now)
 
     def _equip(self, sources: Sources, now: Callable[[], datetime]) -> None:
@@ -676,8 +678,7 @@ class Building:
                 self.starting,
                 sources.delivering,
                 sources.grounds,
-                lambda: self._people.value,
-                lambda: self._teams.value,
+                self._readings,
                 self._board_changed,
             )
             if sources.delivering and sources.grounds
@@ -764,14 +765,21 @@ class Building:
         )
         if self.arriving:
             yield self._distribute(self.arriving.look)
-        if self.trailing:
-            yield self._keep_up(partial(self._follow_main, self.trailing))
+        yield from self._duties_after_git()
         if self.joining:
             yield self._resume(self.joining)
         if self.queueing:
             yield self._queue(self.queueing)
         if self._witness:
             yield self._keep_record(self._witness)
+
+    def _duties_after_git(self) -> Iterator[Coroutine[Any, Any, None]]:
+        if self.trailing:
+            what = "Hauptbranch einholen"  # kein Text: Steht nur im Protokoll.
+            yield self._keep_up(partial(self._follow_main, self.trailing), what)
+        if self.surveying:
+            what = "Wer welche Dateien ändert"  # kein Text: Steht nur im Protokoll.
+            yield self._keep_up(self.surveying.look, what)
 
     def state(self) -> State:
         sources = {feed: feed.status(self._pace.stalled) for feed in self._feeds}
@@ -1103,7 +1111,11 @@ class Building:
         while True:
             await asyncio.sleep(self._pace.dispatch)
             needed = (self._offices, self._people, self._tallies)
-            if not all(feed.current for feed in needed) or not self._limits.answered.is_set():
+            # Ohne das Git von jetzt ginge gleich nach dem Start hinaus, was noch warten soll.
+            once = (self._limits, self._checkouts)
+            if not all(feed.current for feed in needed) or not all(
+                feed.answered.is_set() for feed in once
+            ):
                 continue
             try:
                 if await asyncio.to_thread(dispatching.tend):
@@ -1149,13 +1161,12 @@ class Building:
             if each:
                 each.tend()
 
-    async def _keep_up(self, work: Callable[[], None]) -> None:
+    async def _keep_up(self, work: Callable[[], None], what: str) -> None:
         """Wie `_dispatch`, nur mit frischen Angaben."""
         failure: str | None = None
         while True:
             await asyncio.sleep(self._pace.dispatch)
             if all(feed.current for feed in (self._offices, self._people, self._checkouts)):
-                what = "Hauptbranch einholen"  # kein Text: Steht nur im Protokoll.
                 failure = await self._tried(work, what, failure)
 
     async def _publish(self) -> None:

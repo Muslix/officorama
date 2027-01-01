@@ -30,6 +30,7 @@ from officorama.git.domain.repository import (
     Repository,
     Strand,
     Taken,
+    Touched,
     Worktree,
 )
 from officorama.git.ports.project import Project, UnreadableError
@@ -134,8 +135,8 @@ class GitProject(Project):
             self._known = (signs, history)
         history = self._known[1]
         changed = {place: self._changed(place, places) for place in places}
-        works = _works(changed, history.unmerged, main)
         base = found.tips[main] if main else None
+        works = self._overlaps.looked_at(base, _works(changed, history.unmerged, main))
         overlaps = self._overlaps.among(base, works)
 
         def taken(tip: str) -> Taken | None:
@@ -163,6 +164,13 @@ class GitProject(Project):
                 for conflicts in (below(inner, found.conflicts),)
                 for uncommitted in (below(inner, found.uncommitted),)
                 if conflicts or uncommitted
+            ),
+            touched=tuple(
+                Touched(work.strand, committed, uncommitted)
+                for work in works
+                for committed in (frozenset(below(inner, [*work.committed])),)
+                for uncommitted in (frozenset(below(inner, [*work.open, *work.folders])),)
+                if committed or uncommitted
             ),
             branches=branches_in(found, history.unmerged, taken),
             sign=found.sign,

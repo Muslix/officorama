@@ -60,7 +60,12 @@ class What(StrEnum):
     SPARED = "pruefung_erledigt"
     """`who` hatte sie zum Prüfen und erfuhr vom Büro, dass schon jemand anderes geurteilt hat."""
     TO_LEAD = "an_leitung"
-    """Sie blieb zu oft liegen oder kam zu oft zurück."""
+    """Sie blieb zu oft liegen oder kam zu oft zurück. Mit `text` wartete sie zu lange auf diese
+    Dateien."""
+    HELD_BACK = "dateien_belegt"
+    """Sie wäre hinausgegangen, aber jemand ändert gerade dieselben Dateien. `text` nennt sie."""
+    LET_GO = "dateien_frei"
+    """Darauf wartet sie nicht mehr."""
     FREED = "frei_geworden"
     """Sie wartet auf nichts mehr. `text` nennt die Nummer, die zuletzt fertig wurde."""
     REVOKED = "freigabe_weg"

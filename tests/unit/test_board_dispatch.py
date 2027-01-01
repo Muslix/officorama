@@ -136,7 +136,7 @@ def test_who_takes_it_ends_the_delivery(round_: Round) -> None:
     number = round_.desk.add()
     round_.deliver(number)
     round_.board.take("hafen", number, GAME)
-    assert round_.now == Dispatch()
+    assert (round_.ready, round_.now.out) == ([], ())
     assert not round_.left(number)
     assert not round_.withdrawn(number)
 

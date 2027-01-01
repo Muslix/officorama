@@ -4,7 +4,7 @@ Alles kommt aus dem Stand, gemerkt wird nur, was das Büro tat (docs/adr/0042). 
 stehen so in der Schnittstelle (docs/spec.md, Abschnitt 5).
 """
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
@@ -96,8 +96,10 @@ def freshness_of(
     board: Tally | None,
     now: datetime,
     helpers: Iterable[Helper] = (),
+    stopped: Collection[int] = (),
 ) -> Freshness | None:
-    """`people` sind die des Büros, `helpers` ihre. `None`, wenn es nichts zu sagen gibt."""
+    """`people` sind die des Büros, `helpers` ihre. `None`, wenn es nichts zu sagen gibt. `stopped`
+    sind Karten, mit denen sie gerade jemandem in die Quere käme."""
     helped = any(each.stage is HelperStage.WORKING for each in helpers)
     noted = person.fresh
     done = _finished(person, board)
@@ -114,7 +116,7 @@ def freshness_of(
             missing = tuple(
                 _missing(person, people, office, checkouts, roles, board, done, helped=helped)
             )
-            next_ = _next(person, board, done)
+            next_ = _next(person, board, done, stopped)
             return replace(
                 found,
                 missing=missing,
@@ -125,7 +127,7 @@ def freshness_of(
             return found
     if not (done or (leads and _is_large(person, office))):
         return None
-    next_ = _next(person, board, done)
+    next_ = _next(person, board, done, stopped)
     found = Freshness(
         Stage.READY,
         done and done.number,
@@ -303,13 +305,15 @@ def _unclear(
     return sentence("relief.changes_of_others", count=others) if others else None
 
 
-def _next(person: Person, board: Tally | None, done: Finished | None) -> Coming | None:
+def _next(
+    person: Person, board: Tally | None, done: Finished | None, stopped: Collection[int]
+) -> Coming | None:
     """Was für sie bereitliegt, zuerst, was von ihr zurückkam. Was schon zu jemand anderem
     unterwegs ist, das zählt nicht: Nie arbeiten zwei an derselben Karte."""
     if board is None or is_examiner(person.role):
         return None  # Der Prüfer bekommt nie von selbst eine (ADR 0064).
     me = Actor(person.id, person.name, person.role)
-    away = {out.number for out in board.dispatch.out if out.to.id != person.id}
+    away = {out.number for out in board.dispatch.out if out.to.id != person.id} | {*stopped}
     mine = [card for card in board.coming if card.meant_for.means(me) and card.number not in away]
     back = (card for card in mine if done and card.number == done.number)
     return next(back, mine[0] if mine else None)

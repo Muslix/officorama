@@ -34,7 +34,7 @@ def test_a_click_on_each_board_shows_it_large_with_the_whole_text(
     expect(tasks).to_be_focused()
     expect(page.locator("#office")).to_be_hidden()
     expect(tasks.locator(".lane h3")).to_have_text(
-        ["Fragen2", "Ideen3", "Als Nächstes3", "In Arbeit5", "Prüfen1", "Fertig3"]
+        ["Fragen2", "Ideen3", "Als Nächstes4", "In Arbeit5", "Prüfen1", "Fertig3"]
     )
     expect(tasks).to_contain_text("Der Kran hält die Kiste auch über dem Wasser")
     page.keyboard.press("Escape")
