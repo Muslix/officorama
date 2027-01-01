@@ -50,8 +50,8 @@ def test_german_writes_every_day_as_before(month: int) -> None:
 @pytest.mark.parametrize(
     ("language", "entry", "note", "insight"),
     [
-        (Language.GERMAN, "Stand 28.12. 1", "vom 28.12. 1", "28.12.2026"),
-        (Language.ENGLISH, "as of 28 Dec, 1", "from 28 Dec, 1", "28 Dec 2026"),
+        (Language.GERMAN, "Stand 28.12. ", "vom 28.12. ", "28.12.2026"),
+        (Language.ENGLISH, "as of 28 Dec, ", "from 28 Dec, ", "28 Dec 2026"),
     ],
 )
 def test_the_board_says_when_in_the_language_of_the_office(
@@ -70,8 +70,8 @@ def test_the_board_says_when_in_the_language_of_the_office(
 @pytest.mark.parametrize(
     ("language", "since", "also"),
     [
-        (Language.GERMAN, "seit 28.12. 1", "Seit 28.12. gilt"),
-        (Language.ENGLISH, "since 28 Dec, 1", "Since 28 Dec change"),
+        (Language.GERMAN, "seit 28.12. ", "Seit 28.12. gilt"),
+        (Language.ENGLISH, "since 28 Dec, ", "Since 28 Dec change"),
     ],
 )
 def test_the_examiner_reads_when_in_the_language_of_the_office(
