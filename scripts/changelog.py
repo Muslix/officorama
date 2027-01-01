@@ -1,4 +1,4 @@
-"""Nach je fünf Merges auf `main`: Version und Liste für ein kleines GitHub-Release (ADR 0001).
+"""Nach je zehn Merges auf `main`: Version und Liste für ein kleines GitHub-Release (ADR 0001).
 
 Gibt aus, was `POST /repos/…/releases` erwartet, oder nichts, wenn es noch zu früh ist; `publish.py`
 veröffentlicht es. Die Liste entsteht aus den Titeln der Pull Requests und ist wie sie auf Englisch.
@@ -9,7 +9,7 @@ import json
 import re
 import subprocess
 
-EVERY = 5
+EVERY = 10
 TITLE = re.compile(r"(?P<kind>[a-z]+)(\([^)]*\))?!?: (?P<text>.+)")
 NEW, FIXED, OTHER = "New", "Fixed", "Under the hood"
 SECTIONS = {"feat": NEW, "fix": FIXED}
