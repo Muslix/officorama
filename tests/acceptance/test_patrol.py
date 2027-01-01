@@ -15,7 +15,7 @@ from tests.acceptance.test_for_you import open_list
 from tests.acceptance.test_offices import accessible
 from tests.acceptance.test_page import post
 from tests.acceptance.test_panels import PROTRUDING
-from tests.acceptance.test_settings import opened, row
+from tests.acceptance.test_settings import opened
 
 ONCE_MORE = "Das Büro hat um"
 SPINS, STANDS = "Du drehst dich im Kreis", "Vom Büro: Seit"
@@ -55,10 +55,9 @@ def column(page: Page, app: App, number: int) -> str:
 def test_the_switch_stands_in_the_settings(page: Page, app: App, errors: list[str]) -> None:
     page.goto(app.demo_at(62))
     opened(page, "Mondhafen")
-    wanted = row(page.locator("#settings"), "Von selbst anstupsen")
-    switch = wanted.get_by_role("checkbox")
+    switch = page.locator("#settings").get_by_role("switch", name="Von selbst anstupsen")
     expect(switch).not_to_be_checked()
-    switch.check()
+    switch.click()
     expect(page.locator("#settings").get_by_role("status")).to_contain_text("Von selbst anstupsen")
     page.reload()
     opened(page, "Mondhafen")

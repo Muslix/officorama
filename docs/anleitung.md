@@ -87,7 +87,9 @@ Klick auf eine Person oder drück ihre Nummer. In ihrer Karte steht, was sie ger
 - **An alle im Büro:** eine Nachricht für alle. Vorher steht da, wen sie erreicht.
 - **Übergeben und frisch weitermachen:** Ist ein Gespräch lang geworden, schreibt die Session ihre Übergabe, und eine frische nimmt ihren Platz ein.
 
-**Für dich** (Taste `F`) nennt alles, was auf dich wartet, aus allen Büros.
+**Für dich** (Taste `F`) nennt alles, was auf dich wartet, aus allen Büros. Dort steht auch, was am Board nicht zusammenpasst, etwa eine Karte, die noch offen ist, obwohl ihr Branch schon im Hauptbranch ist. Jede dieser Zeilen hat einen Knopf, der es richtet. „In Ordnung so“ nimmt sie für immer weg.
+
+**Von selbst anstupsen** ist ein Schalter in den Einstellungen eines Büros, aus, bis du ihn einschaltest. Hängt eine Session, dreht sie sich im Kreis oder ist sie abgerissen, schickt ihr das Büro einmal die vorbereitete Nachricht. Arbeitet niemand mehr, obwohl eine Karte in Arbeit ist, weckt es, wer sie hat, bei mehreren die Leitung. Erst wenn sich zehn Minuten später nichts geändert hat, steht es unter „Für dich“. Wer auf dich wartet oder angehalten ist, bekommt nie so eine Nachricht, und solange ein Limit erreicht ist, niemand.
 
 ## Feierabend
 

@@ -5,6 +5,7 @@
 - `personen.json`: wen das Büro kennt. Die schreibt nur das Programm.
 - `plaetze.json`: welcher Rolle welcher Platz gehört, ebenso.
 - `warnungen.json`: welche Warnungen der Nutzer verstanden hat und wovon wir schon wissen, ebenso.
+- `wachrunde.json`: wen das Büro von selbst anstupste und was der Nutzer in Ordnung findet, ebenso.
 - `tagesabschluss.json`: was am Ende jedes Tages geschafft war und wo es weitergeht, ebenso.
 """
 

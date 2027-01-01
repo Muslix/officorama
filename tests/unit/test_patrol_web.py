@@ -9,12 +9,15 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+import httpx2
 import pytest
 
 from officorama.board.domain.actors import USER, Actor
 from officorama.board.domain.card import Column
 from officorama.board.domain.refusals import BoardError
+from officorama.buero.adapters.demo import demo
 from officorama.buero.adapters.own_files import PatrolFile
+from officorama.buero.application.building import Building
 from officorama.buero.application.mending import Mending
 from officorama.buero.application.rehoming import Rehoming
 from officorama.buero.domain import findings
@@ -24,6 +27,9 @@ from officorama.git.domain.repository import Branch, Commit, Repository, Taken
 from officorama.shared.language import sentence
 from officorama.steuerung.domain.post import NotSteerableError
 from tests.unit.offices import NOON, person
+from tests.unit.post import FakeMailboxes
+from tests.unit.test_app import Office, running
+from tests.unit.test_dispatch_web import QUICK
 from tests.unit.test_dispatch_web import Harbour as Dispatched
 
 ADVICE = "Du hängst. Sieh nach."
@@ -208,3 +214,32 @@ def test_who_left_gives_the_card_on_with_one_click(
     assert holder
     assert holder.id == "a"
     assert harbour.board.card(harbour.id, number).entries[-1].who == USER
+
+
+def test_in_the_demo_a_nudge_stays_known_until_it_ends() -> None:
+    """Und ab Sekunde 165 ist der Branch einer Karte schon im Hauptbranch."""
+
+    def until(client: httpx2.Client, there: Callable[[dict[str, Any]], object]) -> dict[str, Any]:
+        end = time.monotonic() + 20
+        while not there(state := client.get("/api/stand").json()):
+            assert time.monotonic() < end, state["fuer_dich"]
+            time.sleep(0.02)
+        return state
+
+    def warned(state: dict[str, Any]) -> bool:
+        return any(each["person"] == "mondhafen-industrie" for each in state["fuer_dich"])
+
+    building = Building(*demo(standing_at=75), QUICK)
+    with running(building) as (client, _, _):
+        until(client, warned)
+        switch = "bueros/mondhafen/einstellungen/stupst_an"
+        assert Office(client, FakeMailboxes()).says(switch, wert=True)[0] == 200
+        until(client, lambda state: not warned(state))
+        assert building.patrolling
+        known = building.patrolling.shown()
+        assert known
+        assert [each.person for each in known.nudges.values()] == ["mondhafen-industrie"]
+    with running(Building(*demo(standing_at=170), QUICK)) as (client, _, _):
+        state = until(client, lambda state: any(each["fund"] for each in state["fuer_dich"]))
+        [found] = [each["fund"] for each in state["fuer_dich"] if each["fund"]]
+        assert found == {"art": "schon_im_hauptbranch", "knopf": True}

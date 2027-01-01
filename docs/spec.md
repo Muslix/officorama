@@ -2492,7 +2492,7 @@ das Protokoll, ist es weg.
   - Eine **Antwort des Nutzers** ist seit zehn Minuten bei niemandem angekommen. „Leitung schreiben“ schickt sie der Leitung.
   - Eine Karte **wartet auf eine Frage, die ausgeblendet ist** (3.9). „Nicht mehr warten“ nimmt diese Voraussetzung heraus.
   - Die **Übergabe an einer Karte ist älter** als der letzte Commit dessen, der sie hat und seit zehn Minuten frei ist. „Um neue bitten“ schreibt ihm.
-  - Nach einem Knopf, der jemandem schreibt, ist der Fund eine Stunde still. **„In Ordnung so“** merkt er sich wie „Verstanden“, je Karte. Stimmt es wieder, geht die Zeile von selbst. Ist niemand da oder Feierabend, stehen nur der erste und der fünfte da.
+  - Nach einem Knopf, der jemandem schreibt, ist der Fund eine Stunde still. **„In Ordnung so“** merkt er sich wie „Verstanden“, je Karte. Stimmt es wieder, geht die Zeile von selbst. Passt an einer Karte mehreres nicht, steht nur das Erste da. Ist niemand da oder Feierabend, stehen nur der erste und der fünfte da, und Karten und Antworten von gestern erst, wenn seit zehn Minuten wieder jemand da ist.
 - **„Verstanden“** gilt für diesen Anlass, auch nach einem Neustart, und wird 30 Tage lang gemerkt, bei gemeinsamen Dateien so lange, wie es sie gibt. Bei mehreren Paaren in einem Eintrag gilt es für jedes davon; kommt danach eines dazu, steht nur dieses da. Ist der Anlass vorbei, geht die Warnung auch ohne den Knopf. Ein neuer Anlass ist eine neue Warnung: eine
   neue Reihe gescheiterter Aufrufe, eine neue Stille, ein neuer Abriss, ein neuer Zeitraum des Limits, eine weitere gemeinsame Datei, eine weitere zu große Datei, eine neue letzte gute Sicherung, oder mehr als vier zugleich, nachdem es zehn Minuten lang weniger waren
   oder das Büro so lange zu war.
