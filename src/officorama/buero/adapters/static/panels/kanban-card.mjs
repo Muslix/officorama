@@ -2,7 +2,7 @@
 // egal was sich währenddessen an der Karte ändert.
 
 import { moment } from "../amounts.mjs";
-import { checkLine, needLine, orphanOf, shelvedLine, standLine, unsureLine } from "../dispatch.mjs";
+import { canEnlist, checkLine, needLine, orphanOf, shelvedLine, standLine, unsureLine } from "../dispatch.mjs";
 import { button, create, keyed, once, refill, say, write } from "../dom.mjs";
 import { named, shareOut } from "../exhibits.mjs";
 import { EFFORT_CHOICES, effortOf } from "../ideas.mjs";
@@ -10,6 +10,7 @@ import { arrivalOf, calledOf, Draft, gateChoices, gated, handoverOf, keyOf, name
 import { shortId } from "../merging.mjs";
 import { paragraphOf } from "../searching.mjs";
 import { text } from "../texts.mjs";
+import { anywayQuestion } from "./anyway.mjs";
 import { boardQuestion } from "./board-question.mjs";
 import { heirButtons } from "./heirs.mjs";
 import { mergePart } from "./merging.mjs";
@@ -164,7 +165,21 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
     form.querySelector("input").focus();
   }), { text: "kanban.edit" });
   const does = create("div", "", "row");
-  does.append(steps, edit);
+  const question = anywayQuestion();
+  const enlist = say(button("", "choice", () => once(enlist, async () => {
+    const [place, nr, mine, role] = [office.id, number, key(), card.fuer.name];
+    const done = await question.run(async (anyway) => {
+      tell(text("start.starting"));
+      const result = await board.enlist(place, nr, anyway);
+      tell("");
+      return result;
+    });
+    if (!done) return;
+    tell(done.trouble ?? text("kanban.enlisted", { role, number: String(nr) }), done.trouble !== null);
+    refresh(place);
+    if (!done.trouble && isOpen(mine)) root.focus({ preventScroll: true });
+  })), { text: "kanban.enlist", title: "kanban.enlist_hint" });
+  does.append(steps, enlist, edit);
   const joined = mergePart(merge, (place) => refresh(place));
   const form = create("form", "", "card-form");
   const inputs = new Map();
@@ -229,7 +244,7 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
   history.append(say(create("summary"), { text: "kanban.history" }), historyList);
   history.addEventListener("toggle", () => card && drawHistory());
   const body = create("div", "", "detail-body");
-  body.append(title, people, stand, standing, heirs, waits, does, joined.root, returnedPart, choices, form, arrivalPart, handoverPart, ...Object.values(texts), questions, comments, commitPart, history);
+  body.append(title, people, stand, standing, heirs, waits, does, question.root, joined.root, returnedPart, choices, form, arrivalPart, handoverPart, ...Object.values(texts), questions, comments, commitPart, history);
   root.append(head, body);
   const forms = new WeakMap();
   /** Je Kommentar, beantworteter Frage und Zeile im Verlauf ihre Kacheln. */
@@ -425,6 +440,8 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
     drawPeople();
     drawWaits();
     refill(steps, [card.spalte], () => stepsFrom(card.spalte).map((column) => button(text("kanban.move_to", { column: titleOf(column) }), "choice", () => move({ office, card }, column))));
+    enlist.hidden = !canEnlist(card, office);
+    if (enlist.hidden) question.drop();
     joined.show(card.spalte === "fertig" ? office.id : null, number, [office.kanban?.aenderung, office.git?.aenderung]);
     drawChoices();
     const { medien } = card;
@@ -618,6 +635,7 @@ export function kanbanCard({ board, merge, pick, open, move, passOn, tell, refre
       if (before !== key()) {
         [card, commits, seen, logSeen, failed, aim] = [null, null, undefined, undefined, false, null];
         mark(null);
+        question.drop();
         remark.value = remarks.get(key()) ?? "";
         body.scrollTop = 0;
         write(formSaid, "");

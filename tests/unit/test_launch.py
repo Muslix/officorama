@@ -228,9 +228,10 @@ class Desk:
         program: str = sys.executable,
         resume: str | None = None,
         background: Background | None = None,
+        fresh: str | None = None,
     ) -> list[str]:
-        given = [str(self.claude), *arguments]
-        return self.orders.write("k-1", program, given, str(self.project), resume, background)
+        given, folder = [str(self.claude), *arguments], str(self.project)
+        return self.orders.write("k-1", program, given, folder, resume, background, fresh)
 
     def run(self, command: Sequence[str]) -> subprocess.CompletedProcess[str]:
         environment = os.environ | {"CLAUDECODE": "1", "CLAUDE_CODE_ENTRYPOINT": "cli"}
@@ -335,6 +336,19 @@ def test_a_session_runs_only_once_while_its_window_is_open(
     assert not desk.orders.is_running("0a-1")
     desk.behaves()
     assert start.main([order]) == 0
+
+
+def test_the_office_sees_that_the_window_of_a_fresh_session_is_open(desk: Desk) -> None:
+    desk.behaves("sys.stdout.write('da')\nsys.stdout.flush()\nsys.stdin.read()")
+    command = desk.command(fresh="0a-1")
+    assert not desk.orders.is_open("0a-1")
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as window:
+        assert window.stdout
+        assert window.stdout.read(2) == b"da"
+        assert desk.orders.is_open("0a-1")
+        # Nach `/clear` darf ihr erstes Gespräch in einem anderen Fenster weitergehen.
+        assert not desk.orders.is_running("0a-1")
+    assert not desk.orders.is_open("0a-1")
 
 
 def has_window() -> bool:

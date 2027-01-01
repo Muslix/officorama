@@ -32,6 +32,7 @@ from officorama.buero.ports.desks import DeskBook
 from officorama.buero.ports.first_start import Demonstration, FirstStart
 from officorama.buero.ports.founding import Founder
 from officorama.buero.ports.freshness import FreshNotes
+from officorama.buero.ports.grounds import Grounds
 from officorama.buero.ports.language import LanguageMemory
 from officorama.buero.ports.merging import Merger
 from officorama.buero.ports.moving import Sheets
@@ -141,6 +142,8 @@ class Sources:
     """Öffnet das Büro mit Windows; `None`, wo das nicht geht."""
     acknowledgements: Acknowledgements | None = None
     """Nimmt „Verstanden“ entgegen; `None`, solange es keine Warnungen gibt."""
+    grounds: Grounds | None = None
+    """Gibt einer Sitzung einen eigenen Ordner; `None`, wo das nicht geht."""
     merger: Merger | None = None
     """Führt Branches zusammen; `None`, wo das nicht geht."""
     day_ends: DayEndMemory | None = None

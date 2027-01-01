@@ -12,6 +12,7 @@ from officorama.buero.domain.dispatch import OfficeDispatch
 from officorama.buero.domain.freshening import is_clearing, was_not_woken
 from officorama.buero.domain.helpers import Helpers
 from officorama.buero.domain.readings import Condition, Limits, People, Person
+from officorama.steuerung.domain.background import Terminal, Trouble
 from officorama.steuerung.domain.post import Letter
 
 PATIENCE = timedelta(minutes=2)
@@ -145,6 +146,11 @@ def fate(
     waited = now - out.since >= PATIENCE
     if person is None or person.condition is Condition.AWAY:
         return Fate.BACK if waited else Fate.WAIT
+    if person.terminal and person.terminal.is_lost:
+        # Ihr Start scheiterte im Fenster, auch wenn es noch offen ist. Kam es noch nicht in Gang,
+        # geht es vielleicht nur langsam.
+        failed = person.terminal.trouble is Trouble.FAILED
+        return Fate.BACK if failed or waited else Fate.WAIT
     if was_not_woken(person, out.number, out.since, now):
         return Fate.BACK
     if letter and letter.delivered is None:
@@ -160,6 +166,12 @@ def fate(
         return Fate.WAIT
     # Ohne Nachricht und ohne einen Zug seitdem endete das Programm, bevor es sie schrieb.
     return Fate.LEFT if letter or person.since > out.since else Fate.BACK
+
+
+def has_given_up(terminal: Terminal, now: datetime) -> bool:
+    """Dort kommt niemand mehr. So lange wie `fate` warten wir auf ein Terminal, das noch fehlt."""
+    late = terminal.is_lost and now - terminal.since >= PATIENCE
+    return late or terminal.trouble is Trouble.FAILED
 
 
 def stands_still(person: Person) -> bool:

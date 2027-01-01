@@ -47,6 +47,7 @@ from officorama.buero.adapters.demo_diagnosis import (
 from officorama.buero.adapters.demo_first_start import DemoFirstStart, Lacks
 from officorama.buero.adapters.demo_founding import DemoProjects
 from officorama.buero.adapters.demo_fresh import DemoFresh, Emptied
+from officorama.buero.adapters.demo_grounds import DemoGrounds
 from officorama.buero.adapters.demo_helpers import demo_helpers
 from officorama.buero.adapters.demo_merging import DemoMerger
 from officorama.buero.adapters.demo_offices import DemoOffices
@@ -1762,6 +1763,9 @@ class _DemoStarts(Starts):
         """Wer hier startet, ist gleich da, und die Vorführung merkt sich nichts."""
         return None
 
+    def waiting(self, before: datetime) -> Mapping[str, str]:
+        return {}
+
     def board_command(self, office: str, person: str, session: str, role: str | None) -> str:
         """Erfunden wie alles hier: Diese Datei gibt es nicht."""
         return board_command(session, PureWindowsPath("C:/Officorama/board") / f"{person}.json")
@@ -1942,6 +1946,7 @@ def demo(
         checkouts=_DemoSource("Git", elapsed, day.checkouts),
         helpers=_DemoSource("Helfer", elapsed, partial(demo_helpers, script, day.time)),
         git=DemoBranches(lambda office: day.repository(office, elapsed())),
+        grounds=DemoGrounds(),
         merger=DemoMerger(
             day.merged,
             lambda office: day.repository(office, elapsed()),

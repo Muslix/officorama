@@ -8,7 +8,6 @@ from datetime import datetime
 from threading import Lock
 from typing import Protocol
 
-from officorama.board.domain.catching_up import CatchUp, first_step
 from officorama.board.domain.refusals import BoardError
 from officorama.buero.application.commands import Commands
 from officorama.buero.domain.freshening import (
@@ -23,7 +22,7 @@ from officorama.buero.domain.state import Member, State
 from officorama.buero.ports.attachments import Attachments
 from officorama.buero.ports.freshness import FreshNotes
 from officorama.buero.ports.roles import UnknownPersonError
-from officorama.shared.language import Language, sentence, speaking
+from officorama.shared.language import Language, Sentence, sentence, speaking
 from officorama.steuerung.domain.post import NotSteerableError
 
 
@@ -51,10 +50,10 @@ class Freshening:
         state: Callable[[], State],
         now: Callable[[], datetime],
         changed: Callable[[], None],
-        step: Callable[[str], CatchUp | None] = lambda _: None,
+        before: Callable[[str, int], Sentence | None] = lambda _person, _number: None,
     ) -> None:
-        """`step`: was eine Person vor ihrer Karte tun soll."""
-        self._step = step
+        """`before`: was eine Person vor dieser Karte tun soll."""
+        self._before = before
         self._notes = notes
         self._attachments = attachments
         self._commands = commands
@@ -133,7 +132,8 @@ class Freshening:
         )
         if fresh:
             noted = replace(noted, session=person.all_sessions[-1])
-        words = _words(found, language, self._step(person.id), fresh=fresh)
+        first = self._before(person.id, found.next) if found.next else None
+        words = _words(found, language, first, fresh=fresh)
         # Erst merken: Bricht das Programm danach ab, wird niemand ein zweites Mal geweckt.
         self._notes.note_fresh(person.id, noted)
         try:
@@ -163,7 +163,7 @@ class Freshening:
         raise UnknownPersonError
 
 
-def _words(found: Freshness, language: Language, step: CatchUp | None, *, fresh: bool) -> str:
+def _words(found: Freshness, language: Language, first: Sentence | None, *, fresh: bool) -> str:
     """Leer, wenn für sie nichts bereitliegt."""
     if found.next is None:
         return ""
@@ -175,4 +175,4 @@ def _words(found: Freshness, language: Language, step: CatchUp | None, *, fresh:
     else:
         words = sentence("fresh.wake_same", card=card, next=next_)
     say = speaking(language)
-    return f"{say(words)}\n\n{say(first_step(step))}" if step else say(words)
+    return f"{say(words)}\n\n{say(first)}" if first else say(words)
