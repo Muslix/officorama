@@ -90,7 +90,7 @@ test("bei mehreren Fragen bleibt nach einem Fehler alles gewählt", () => {
   assert.deepEqual(replies.take("k", several), first);
 });
 
-test("holt die Sitzung die Antwort nicht ab, schickt das Büro ihn ins Terminal", () => {
+test("holt die Session die Antwort nicht ab, schickt das Büro ihn ins Terminal", () => {
   const replies = new Replies();
   replies.choose("k", single, 0, 1);
   replies.take("k", single);

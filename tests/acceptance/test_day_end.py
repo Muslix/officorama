@@ -31,12 +31,13 @@ class Clock:
         self.page, self.url, self.rounds = page, url, rounds
 
     def runs_until(self, seen: Locator, latest: float = MIDNIGHT - 1) -> None:
-        while not seen.is_visible():
-            assert self.now < latest, self.page.locator("#evening").inner_text()
+        while not seen.is_visible() and self.now < latest:
             self.now += 1
             self.rounds.settle(evening=self.now < MIDNIGHT)
             caught_up(self.page, self.now)
             self.page.wait_for_timeout(50)
+        # Der letzte geht in der letzten Minute des Tages. Dass er weg ist, kommt etwas später an.
+        expect(seen).to_be_visible()
 
 
 @pytest.fixture

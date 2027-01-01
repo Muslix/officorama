@@ -287,7 +287,7 @@ def test_half_an_hour_of_silence_within_a_turn_hangs(world: World, spiel: FakeSe
     [alert] = world.watch(timedelta(seconds=20))
     assert said(alert.text) == (
         "Hängt vielleicht: Seit 10:00 Uhr kommt nichts Neues, und kein Programm rechnet für diese "
-        "Sitzung. Eine Nachricht liest sie erst nach dem laufenden Schritt. Hängt der, brich ihn "
+        "Session. Eine Nachricht liest sie erst nach dem laufenden Schritt. Hängt der, brich ihn "
         "im Terminal mit Esc ab."
     )
     assert alert.suggestion
@@ -649,7 +649,7 @@ def test_more_than_four_working_at_once_is_said_once_per_occasion() -> None:
     [alert] = team.look(MANY + 1)
     assert (alert.office, alert.person, alert.suggestion) == (None, None, None)
     assert (
-        said(alert.text) == "Mehr als vier Sitzungen arbeiten zugleich, der PC kann langsam werden."
+        said(alert.text) == "Mehr als vier Sessions arbeiten zugleich, der PC kann langsam werden."
     )
     # Kurz sind es weniger: Das ist noch derselbe Anlass.
     assert team.look(MANY) == []
@@ -805,7 +805,7 @@ def test_a_file_that_grew_too_large_is_one_warning_with_a_message_to_the_lead() 
     [alert] = team.start(STATUS)
     assert (alert.office, alert.person, alert.addressee) == ("hafen", None, Addressee.LEAD)
     assert said(alert.text) == (
-        "Sitzungen lesen beim Anfangen eine Datei, die über 10 KB groß ist: docs/STATUS.md (41 KB)."
+        "Sessions lesen beim Anfangen eine Datei, die über 10 KB groß ist: docs/STATUS.md (41 KB)."
     )
     assert alert.suggestion
     letter = said(alert.suggestion)

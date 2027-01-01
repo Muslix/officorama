@@ -267,7 +267,7 @@ def test_in_a_squad_the_new_role_is_ticked_and_comes_along(
     expect(view.get_by_role("textbox", name="Name")).to_have_value("Hafenschicht")
     view.get_by_role("button", name="Speichern").click()
     expect(view.get_by_role("heading", name="Hafenschicht")).to_be_visible()
-    view.get_by_role("button", name="Eine Sitzung starten").click()
+    view.get_by_role("button", name="Eine Session starten").click()
     expect(view.get_by_role("heading", name="„Hafenschicht“ ist da")).to_be_visible()
     assert errors == []
 
@@ -301,7 +301,7 @@ def test_before_a_running_session_changes_its_role_the_card_says_who_will_be_mis
     expect(card.get_by_role("heading", name="Greta", level=2)).to_be_visible()
     card.get_by_role("button", name="Rolle ändern").click()
     expect(card).to_contain_text("Wechselt sie die Rolle, hat „Grafik“ danach niemand mehr.")
-    card.get_by_role("button", name="Neue Sitzung starten …").click()
+    card.get_by_role("button", name="Neue Session starten …").click()
     expect(dialog).to_be_visible()
     expect(dialog.get_by_role("button", name="Neue Rolle …")).to_be_visible()
     assert errors == []

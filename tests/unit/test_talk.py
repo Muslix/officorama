@@ -90,7 +90,7 @@ def test_the_talk_shows_both_sides_and_only_counts_what_is_between(
         (20, lambda: spiel.starts("a", "Read", file_path="tor.gd")),
         (25, lambda: spiel.ends("a")),
         (30, lambda: spiel.starts("b", "Agent", prompt="Such mit")),
-        (40, lambda: helper.says("Das liest nur die Sitzung.")),
+        (40, lambda: helper.says("Das liest nur die Session.")),
         (200, lambda: spiel.ends("b")),
         (210, lambda: spiel.says("Das Tor steht.")),
         (211, lambda: spiel.finishes()),

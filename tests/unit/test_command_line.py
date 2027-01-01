@@ -121,13 +121,13 @@ def test_measuring_prints_one_line_per_row_and_the_machine(
     assert command_line.main(["messen"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[1].split() == ["Grafik", "50.0", "200", "0.0", "0", "Claude"]
-    assert lines[2].startswith("Unbekannte Sitzung 0a1b2c3d")
+    assert lines[2].startswith("Unbekannte Session 0a1b2c3d")
     assert lines[3].split() == ["WSL", "0.0", "300", "0.0", "0", "vmmemWSL"]
     assert lines[4].split()[:5] == ["Übriges", "50.0", "400", "0.0", "100"]
     assert lines[5].split()[:5] == ["Rechner", "100.0", "900", "0.0", "100"]
     assert lines[5].endswith("von 32000 MB RAM und 12000 MB VRAM")
     assert lines[6] == (
-        "Godot-Plätze: 1 Unbekannte Sitzung 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
+        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
     )
     assert "Fremd" not in "\n".join(lines)
 
@@ -443,7 +443,7 @@ def test_elsewhere_the_office_says_why_there_is_no_load(monkeypatch: pytest.Monk
 def test_a_godot_without_a_session_still_takes_its_place() -> None:
     godot = process(8, name="Godot_v4.6-stable_win64.exe")
     meter = Meter(FakeComputer(snapshot(0, godot)), FakeRegistry(), FakeLock(), no_wait)
-    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Sitzung, 2 frei")
+    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Session, 2 frei")
 
 
 @pytest.fixture

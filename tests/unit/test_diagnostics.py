@@ -343,7 +343,7 @@ def test_the_report_is_plain_markdown() -> None:
 
 ## Bei Claude Code nicht verstanden
 
-- Die Sitzungsliste nennt einen unbekannten Zustand: reviewing
+- Die Session-Liste nennt einen unbekannten Zustand: reviewing
 
 ## Quellen
 
