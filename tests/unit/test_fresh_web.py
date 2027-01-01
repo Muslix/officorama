@@ -20,7 +20,7 @@ from tests.unit.test_app import HEADERS, running
 
 DONE, ART = "mondhafen-industrie", "mondhafen-grafik"
 READY = 110.0
-"""Industrie hat Karte 14 abgegeben und ist frei. Karte 18 liegt bereit, wenn sie nichts braucht."""
+"""Leveldesign hat Karte 14 abgegeben und ist frei. Karte 18 liegt bereit, wenn sie nichts braucht."""
 
 
 class Pc:
@@ -87,7 +87,7 @@ def test_the_whole_way_from_one_card_to_the_next(pc: Pc) -> None:
         until(lambda: shown(client), lambda one: one["frisch"]["schritt"] == "laeuft")
         pc.now += 1
         fresh = until(lambda: shown(client), lambda one: one["frisch"]["schritt"] == "frisch")
-        assert (fresh["id"], fresh["rolle"], fresh["tisch"]) == (DONE, "Industrie", "industrie")
+        assert (fresh["id"], fresh["rolle"], fresh["tisch"]) == (DONE, "Leveldesign", "industrie")
         assert fresh["kontext"]["tokens"] < 25_000 < fresh["frisch"]["tokens"]
         pc.now += 3
         busy = until(lambda: shown(client), lambda one: one["zustand"] == "arbeitet")
