@@ -146,6 +146,16 @@ def drawn(page: Page) -> None:
     page.evaluate("document.fonts.ready.then(() => new Promise(requestAnimationFrame))")
 
 
+def caught_up(page: Page, second: float) -> None:
+    """Wartet, bis die Seite diese Sekunde der Vorführung zeigt. Stellt ein Test die Uhr selbst,
+    hinge die Seite auf einem überlasteten Rechner sonst immer weiter zurück."""
+    minutes = int(
+        second % 180
+    )  # Eine Sekunde ist dort eine Minute, ein Tag geht von 14 bis 17 Uhr.
+    shown = re.compile(rf"\b{14 + minutes // 60}:{minutes % 60:02}\b")
+    expect(page.locator("#clock")).to_have_text(shown)
+
+
 @pytest.fixture
 def app(tmp_path_factory: pytest.TempPathFactory) -> Iterator[App]:
     app = App(tmp_path_factory.mktemp("app") / "ausgabe.log")

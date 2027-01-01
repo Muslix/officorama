@@ -36,7 +36,7 @@ test("je Person stehen Anteil, Antworten und Rohwerte, die Größten oben, wer n
   const { rows, title, empty } = plain(spending(stand([office("x", known(heute))]), { office: "x", span: "heute" }));
   assert.equal(title, "Büro x heute");
   assert.deepEqual(rows.map(({ id, name, role, part, weighted }) => [id, name, role, part, weighted]), [
-    ["b", "Name b", "Spiel", "30 %", "3,0 Mio."], ["a", "Name a", "Spiel", "10 %", "1,0 Mio."], ["", "Frühere Sitzungen", null, "60 %", "6,0 Mio."],
+    ["b", "Name b", "Spiel", "30 %", "3,0 Mio."], ["a", "Name a", "Spiel", "10 %", "1,0 Mio."], ["", "Frühere Sessions", null, "60 %", "6,0 Mio."],
   ]);
   assert.deepEqual([rows[0].answers, rows[0].raw, rows[0].reread], ["1.234", ["400", "12 Tsd.", "2,5 Mio.", "999 Tsd."], "0 %"]);
   assert.equal(rows[1].reread, "25 %");
@@ -68,13 +68,13 @@ test("fehlen Tokens, ist die Summe unbekannt und nicht zu klein, auch über alle
   assert.equal(spending(stand([x, y]), { office: "y", span: "heute" }).rows.length, 1);
 });
 
-test("womit neue Sitzungen begannen, steht je Büro da, die neueste zuerst", () => {
+test("womit neue Sessions begannen, steht je Büro da, die neueste zuerst", () => {
   const begun = (sitzung, beginn, tokens, name = null) => ({ sitzung, person: name && "p", name, beginn, tokens });
   const x = office("x", known([], { grundlast: [begun("1", "2026-12-28T13:00:00+01:00", 20_000, "Kran"), begun("2", "2026-12-27T09:00:00+01:00", 50_000)] }));
   const y = office("y", known([], { grundlast: Array.from({ length: 9 }, (_, index) => begun(`y${index}`, `2026-12-28T0${index}:00:00+01:00`, 10_000)) }));
   const state = stand([x, y, office("z", null)]);
   assert.deepEqual(plain(baselines(state, "x")), [
-    { id: "1", person: "p", name: "Kran", begun: "13:00", text: "20 Tsd.", share: 0.4 }, { id: "2", person: null, name: "Frühere Sitzungen", begun: "27.12. 09:00", text: "50 Tsd.", share: 1 },
+    { id: "1", person: "p", name: "Kran", begun: "13:00", text: "20 Tsd.", share: 0.4 }, { id: "2", person: null, name: "Frühere Sessions", begun: "27.12. 09:00", text: "50 Tsd.", share: 1 },
   ]);
   assert.deepEqual(baselines(state, ALL).map(({ id }) => id), ["1", "y8", "y7", "y6", "y5", "y4"]);
   assert.deepEqual([baselines(state, "z"), baselines(state, null)], [[], []]);
@@ -88,7 +88,7 @@ test("je Karte steht, was sie kostete: erst, woran noch jemand sitzt, dann die z
   assert.deepEqual(plain(cards(state, "x")), [
     { id: "x-3", title: "3 Karte 3", person: "p", name: "Kran", ended: "in Arbeit", text: "2,0 Mio.", share: 0.5, answers: "10" },
     { id: "x-4", title: "4 Karte 4", person: "p", name: "Kran", ended: "in Arbeit", text: "1,0 Mio.", share: 0.25, answers: "10" },
-    { id: "x-1", title: "1 Karte 1", person: null, name: "Frühere Sitzungen", ended: "27.12. 09:00", text: "4,0 Mio.", share: 1, answers: "10" },
+    { id: "x-1", title: "1 Karte 1", person: null, name: "Frühere Sessions", ended: "27.12. 09:00", text: "4,0 Mio.", share: 1, answers: "10" },
   ]);
   assert.deepEqual(cards(state, ALL).map(({ id }) => id), ["x-3", "x-4", "y-11", "y-10", "y-9", "y-8", "y-7", "y-6", "y-5", "y-4"]);
   const [unknown] = cards(stand([office("x", known([], { karten: [{ ...card(5, 1), verbrauch: null }] }))]), "x");
@@ -171,7 +171,7 @@ test("das Limit sagt, ob es bei diesem Tempo reicht, und wann es neu beginnt", (
 });
 
 test("ohne gültigen Stand ist das Limit unbekannt und nicht 0", () => {
-  const nothing = { text: "–", share: 0, resets: "", outlook: "Unbekannt, bis wieder eine Sitzung antwortet." };
+  const nothing = { text: "–", share: 0, resets: "", outlook: "Unbekannt, bis wieder eine Session antwortet." };
   for (const missing of [null, { stand: NOW, woche: null, fuenf_stunden: null }]) {
     const { windows } = limits(stand([], { limits: missing }));
     assert.deepEqual(windows, [{ id: "woche", name: "Woche", ...nothing }, { id: "fuenf_stunden", name: "5 Stunden", ...nothing }]);
@@ -215,7 +215,7 @@ const filled = (tokens, voll_bei, cache_warm_bis = null) => ({ tokens, voll_bei,
 test("über 80 % Kontext ist eine gute Stelle für eine Übergabe", () => {
   const shown = (tokens) => plain(context({ kontext: filled(tokens, 350_000), zustand: "arbeitet" }, NOW));
   assert.deepEqual(shown(280_000), { text: "280 Tsd. von 350 Tsd. (80 %)", share: 0.8, hints: [] });
-  assert.deepEqual(shown(290_000).hints, ["Gute Stelle für eine Übergabe und eine frische Sitzung."]);
+  assert.deepEqual(shown(290_000).hints, ["Gute Stelle für eine Übergabe und eine frische Session."]);
   assert.equal(shown(400_000).share, 1);
 });
 

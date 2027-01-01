@@ -3,12 +3,12 @@ usage: officorama [-h] {messen,weiter,fenster,start,pruefen} ...
 
 positional arguments:
   {messen,weiter,fenster,start,pruefen}
-    messen              Last je Sitzung einmal messen und ausgeben
-    weiter              alle angehaltenen Sitzungen weiterlaufen lassen
+    messen              Last pro Session einmal messen und ausgeben
+    weiter              alle angehaltenen Sessions weiterlaufen lassen
     fenster             zeigt jedes versteckte Terminal, auch wenn kein Büro läuft (nur unter
                         Windows)
     start               das Büro starten
-    pruefen             Zahlen über einen Zeitraum, für die Prüfer-Sitzung
+    pruefen             Zahlen über einen Zeitraum, für die Prüfer-Session
 
 options:
   -h, --help            show this help message and exit
@@ -37,7 +37,7 @@ options:
   -h, --help            show this help message and exit
   --port PORT
   --vorfuehrung, --demo
-                        erfundene Daten statt der echten Sitzungen
+                        erfundene Daten statt der echten Sessions
   --zeit SEKUNDEN       die Vorführung an dieser Stelle anhalten, für Bilder und Tests
   --sprache, --language {de,en}
                         die Vorführung in dieser Sprache beginnen, für Bilder und Tests

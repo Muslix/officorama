@@ -13,7 +13,7 @@
       "wert": 2,
       "einheit": "Anzahl",
       "je_100_aufrufe": 8.7,
-      "gezaehlt": "Jede Nachricht an eine Sitzung oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht.",
+      "gezaehlt": "Jede Nachricht an eine Session oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht.",
       "aufgeteilt_nach": "Paar",
       "teile": [
         {
@@ -82,7 +82,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": null,
       "gezaehlt": "Jeder Aufruf einmal, als er begann, auch die der Helfer.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -100,7 +100,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": 17.39,
       "gezaehlt": "Ergebnisse mit Fehler. Was der Nutzer abgebrochen hat, zählt nicht dazu.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -113,8 +113,8 @@
       "wert": 4,
       "einheit": "Anzahl",
       "je_100_aufrufe": null,
-      "gezaehlt": "So viele Aufrufe derselben Sitzung scheiterten nacheinander, ohne Erfolg dazwischen.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "So viele Aufrufe derselben Session scheiterten nacheinander, ohne Erfolg dazwischen.",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -128,7 +128,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": 4.35,
       "gezaehlt": "Reihen, in denen derselbe Aufruf mit derselben Eingabe mindestens dreimal nacheinander kam. Eine Reihe zählt einmal.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -141,8 +141,8 @@
       "wert": 1,
       "einheit": "Anzahl",
       "je_100_aufrufe": 4.35,
-      "gezaehlt": "So oft wurde der Kontext einer Sitzung zusammengefasst, ohne Helfer.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "So oft wurde der Kontext einer Session zusammengefasst, ohne Helfer.",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -156,7 +156,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": 4.35,
       "gezaehlt": "Davon die, bei denen mindestens zwei verschiedene Werkzeuge in den 10 Aufrufen davor und in den 5 danach vorkommen.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -170,7 +170,7 @@
       "einheit": "Sekunden",
       "je_100_aufrufe": 0,
       "gezaehlt": "Zeit von einer Rückfrage bis zur Antwort. Freigaben im Terminal stehen nicht im Protokoll und fehlen hier.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": []
     },
     "offene_rueckfragen": {
@@ -178,8 +178,8 @@
       "wert": 1,
       "einheit": "Anzahl",
       "je_100_aufrufe": null,
-      "gezaehlt": "Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Sitzung.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Session.",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -193,7 +193,7 @@
       "einheit": "Sekunden",
       "je_100_aufrufe": null,
       "gezaehlt": "Von der Rückfrage bis zum Ende des Zeitraums, nicht in der Wartezeit oben enthalten.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -206,8 +206,8 @@
       "wert": 1,
       "einheit": "Anzahl",
       "je_100_aufrufe": 4.35,
-      "gezaehlt": "Nachrichten des Nutzers, während die Sitzung noch arbeitete.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "Nachrichten des Nutzers, während die Session noch arbeitete.",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -221,7 +221,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": 4.35,
       "gezaehlt": "Mit Esc unterbrochen oder einen Aufruf abgelehnt. Beides zugleich zählt einmal.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Grafik",
@@ -235,7 +235,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 260217.39,
       "gezaehlt": "Tokens aller Antworten samt Helfern, gewichtet nach der Preisliste. 1 ist ein Token Eingabe von Opus 5.6.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -253,7 +253,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 5869.57,
       "gezaehlt": "Eingabe und Schreiben in den Cache bei der ersten Antwort nach jeder Zusammenfassung, gewichtet.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -274,7 +274,7 @@
       "einheit": "Anzahl",
       "je_100_aufrufe": 91.3,
       "gezaehlt": "Jede Antwort einmal, auch wenn sie in mehreren Zeilen oder Protokollen steht.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -292,7 +292,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 9130.43,
       "gezaehlt": "Nicht gewichtet, ohne Cache.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -310,7 +310,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 91304.35,
       "gezaehlt": "Nicht gewichtet, für 5 Minuten und für 1 Stunde zusammen.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -328,7 +328,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 913043.48,
       "gezaehlt": "Nicht gewichtet.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -346,7 +346,7 @@
       "einheit": "Tokens",
       "je_100_aufrufe": 18260.87,
       "gezaehlt": "Nicht gewichtet.",
-      "aufgeteilt_nach": "Sitzung",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -363,8 +363,8 @@
       "wert": 1500,
       "einheit": "Sekunden",
       "je_100_aufrufe": 6521.74,
-      "gezaehlt": "So lange lief Godot für eine Sitzung. Gemessen nur, solange das Büro lief.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "So lange lief Godot für eine Session. Gemessen nur, solange das Büro lief.",
+      "aufgeteilt_nach": "Session",
       "teile": [
         {
           "name": "Spiel",
@@ -377,8 +377,8 @@
       "wert": 0,
       "einheit": "Sekunden",
       "je_100_aufrufe": 0,
-      "gezaehlt": "So lange lief Blender für eine Sitzung. Gemessen nur, solange das Büro lief.",
-      "aufgeteilt_nach": "Sitzung",
+      "gezaehlt": "So lange lief Blender für eine Session. Gemessen nur, solange das Büro lief.",
+      "aufgeteilt_nach": "Session",
       "teile": []
     },
     "buero_lief": {

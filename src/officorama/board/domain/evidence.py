@@ -62,9 +62,9 @@ class Seen:
     unpushed: bool = False
     """Ohne Gegenstelle gibt es nichts zu pushen."""
     uncommitted: tuple[str, ...] = ()
-    """Im Ordner, in dem sie baut."""
+    """Nur, was in einem Ordner liegt, in dem allein sie baut."""
     shared: bool = False
-    """Was dort uncommittet ist, kann auch von anderen sein."""
+    """Uncommittetes liegt auch, wo andere arbeiten: Es kann von ihnen sein."""
     silent: bool = False
     """Git antwortete auf mindestens eine Frage nicht."""
     commands: tuple[str, ...] | None = ()
@@ -94,7 +94,7 @@ def lacks_in(seen: Seen, proof: str, before: HandedIn | None) -> tuple[Lack, ...
 def _lacks(seen: Seen, proof: str, before: HandedIn | None) -> Iterator[Lack]:
     if seen.handed is None and before is None and not seen.silent:
         yield Lack.COMMIT
-    if seen.uncommitted and not seen.shared:
+    if seen.uncommitted:
         yield Lack.UNCOMMITTED
     if seen.unpushed:
         yield Lack.PUSH
@@ -120,7 +120,7 @@ def evidence_of(seen: Seen, lacks: tuple[Lack, ...], proof: str, reason: str) ->
 def _doubts(seen: Seen) -> Iterator[Doubt]:
     if seen.silent:
         yield Doubt.GIT
-    if seen.uncommitted and seen.shared:
+    if seen.shared:
         yield Doubt.SHARED
     if seen.commands is None:
         yield Doubt.COMMANDS

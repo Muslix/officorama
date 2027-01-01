@@ -256,9 +256,11 @@ def test_what_a_check_leaves_running_ends_with_it(yard: Yard) -> None:
     note = (yard.folder.parent / "enkel").as_posix()
     script = yard.folder.parent / "laesst-zurueck.py"
     script.write_text(
-        "import subprocess, sys\n"
+        "import subprocess, sys, time\n"
         "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-        f"open({note!r}, 'w').write(str(child.pid))\n",
+        f"open({note!r}, 'w').write(str(child.pid))\n"
+        # Unter Windows findet das Büro den Enkel nur, wenn es den dazwischen einmal sah.
+        "sys.platform == 'win32' and time.sleep(2)\n",
         encoding="utf-8",
     )
     yard.merge(f'{PYTHON} "{script.as_posix()}"')

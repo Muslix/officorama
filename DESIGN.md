@@ -65,22 +65,22 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
 - Die Karte eines Helfers sieht aus wie die einer Person, ohne Fuß: Zu steuern gibt es nichts, das sagt ihr letzter Abschnitt leise. Beide sind nie zugleich offen. In der Karte der Person ist er eine einzige, gekürzte Zeile ohne Überschrift, damit das Ende des Gesprächs zu sehen bleibt. In der Leiste steht sein Name klein auf grauem Grund neben dem der Person.
 - Der Fuß der Karte ist mit einer kräftigeren Linie abgesetzt: wartende Nachrichten, Feld, „Senden“ links, „Hold“ rechts, darunter leise „Terminal zeigen“ oder „Fenster nach vorn“, bei einem sichtbaren Terminal daneben „Terminal verstecken“.
   Wartet jemand im Terminal, steht der Knopf stattdessen als Rahmenknopf oben unter dem Satz, worum es geht, ebenso in „Für dich“. Steht jemand still, ist dieser Satz bernsteinfarben, und daneben steht bei einer Markierung „Markierung aufheben“.
-  Kann das Büro einer Sitzung nicht schreiben, ist er eine einzige Zeile: links leise der Grund, rechts „Fenster nach vorn“. Ist jemand weg, steht dort „Im Büro fortsetzen“, der eine gefüllte Knopf.
+  Kann das Büro einer Session nicht schreiben, ist er eine einzige Zeile: links leise der Grund, rechts „Fenster nach vorn“. Ist jemand weg, steht dort „Im Büro fortsetzen“, der eine gefüllte Knopf.
 - Anhänge stehen zwischen Feld und „Senden“ als kleine Kacheln, drei nebeneinander: das ganze Bild, darunter der Name, oben rechts ein Kreuz auf eigenem Grund. Was kein Bild ist, zeigt seine Größe.
   Schwebt eine Datei darüber, bekommt das Feld einen Rahmen in Petrol.
 - Was sich aufklappen lässt, hat davor ein kleines Dreieck in Petrol, zu zeigt es nach rechts, offen nach unten. Hinter einer Zeit steht es im Zwischenraum, damit alle Texte auf einer Linie beginnen. Aufgeklappt steht der
   Text in derselben Schrift da, ohne Kasten, und beginnt oben im sichtbaren Teil.
 - Ändern zwei dieselben Dateien, steht das bei beiden als gewöhnlicher Abschnitt unter der Aufgabe, ohne Farbe und ohne Zeichen: Die Warnung steht in „Für dich“. Die Dateien stehen klein und leise untereinander.
-- „Jemanden starten“ steht mitten über dem Raum: oben die Vorlagen als Knöpfe in einer Reihe, die eigenen mit gestricheltem Rand, dann die Rollen in zwei Spalten, Modell und Aufwand, das Feld für den ersten Auftrag, „Neu beginnen“ gefüllt, darunter die früheren Sitzungen als Zeilen mit Titel, Zeit und dem Modell von zuletzt. Eine Rückfrage erscheint darunter, nie als neues Fenster. Ganz unten steht der Haken „Im Hintergrund“ mit einem leisen Satz, was dann geschieht.
+- „Jemanden starten“ steht mitten über dem Raum: oben die Vorlagen als Knöpfe in einer Reihe, die eigenen mit gestricheltem Rand, dann die Rollen in zwei Spalten, Modell und Aufwand, das Feld für den ersten Auftrag, „Neu beginnen“ gefüllt, darunter die früheren Sessions als Zeilen mit Titel, Zeit und dem Modell von zuletzt. Eine Rückfrage erscheint darunter, nie als neues Fenster. Ganz unten steht der Haken „Im Hintergrund“ mit einem leisen Satz, was dann geschieht.
   Zu einer fertigen Vorlage steht nur ihre eine Rolle da. Das Feld wächst mit dem Text bis etwa sieben Zeilen und rollt dann. „Worum geht es?“ und „Als Vorlage speichern …“ kommen erst dazu, wenn ein Auftrag dasteht.
-- Wählt der Nutzer in der Karte eine andere Rolle, steht über der Liste in gewöhnlicher Schrift, wenn die bisherige danach niemand mehr hat, darunter als Verweis „Neue Sitzung starten …“.
+- Wählt der Nutzer in der Karte eine andere Rolle, steht über der Liste in gewöhnlicher Schrift, wenn die bisherige danach niemand mehr hat, darunter als Verweis „Neue Session starten …“.
 - Eine Rolle zur Auswahl ist ein Knopf mit ihrem Namen und darunter leiser, was sie macht, links der Strich in der Farbe ihres Tischs. In der Karte stehen sie untereinander und machen dem übrigen Inhalt Platz, solange gewählt wird; sind es viele, rollt nur die Liste. Auf der Karte
   selbst steht der Satz leise unter der Rolle, bei einer offenen Rückfrage nur in einer Zeile.
 - „Nach der Karte“ steht unter dem Kontext, nur wenn eine Karte abgegeben ist: höchstens ein gefüllter Knopf für das, wozu das Büro rät, der andere Weg leise darunter. Was fehlt, steht als Liste ohne Warnfarbe da. Auf dem Schild steht „Karte fertig“ statt „frei“.
 - „Feierabend“ steht als leiser Knopf in der Leiste oben und zählt mit, solange er läuft. In seiner Ansicht hat jede Zeile links den Strich in der Farbe ihres Tischs. Nur wer den Abend aufhält, bekommt die Warnfarbe und Knöpfe und steht oben; „Fertig“ und „Zu Hause“ stehen in Petrol. Auf dem Schild
   steht die Stufe leise wie „frei“.
 - „Übergeben und frisch weitermachen“ steht unter dem Kontext als leise Schrift, über 80 % mit Rand. Beim Warten steht dort „Ablösung“ mit einer Liste, was fehlt, ohne Warnfarbe: Es ist normal, dass es dauert. Der gefüllte Knopf
-  „Frische Sitzung starten“ erscheint erst, wenn nichts mehr fehlt. Auf dem Schild steht dann „Hat übergeben“ und nach dem Ablösen „Fenster kann zu“, bei einem Terminal im Hintergrund „Ist abgelöst“, alles leise wie „frei“.
+  „Frische Session starten“ erscheint erst, wenn nichts mehr fehlt. Auf dem Schild steht dann „Hat übergeben“ und nach dem Ablösen „Fenster kann zu“, bei einem Terminal im Hintergrund „Ist abgelöst“, alles leise wie „frei“.
 - Modell und Aufwand sind zwei Auswahllisten, im Startfenster und in der Karte dieselben: Aufgeklappt steht zu jedem Eintrag ein kurzer Satz. In der schmalen Karte steht die Beschriftung darüber, damit nichts gekürzt wird.
 - Was allen gilt, steht oben rechts hinter einem Strich als leise Schrift. Nur „Weiter für alle“ ist petrolfarben: Es steht nur da, wenn jemand angehalten ist, und soll nicht vergessen werden.
 - Balken zeigen eine Menge und sind deshalb alle in Petrol, „Übriges“ grau. Wessen Balken es ist, sagen Name und Tischfarbe an der Taste. Neben jedem Balken steht die Zahl.
@@ -147,7 +147,7 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
   Im Fenster zum Starten und unter „Team starten“ steht „Neue Rolle …“ als Verweis unter der Auswahl, und das Formular nimmt den Platz des übrigen Inhalts ein, solange es offen ist.
 - **Arbeitsregeln** sind hier nur eine leise Zeile mit ihrer Zahl und „Zur Tafel“. Sie steht unter den Rollen und rollt nicht mit.
 - **Arbeitsregeln aufs Board holen** hat die zwei Spalten von „Aufs Board holen“. Links steht je Absatz ein Haken, darunter leise, für wen er gilt und warum er nicht angehakt ist; „Ändern“ klappt Text und Rollen auf. Was abgewählt ist, wird leise. Rechts steht, was in der Datei bleibt, zuletzt leise ein Satz über das, was nicht nach einer Regel aussieht, darunter fest der Knopf mit der Zahl.
-- „Tagesverlauf“, „Tagesabschluss“ (sobald es einen gibt), „Team“, „Schlanke Sitzungen“, „Zahlen“, „Sicherung“ und „Diagnose“ stehen als leise Knöpfe nebeneinander unten links im Raum. Dahinter steht das letzte Ereignis; reicht der Platz nicht, wird nur es gekürzt.
+- „Tagesverlauf“, „Tagesabschluss“ (sobald es einen gibt), „Team“, „Schlanke Sessions“, „Zahlen“, „Sicherung“ und „Diagnose“ stehen als leise Knöpfe nebeneinander unten links im Raum. Dahinter steht das letzte Ereignis; reicht der Platz nicht, wird nur es gekürzt.
 - „Branches“ liegt wie „Sicherung“ über dem Raum: links die Branches in drei Gruppen, rechts auf der einen hellen Fläche der Verlauf, darunter der gewählte Commit. Der Hauptbranch ist die linke Linie in Petrol, die anderen haben je Spur eine eigene Farbe. „Zusammenführen“ steht an der Karte und am wartenden Branch in derselben Form: ein Satz, darunter Dateien und Ausgabe, ein Hauptknopf. Was schiefging, steht dort in der Farbe der Fehler. „Aufholen lassen“ ist daneben ein ruhiger Knopf; danach steht an seiner Stelle ein Satz, wer gebeten ist oder warum es stockt, und unter der Überschrift, wie viele noch in der Reihe sind.
   Führt das Büro von selbst zusammen, steht darüber und über den Spalten des Boards derselbe schmale Streifen: ein Satz, rechts ein leiser Knopf, darunter die wartenden Karten als Verweise. Er rollt, statt das Board zu verdrängen, und ist nur bernsteinfarben, wenn der Nutzer dran ist.
   Ein Konflikt ist bernsteinfarben, „glatt“ leise grün. In einer Änderung sind neue Zeilen grün und entfernte rot hinterlegt, Plus und Minus stehen immer dabei.
@@ -157,11 +157,11 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
 
 - Im leeren Büro steht der Knopf groß mitten vor dem Raum, zweizeilig: was er tut, darunter welches Team. Die Schilder an den Tischen weichen ihm aus. Sobald jemand da ist, steht er stattdessen als Wort in der Leiste oben, nie beides.
 - Liegt über dem Raum wie „Sicherung“: links die festen Teams, rechts auf der einen hellen Fläche, wer kommt, mit dem Strich in der Farbe des Tischs. Wer schon da ist, braucht nur eine Zeile, sein Häkchen ist grau.
-- Unter der Liste stehen zwei leise Sätze zu Arbeitsspeicher und Wochenlimit, dann der eine gefüllte Knopf mit der Zahl: „2 Sitzungen starten“. Rot ist nur der Satz, dass der Speicher nicht reicht. Die Liste rollt, der Knopf bleibt zu sehen.
+- Unter der Liste stehen zwei leise Sätze zu Arbeitsspeicher und Wochenlimit, dann der eine gefüllte Knopf mit der Zahl: „2 Sessions starten“. Rot ist nur der Satz, dass der Speicher nicht reicht. Die Liste rollt, der Knopf bleibt zu sehen.
 - Während das Team kommt, steht je Zeile ein Wort dazu. Wer noch wartet, ist blass. Rot ist nur, warum es bei jemandem nicht ging.
 - „Löschen“ fragt an seiner Stelle nach: „Wirklich löschen?“. Ein Klick woandershin heißt nein.
 
-## Schlanke Sitzungen
+## Schlanke Sessions
 
 - Liegt über dem Raum wie „Sicherung“: links der Schalter und für wen es gilt, rechts auf der einen hellen Fläche die Häkchen. Der Schalter ist petrolfarben, wenn er an ist. Ein Satz darunter sagt, was er gerade bewirkt.
 - „Alle“ steht über den Rollen, die haben den Strich in der Farbe ihres Tischs. Gewählt ist, was petrolfarben gefüllt ist.
@@ -183,8 +183,8 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
 ## Last
 
 - Vier Verläufe nebeneinander, die Spalten der Tabelle genau darunter. Die Antwort steht als Text über jedem Verlauf, bevor man den Zeiger bewegt: Zahl, Name, Programm.
-- Eine Sitzung hat überall die Farbe ihres Tischs, „WSL“ und „Übriges“ sind grau. Gestapelt wird nach Büro und Tisch, nie nach Größe: Wer kommt oder geht, bringt die anderen nicht durcheinander.
-- Gestreift ist, wer im gezeigten Büro keinen Tisch hat: Personen aus anderen Büros und Sitzungen ohne Büro. Ihre Farbe kann einem Tisch gleichen, das Muster nicht.
+- Eine Session hat überall die Farbe ihres Tischs, „WSL“ und „Übriges“ sind grau. Gestapelt wird nach Büro und Tisch, nie nach Größe: Wer kommt oder geht, bringt die anderen nicht durcheinander.
+- Gestreift ist, wer im gezeigten Büro keinen Tisch hat: Personen aus anderen Büros und Sessions ohne Büro. Ihre Farbe kann einem Tisch gleichen, das Muster nicht.
 - Zeigt man auf jemanden, im Verlauf oder in der Tabelle, treten die anderen zurück. Die Zeile und die vier Flächen leuchten zusammen.
 - Zwischen den Flächen liegt ein Haar in der Farbe des Grundes. Die Skala reicht immer bis zu dem, was der Rechner hat, damit eine kleine Last klein aussieht.
 
@@ -231,7 +231,7 @@ Ein ruhiger, heller Raum, in dem man auf einen Blick sieht, was los ist. Kein Sp
 
 - Liegen über dem Raum wie „Team einrichten“. Hin führt ein leiser Knopf neben der Überschrift der Aufgabenwand.
 - Eine Spalte, durch feine Linien getrennt. Je Zeile der Titel, darunter leise der Zeitplan in Worten und für wen, dann, wann die nächste kommt oder warum keine kommt. Rechts leise „Ändern“, „Anhalten“ und „Entfernen“. Eine angehaltene hat einen blassen Titel.
-- Oben steht in einem Satz, dass dafür nie eine Sitzung startet. „Neue wiederkehrende Karte“ klappt das Formular darunter auf, „Ändern“ dasselbe in der Zeile. Bei „Jeden Tag“ ist das Feld für den Tag weg.
+- Oben steht in einem Satz, dass dafür nie eine Session startet. „Neue wiederkehrende Karte“ klappt das Formular darunter auf, „Ändern“ dasselbe in der Zeile. Bei „Jeden Tag“ ist das Feld für den Tag weg.
 
 ## Aufs Board holen
 
@@ -307,6 +307,8 @@ Englisch in britischer Schreibweise: `12%`, `2.1 GB`, `335k`, `17.9m`, `1.0bn`, 
 Sprachen passen bei 1280 Punkten Breite in jede Leiste; ist ein Text auf Englisch länger, wird er kürzer gesagt, nicht kleiner gesetzt. Das gilt auch für die Schilder an der Wand:
 Dort heißen die Spalten „Questions“ und „In progress“ kurz „Asked“ und „Doing“, wie „Als Nächstes“ dort „Nächstes“ heißt.
 
+Im Deutschen heißt es „die Session“, „die Sessions“, „pro Session“ und nie „Sitzung“: Im Büro klingt das nach Besprechung. In Kommentaren, Spec und ADRs steht noch das alte Wort, es meint dasselbe.
+
 Englische Texte sind für Menschen geschrieben, nicht Wort für Wort übersetzt. Diese Wörter heißen überall gleich, außer an der Wand:
 
 | Deutsch | Englisch | | Deutsch | Englisch |
@@ -317,7 +319,7 @@ Englische Texte sind für Menschen geschrieben, nicht Wort für Wort übersetzt.
 | Hold, Weiter | Hold, Resume | | Verbrauch, Last | usage, load |
 | Übergabe | handover | | Sicherung | backup |
 | Aufgefallen, Kasten | noticed, box | | Vorschlag, vorgemerkt | proposal, kept for the meeting |
-| Schwarzes Brett, Wissen | notice board, knowledge | | Schlanke Sitzungen | lean sessions |
+| Schwarzes Brett, Wissen | notice board, knowledge | | Schlanke Sessions | lean sessions |
 | Diagnose, Bericht | diagnosis, report | | Quelle | source |
 | Meeting, Rückblick | meeting, review | | Zusammenfassung des Kontexts | context summary |
 | Zahlen, Fall | numbers, case | | Änderung am Ablauf | change to the workflow |

@@ -1,6 +1,7 @@
 """Was eine Sitzung beim Abgeben aus der Hand gibt, gefragt an echten kleinen Repos (ADR 0075)."""
 
 import sys
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import CalledProcessError
@@ -106,10 +107,14 @@ def test_her_commit_stays_hers_after_a_rebase(harbour: Harbour, crane: Repo) -> 
     assert tip(crane, 4) == Tip(commit_of(harbour, "kran"), "kran")
 
 
-def test_a_pull_with_rebase_and_then_another_branch(harbour: Harbour, crane: Repo) -> None:
+@pytest.mark.parametrize("address", [str, Path.as_uri])
+def test_a_pull_with_rebase_and_then_another_branch(
+    harbour: Harbour, crane: Repo, address: Callable[[Path], str]
+) -> None:
+    """Im Reflog steht der Befehl, und darin die Adresse. Die hat manchmal einen Doppelpunkt."""
     crane.commit("kran.gd", "1", 5)
     harbour.commit("kai.gd", "Neu\n", 6)
-    crane.git("pull", "--quiet", "--rebase", str(harbour.folder), "main", minute=7)
+    crane.git("pull", "--quiet", "--rebase", address(harbour.folder), "main", minute=7)
     built = crane.head()
     crane.git("switch", "--quiet", "--detach", "main", minute=8)
     assert tip(crane, 4) == Tip(built, "kran")
@@ -295,11 +300,44 @@ def test_what_is_not_committed(harbour: Harbour, crane: Repo) -> None:
     (crane.folder / "Süd licht.gd").write_text("1", encoding="utf-8")
     seen = looked(crane.folder)
     assert (seen.uncommitted, seen.shared) == (("kran.gd", "Süd licht.gd"), False)
-    assert looked(crane.folder, around=Around(shared=True)).shared
+    seen = looked(crane.folder, around=Around(shared=True))
+    assert (seen.uncommitted, seen.shared) == ((), True)
     # Im Hauptordner arbeiten oft mehrere, auch wenn das Büro es gerade nicht weiß.
     (harbour.folder / "kai.gd").write_text("Halb", encoding="utf-8")
     seen = looked(harbour.folder)
-    assert (seen.uncommitted, seen.shared) == (("kai.gd",), True)
+    assert (seen.uncommitted, seen.shared) == ((), True)
+
+
+def test_after_moving_both_folders_are_looked_at(harbour: Harbour, crane: Repo) -> None:
+    """Ihr Commit liegt, wo sie begann, und jetzt baut sie woanders."""
+    light = harbour.worktree("licht", "-b", "licht")
+    crane.commit("kran.gd", "1", 5)
+
+    def moved(around: Around = ALONE, folder: Path = light.folder) -> Seen:
+        return SessionGit(folder, crane.folder, around).seen(at(1), at(1), None)
+
+    assert (moved().commits, moved().uncommitted, moved().shared) == (1, (), False)
+    (light.folder / "licht.gd").write_text("1", encoding="utf-8")
+    assert (moved().uncommitted, moved().shared) == (("licht.gd",), False)
+    (crane.folder / "kran.gd").write_text("2", encoding="utf-8")
+    assert moved().uncommitted == ("licht.gd", "kran.gd")
+    # Wer mit ihr im neuen Ordner arbeitet, sagt nichts über den alten.
+    seen = moved(Around(shared=True))
+    assert (seen.uncommitted, seen.shared) == (("kran.gd",), True)
+    # Der neue muss kein Repo sein.
+    seen = moved(folder=harbour.folder.parent)
+    assert (seen.commits, seen.uncommitted, seen.silent) == (1, ("kran.gd",), False)
+
+
+def test_a_title_can_be_missing_or_hold_anything(crane: Repo) -> None:
+    crane.git("commit", "--quiet", "--allow-empty", "-m", "Kran\u2028dreht\x85sich", minute=5)
+    crane.git("commit", "--quiet", "--allow-empty", "--allow-empty-message", "-m", "", minute=6)
+    seen = looked(crane.folder)
+    assert [each.title for each in seen.made] == ["", "Kran\u2028dreht\x85sich"]
+    assert (seen.handed, seen.silent) == (HandedIn(Tip(crane.head(), "kran")), False)
+    crane.git("branch", "--quiet", "-m", "kran\u2028neu", minute=6)
+    crane.git("switch", "--quiet", "--detach", "main", minute=7)
+    assert tip(crane, 1) == Tip(commit_of(crane, "kran\u2028neu"), "kran\u2028neu")
 
 
 def test_what_the_office_knows_goes_along(crane: Repo) -> None:

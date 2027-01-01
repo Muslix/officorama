@@ -47,7 +47,9 @@ def write(path: Path, content: object) -> None:
 def test_claude_code_is_found_where_the_terminal_finds_it(tmp_path: Path) -> None:
     program = tmp_path / ("claude.exe" if sys.platform == "win32" else "claude")
     program.touch(0o755)
-    assert find_claude(tmp_path, {"PATH": str(tmp_path)}) == str(program)
+    found = find_claude(tmp_path, {"PATH": str(tmp_path)})
+    assert found
+    assert Path(found) == program  # Windows nennt die Endung so, wie sie in PATHEXT steht.
 
 
 def test_claude_code_is_found_right_after_installing_it(tmp_path: Path) -> None:

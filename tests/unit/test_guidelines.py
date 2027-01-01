@@ -404,12 +404,12 @@ def test_only_the_lead_reads_how_many_work_at_once(desk: Desk, tmp_path: Path) -
     assert not desk.board.guidelines.set_pace("hafen", Pace(on=True, at_once=3))
     lead = Talk(tmp_path, LEAD)
     for tool in ("einstieg", "regeln"):
-        assert "Zugleich arbeiten höchstens 3 Sitzungen" in lead.reads(tool)
+        assert "Zugleich arbeiten höchstens 3 Sessions" in lead.reads(tool)
         assert "Zugleich arbeite" not in Talk(tmp_path).reads(tool)
     assert heard(tmp_path, LEAD).pace == Pace(on=True, at_once=3)
     desk.board.guidelines.set_pace("hafen", Pace(on=False, at_once=1))
     told = lead.reads("einstieg")
-    assert "Zugleich arbeitet höchstens eine Sitzung" in told
+    assert "Zugleich arbeitet höchstens eine Session" in told
     assert "„Nächste Aufgabe von selbst“ ist aus" in told
 
 

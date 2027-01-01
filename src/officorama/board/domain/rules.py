@@ -345,8 +345,9 @@ def given_back(card: Card, actor: Actor, _contents: Contents) -> Card:
 
 
 def submitted(card: Card, actor: Actor, _contents: Contents) -> Card:
+    """Von Hand verschoben sieht niemand nach: Der Nachweis vom letzten Mal gilt dann nicht mehr."""
     holder_only(card, actor)
-    return replace(card, column=Column.CHECKING, holder=None)
+    return replace(card, column=Column.CHECKING, holder=None, evidence=None)
 
 
 def holder_only(card: Card, actor: Actor) -> None:

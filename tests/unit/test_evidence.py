@@ -11,6 +11,7 @@ from typing import override
 import pytest
 
 from officorama.board.application.tools import ToolDesk
+from officorama.board.domain.actors import USER
 from officorama.board.domain.card import Card, Column
 from officorama.board.domain.evidence import (
     Doubt,
@@ -134,7 +135,7 @@ def test_a_reason_nobody_needs_is_not_shown(desk: Checking) -> None:
 
 
 def test_a_shared_folder_holds_nobody_up_but_is_said(desk: Checking) -> None:
-    desk.hands_in(replace(GOOD, uncommitted=("a.gd",), shared=True))
+    desk.hands_in(replace(GOOD, shared=True))
     assert (desk.evidence().lacks, desk.evidence().doubts) == ((), (Doubt.SHARED,))
     assert "Im Ordner lag noch Uncommittetes." in desk.as_text()
 
@@ -195,8 +196,11 @@ def test_moved_by_hand_there_is_no_evidence(desk: Checking) -> None:
     desk.hands_in(GOOD)
     desk.board.reopen("hafen", 1, ART, "Er klemmt")
     desk.board.take("hafen", 1, GAME)
-    desk.board.submit("hafen", 1, GAME)
-    assert desk.card(1).evidence is None
+    desk.board.move("hafen", 1, Column.CHECKING, USER)
+    assert (desk.card(1).column, desk.card(1).evidence) == (Column.CHECKING, None)
+    assert "Probiert" not in desk.as_text()
+    # Was sie damals abgab, braucht trotzdem noch, wer auf sie wartet.
+    assert desk.card(1).handed_in == CRANE
 
 
 def wire(desk: Checking) -> object:

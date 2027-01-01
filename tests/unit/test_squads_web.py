@@ -294,7 +294,7 @@ def test_one_click_brings_the_whole_squad(street: Street) -> None:
                 {
                     "rolle": "Spiel",
                     "stand": "gescheitert",
-                    "grund": "Die Sitzung ließ sich nicht starten.",
+                    "grund": "Die Session ließ sich nicht starten.",
                     "neu_begonnen": False,
                 },
             ],

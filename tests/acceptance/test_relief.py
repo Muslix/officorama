@@ -16,7 +16,7 @@ from tests.acceptance.conftest import App, Change, pretend
 PROTRUDING = Path(__file__).with_name("protruding.js").read_text(encoding="utf-8")
 LEADER, NEW = "mondhafen-leitung", "mondhafen-neu-1"
 OFFER, SEND = "Übergeben und frisch weitermachen", "Nachricht senden"
-START, CANCEL = "Frische Sitzung starten", "Abbrechen"
+START, CANCEL = "Frische Session starten", "Abbrechen"
 SONNET = {"modell": "sonnet", "aufwand": "medium"}
 LACKING = [
     "Sophie arbeitet noch.",
@@ -176,7 +176,7 @@ def test_a_taken_role_asks_first_and_the_chosen_model_goes_along(
 ) -> None:
     """Ohne `errors`: Der Browser beklagt jede Antwort ab 400 in der Konsole."""
     sent: list[Any] = []
-    taken = {"detail": "Mit dieser Rolle läuft hier schon eine Sitzung."}
+    taken = {"detail": "Mit dieser Rolle läuft hier schon eine Session."}
 
     def change(state: dict[str, Any]) -> None:
         leader(abloesung=relief("bereit"))(state)

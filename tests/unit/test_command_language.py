@@ -116,12 +116,12 @@ def row(name: str, cpu: float, ram: int, programs: str) -> str:
         (
             DE,
             [
-                HEAD.format("Sitzung", "Programme"),
-                row("Unbekannte Sitzung 0a1b2c3d", 30, 200, "Hilfsprogramme"),
+                HEAD.format("Session", "Programme"),
+                row("Unbekannte Session 0a1b2c3d", 30, 200, "Hilfsprogramme"),
                 row("Grafik (beendet)", 20, 200, "Ohne Namen, Godot"),
                 row("Übriges", 50, 400, "Weitere Programme"),
                 row("Rechner", 100, 900, "von 32000 MB RAM und 12000 MB VRAM"),
-                "Godot-Plätze: 1 Grafik (beendet), 2 ohne Sitzung, jemand wartet auf einen Platz",
+                "Godot-Plätze: 1 Grafik (beendet), 2 ohne Session, jemand wartet auf einen Platz",
             ],
         ),
         (
@@ -151,8 +151,8 @@ def test_measuring(
     rows = (
         Row(gone.name, gone, (program(NAMELESS, 20, 100), program("Godot", 0, 100))),
         Row(
-            "Unbekannte Sitzung 0a1b2c3d",
-            Owner("0a1b2c3d-4", "Unbekannte Sitzung 0a1b2c3d", ""),
+            "Unbekannte Session 0a1b2c3d",
+            Owner("0a1b2c3d-4", "Unbekannte Session 0a1b2c3d", ""),
             (program(HELPERS, 30, 200),),
         ),
         Row(OTHERS, None, (program(MORE, 50, 400),)),
@@ -176,7 +176,7 @@ def test_a_free_place_and_both_places() -> None:
     measured = Measurement(usage, Godot(((GodotRun(1, 8), None),), Queue.BOTH))
     last = {each: table(measured, speaking(each)).splitlines()[-1] for each in Language}
     assert last == {
-        DE: "Godot-Plätze: 1 ohne Sitzung, 2 frei, jemand wartet auf beide Plätze",
+        DE: "Godot-Plätze: 1 ohne Session, 2 frei, jemand wartet auf beide Plätze",
         EN: "Godot slots: 1 without a session, 2 free, someone is waiting for both slots",
     }
 

@@ -141,7 +141,8 @@ def test_the_starter_opens_the_version_in_force(
     subprocess.run([start, "--port", str(port)], check=True, timeout=60)
     eventually("das Büro antwortet", lambda: is_open(HOST, port))
     assert not (folder / ".venv").exists()
-    assert [each.name for each in pc.parent.iterdir()] == [pc.name]
+    there = {each.name for each in pc.parent.iterdir()}
+    assert there - {"Microsoft"} == {pc.name}  # Den legt Windows manchmal selbst an.
     assert press_the_button(port) == 204
     eventually("alle Prozesse sind weg", lambda: not running(version, port), 20)
 

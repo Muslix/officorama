@@ -2,7 +2,7 @@
 # Einzige Prüfquelle: lokal, im Worktree und in GitHub Actions gleich.
 #   scripts/ci.sh pruefungen   Formatierung, Linter, Typen, Architektur, Browser-Code, nichts Privates
 #   scripts/ci.sh tests        pytest mit 100 % Abdeckung, Tests des Browser-Codes (node --test)
-#   scripts/ci.sh windows      nur auf Windows: alle Tests samt echter Messung; nach jedem Merge auf dem PC (ADR 0001)
+#   scripts/ci.sh windows      nur auf Windows: alle Tests samt echter Messung; nach jedem Merge bei GitHub (ADR 0001)
 #   scripts/ci.sh abnahme      Playwright gegen die laufende App
 #   scripts/ci.sh gate <ergebnis>...   Tor-Job der CI
 # Mehrere Schritte in einem Aufruf sind erlaubt. Ohne Angabe: pruefungen tests abnahme.

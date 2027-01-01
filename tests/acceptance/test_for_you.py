@@ -55,7 +55,7 @@ def test_the_oldest_comes_first_and_the_window_says_how_much_there_is(
             "3 neue Ideen",
             "3 neue Einträge in der Mediathek",
             # Warnungen stehen immer darunter, auch ältere.
-            "Mehr als vier Sitzungen arbeiten zugleich",
+            "Mehr als vier Sessions arbeiten zugleich",
         ]
     )
     expect(entries.nth(2)).to_contain_text("Rückfrage")

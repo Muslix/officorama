@@ -9,20 +9,20 @@
 
 | Zahl | Wert | je 100 Aufrufe | So gezählt |
 | --- | --- | --- | --- |
-| Nachrichten | 2 | 8,7 | Jede Nachricht an eine Sitzung oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht. |
+| Nachrichten | 2 | 8,7 | Jede Nachricht an eine Session oder einen Helfer einmal, als sie gesendet wurde. Gescheiterte zählen nicht. |
 | Nachrichten mit „Platz“, „Slot“ | 1 | 4,3 | Der Text enthält mindestens eines davon, auch als Teil eines Wortes. Groß und klein ist gleich. |
 | Commits | 5 | 21,7 | Nach dem Datum des Autors, ohne Zusammenführungen. Jeder zählt einmal: im Hauptbranch, sonst beim ersten Branch, der ihn hat. |
 | Dateien, die in zwei offenen Branches geändert sind | 1 | – | Stand am Ende des Zeitraums, je Branch verglichen mit dem Hauptbranch. Was nicht committet ist, zählt nicht. |
 | Aufrufe von Werkzeugen | 23 | – | Jeder Aufruf einmal, als er begann, auch die der Helfer. |
 | Gescheiterte Aufrufe | 4 | 17,4 | Ergebnisse mit Fehler. Was der Nutzer abgebrochen hat, zählt nicht dazu. |
-| Längste Reihe gescheiterter Aufrufe | 4 | – | So viele Aufrufe derselben Sitzung scheiterten nacheinander, ohne Erfolg dazwischen. |
+| Längste Reihe gescheiterter Aufrufe | 4 | – | So viele Aufrufe derselben Session scheiterten nacheinander, ohne Erfolg dazwischen. |
 | Wiederholungen | 1 | 4,3 | Reihen, in denen derselbe Aufruf mit derselben Eingabe mindestens dreimal nacheinander kam. Eine Reihe zählt einmal. |
-| Zusammenfassungen | 1 | 4,3 | So oft wurde der Kontext einer Sitzung zusammengefasst, ohne Helfer. |
+| Zusammenfassungen | 1 | 4,3 | So oft wurde der Kontext einer Session zusammengefasst, ohne Helfer. |
 | Zusammenfassungen mitten in einer Aufgabe | 1 | 4,3 | Davon die, bei denen mindestens zwei verschiedene Werkzeuge in den 10 Aufrufen davor und in den 5 danach vorkommen. |
 | Wartezeit auf den Nutzer | 0 s | 0 s | Zeit von einer Rückfrage bis zur Antwort. Freigaben im Terminal stehen nicht im Protokoll und fehlen hier. |
-| Rückfragen ohne Antwort | 1 | – | Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Sitzung. |
+| Rückfragen ohne Antwort | 1 | – | Am Ende des Zeitraums noch offen. Auch die einer inzwischen beendeten Session. |
 | Wartezeit der offenen Rückfragen | 10 min | – | Von der Rückfrage bis zum Ende des Zeitraums, nicht in der Wartezeit oben enthalten. |
-| Vom Nutzer korrigiert | 1 | 4,3 | Nachrichten des Nutzers, während die Sitzung noch arbeitete. |
+| Vom Nutzer korrigiert | 1 | 4,3 | Nachrichten des Nutzers, während die Session noch arbeitete. |
 | Vom Nutzer abgebrochen | 1 | 4,3 | Mit Esc unterbrochen oder einen Aufruf abgelehnt. Beides zugleich zählt einmal. |
 | Verbrauch, gewichtet | 59.850 | 260.217 | Tokens aller Antworten samt Helfern, gewichtet nach der Preisliste. 1 ist ein Token Eingabe von Opus 5.6. |
 | Davon neu eingelesen nach Zusammenfassungen | 1.350 | 5.870 | Eingabe und Schreiben in den Cache bei der ersten Antwort nach jeder Zusammenfassung, gewichtet. |
@@ -32,13 +32,13 @@
 | Tokens in den Cache geschrieben | 21.000 | 91.304 | Nicht gewichtet, für 5 Minuten und für 1 Stunde zusammen. |
 | Tokens aus dem Cache gelesen | 210.000 | 913.043 | Nicht gewichtet. |
 | Tokens Ausgabe | 4.200 | 18.261 | Nicht gewichtet. |
-| Rechenzeit von Godot | 25 min | 1 h 49 min | So lange lief Godot für eine Sitzung. Gemessen nur, solange das Büro lief. |
-| Rechenzeit von Blender | 0 s | 0 s | So lange lief Blender für eine Sitzung. Gemessen nur, solange das Büro lief. |
+| Rechenzeit von Godot | 25 min | 1 h 49 min | So lange lief Godot für eine Session. Gemessen nur, solange das Büro lief. |
+| Rechenzeit von Blender | 0 s | 0 s | So lange lief Blender für eine Session. Gemessen nur, solange das Büro lief. |
 | Das Büro lief | 1 h 0 min | – | So viel vom Zeitraum hat das Büro gemessen. |
 
-## Je Sitzung
+## Pro Session
 
-Sitzungen mit gleichem Namen stehen in einer Zeile.
+Sessions mit gleichem Namen stehen in einer Zeile.
 
 | Zahl | Grafik | Spiel |
 | --- | --- | --- |

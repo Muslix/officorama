@@ -42,9 +42,10 @@ und `commit (merge)` holt nur den Hauptbranch herein, mit gelöstem Konflikt: Be
 nicht."""
 _CHANGED = re.compile(
     r"(?:commit|cherry-pick|revert|am)\b"
-    r"|[^:]*\((?:pick|reword|edit|squash|fixup|continue|finish)\):|[^:]*: Merge made"
+    r"|.*\((?:pick|reword|edit|squash|fixup|continue|finish)\):|.*: Merge made"
 )
-"""Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
+"""Davor steht der Befehl, und darin kann ein Doppelpunkt stehen: `pull --rebase C:/Spiel main`.
+Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
 nach einem Rebase liegt: Seine alte Kennung hat dann kein Branch mehr."""
 _HERE, _REMOTES, _THERE = "refs/heads/", "refs/remotes/", "refs/remotes/origin/"
 _MAINS = (f"{_THERE}HEAD", f"{_THERE}main", f"{_THERE}master", f"{_HERE}main", f"{_HERE}master")
@@ -68,7 +69,8 @@ class SessionGit(Workplace):
 
     def seen(self, since: datetime | None, first: datetime | None, before: HandedIn | None) -> Seen:
         end = monotonic() + TOGETHER
-        place, handed = _Place(self._folder, end), None
+        here = place = _Place(self._folder, end)
+        handed = None
         if since is not None:
             again = before is not None
             handed = place.handed_in(since, again=again)
@@ -79,15 +81,20 @@ class SessionGit(Workplace):
         silent = since is None or handed == UNANSWERED
         commands = self._around.commands if self._around else None
         seen = Seen(handed, silent=silent, commands=commands)
-        for look in (
+        looks = [
             partial(place.sized, since=first or since),
             partial(place.pushed, before=before),
-            partial(place.tidied, shared=self._around is not None and self._around.shared),
-        ):
+            # Was das Büro über andere im Ordner weiß, gilt nur da, wo sie jetzt baut.
+            partial(here.tidied, shared=self._around is not None and self._around.shared),
+        ]
+        if place is not here:
+            looks.append(partial(place.tidied, shared=False))
+        for look in looks:
             try:
                 seen = look(seen)
             except NoRepositoryError:
-                return replace(seen, silent=False)
+                if place is here:
+                    return replace(seen, silent=False)
             except GitError:
                 seen = replace(seen, silent=True)
         return seen
@@ -146,15 +153,21 @@ class _Place:
         names = tuple(row[3:] for row in listed.split("\0") if row)
         if not names:
             return seen
-        return replace(seen, uncommitted=names, shared=shared or not self._is_worktree())
+        if shared or not self._is_worktree():
+            return replace(seen, shared=True)
+        return replace(seen, uncommitted=(*seen.uncommitted, *names))
 
     def _made(self, since: int, *which: str) -> list[tuple[str, str]]:
         """Das Datum zählt, weil auf einem Branch oft mehrere Karten liegen."""
-        listed = self._git(
+        found: list[tuple[str, str]] = []
+        for row in self._rows(
             *("log", "--no-merges", f"--max-count={MOST_COMMITS}", "--format=%H %ct %s", *which)
-        )
-        rows = (line.split(" ", 2) for line in listed.splitlines())
-        return [(commit, title) for commit, at, title in rows if int(at) >= since]
+        ):
+            commit, _, rest = row.partition(" ")
+            at, _, title = rest.partition(" ")
+            if int(at) >= since:
+                found.append((commit, title))
+        return found
 
     def _commit_of(self, name: str) -> str:
         return self._git("rev-parse", "--verify", "--quiet", f"{name}^{{commit}}", nothing=1)
@@ -164,7 +177,7 @@ class _Place:
 
     def _is_worktree(self) -> bool:
         where = ("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir")
-        own, common = self._git(*where).splitlines()
+        own, common = self._git(*where).split("\n")
         return own != common
 
     def _tip(self, since: datetime, *, again: bool) -> Tip | None:
@@ -203,7 +216,7 @@ class _Place:
             *("for-each-ref", "--sort=-committerdate", "--format=%(objectname) %(refname)"),
             *(f"--contains={commit}", _HERE, _THERE),
         )
-        refs = [line.split(" ", 1) for line in listed.splitlines()]
+        refs = [line.split(" ", 1) for line in listed.split("\n") if line]
         found = (
             Tip(tip, name.removeprefix(place))
             for place in (_HERE, _THERE)
@@ -214,18 +227,23 @@ class _Place:
 
     def _steps(self, since: int) -> Sequence[tuple[str, str]]:
         """Was hier seitdem geschah, je Schritt Commit und Beschreibung; das Neueste zuerst."""
-        listed = self._git(
+        steps: list[tuple[str, str]] = []
+        for step in self._rows(
             *("reflog", "show", f"--max-count={REMEMBERED_STEPS}", "--date=unix"),
             *("--format=%H %gd %gs", "HEAD"),
-        )
-        steps: list[tuple[str, str]] = []
-        for step in listed.splitlines():
+        ):
             commit, _, rest = step.partition(" ")
             at, _, what = rest.partition(" ")
             if int(at.partition("{")[2].rstrip("}")) < since:
                 break
             steps.append((commit, what))
         return steps
+
+    def _rows(self, *arguments: str) -> list[str]:
+        """Je Commit eine Zeile. Mit `-z`, denn in einem Titel kann alles stehen, woran
+        `splitlines` trennt, und er kann fehlen."""
+        listed = self._git(*arguments, "-z", stripped=False)
+        return [row for row in listed.split("\0") if row]
 
     def _git(self, *arguments: str, nothing: int = 0, stripped: bool = True) -> str:
         # Dateien statt Pipes, aus demselben Grund wie in `shared/git.py`.

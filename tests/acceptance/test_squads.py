@@ -50,7 +50,7 @@ def test_a_squad_is_put_together_and_comes_with_one_click(
 
     # Heute ohne Prüfer. Das Team bleibt, wie es ist.
     view.get_by_role("checkbox", name="Prüfer").uncheck()
-    view.get_by_role("button", name="Eine Sitzung starten").click()
+    view.get_by_role("button", name="Eine Session starten").click()
     expect(view.get_by_role("heading", name="„Abendschicht“ ist da")).to_be_visible()
     expect(members(view).get_by_role("listitem")).to_have_count(1)
     expect(row(view, "Tester")).to_contain_text("Ist da")
@@ -205,7 +205,7 @@ def test_whoever_left_a_handover_goes_on_without_a_message(
     expect(row(view, "Leitung")).to_contain_text("Wartet auf dich")
     for role in ("Spiel", "Industrie"):
         expect(row(view, role)).to_contain_text("Macht weiter, Übergabe von")
-    view.get_by_role("button", name="3 Sitzungen starten").click()
+    view.get_by_role("button", name="3 Sessions starten").click()
     expect(view.get_by_role("heading", name="„Frühschicht“ ist da")).to_be_visible()
     page.keyboard.press("Escape")
 

@@ -121,13 +121,13 @@ def test_measuring_prints_one_line_per_row_and_the_machine(
     assert command_line.main(["messen"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[1].split() == ["Grafik", "50.0", "200", "0.0", "0", "Claude"]
-    assert lines[2].startswith("Unbekannte Sitzung 0a1b2c3d")
+    assert lines[2].startswith("Unbekannte Session 0a1b2c3d")
     assert lines[3].split() == ["WSL", "0.0", "300", "0.0", "0", "vmmemWSL"]
     assert lines[4].split()[:5] == ["Übriges", "50.0", "400", "0.0", "100"]
     assert lines[5].split()[:5] == ["Rechner", "100.0", "900", "0.0", "100"]
     assert lines[5].endswith("von 32000 MB RAM und 12000 MB VRAM")
     assert lines[6] == (
-        "Godot-Plätze: 1 Unbekannte Sitzung 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
+        "Godot-Plätze: 1 Unbekannte Session 0a1b2c3d, 2 frei, jemand wartet auf beide Plätze"
     )
     assert "Fremd" not in "\n".join(lines)
 
@@ -184,8 +184,9 @@ def test_on_windows_the_office_shows_who_really_runs(
     assert member.load
     assert (member.load.cpu, member.load.ram_mb) == (50.0, 200)
     assert "Grafik" not in [row.name for row in state.other_loads]
-    # Ohne Team gibt es keine Plätze zu merken.
-    assert {path.name for path in own.iterdir()} == {
+    # Ohne Team gibt es keine Plätze zu merken. In `board` steht nach ein paar Sekunden, in welchem
+    # Ordner jemand baut: Auf einem langsamen Rechner ist das hier schon so weit.
+    assert {path.name for path in own.iterdir()} - {"board"} == {
         "einstellungen.json", "personen.json", "post", "verbrauch.db",
     }  # fmt: skip
     assert [box.hold is None for box in command_line.mailboxes().all()] == [False]
@@ -202,7 +203,8 @@ def test_the_team_files_belong_to_the_project(
     tasks.parent.mkdir(parents=True)
     table = "| Nr. | Aufgabe | Wer |\n| --- | --- | --- |\n"
     task = "| 3 | Leuchtturm malen | Grafik |\n"
-    tasks.write_text(f"## In Arbeit\n{table}{task}\n## Fertig\n{table}", encoding="utf-8")
+    text = f"## In Arbeit\n{table}{task}\n## Fertig\n{table}"
+    tasks.write_text(text, encoding="utf-8", newline="\n")
     entry = {"pid": 7, "sessionId": "s-1", "name": "Grafik", "procStart": "3", "cwd": str(project)}
     (tmp_path / ".claude" / "sessions" / "7.json").write_text(json.dumps(entry), encoding="utf-8")
     sources = command_line.connected()
@@ -441,7 +443,7 @@ def test_elsewhere_the_office_says_why_there_is_no_load(monkeypatch: pytest.Monk
 def test_a_godot_without_a_session_still_takes_its_place() -> None:
     godot = process(8, name="Godot_v4.6-stable_win64.exe")
     meter = Meter(FakeComputer(snapshot(0, godot)), FakeRegistry(), FakeLock(), no_wait)
-    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Sitzung, 2 frei")
+    assert table(meter.measure(), german).endswith("Godot-Plätze: 1 ohne Session, 2 frei")
 
 
 @pytest.fixture
