@@ -7,11 +7,14 @@ Eigenes statt `shared/git.py`: Hier gibt es nur die Standardbibliothek.
 import re
 import subprocess
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryFile
 from time import monotonic
 
+from officorama.board.domain.evidence import Around, Made, Seen
 from officorama.board.domain.handing_in import UNANSWERED, HandedIn
 from officorama.board.ports.workplace import Workplace
 from officorama.git.domain.reach import Tip
@@ -43,23 +46,51 @@ _CHANGED = re.compile(
 )
 """Das genügt, wenn von der Karte schon etwas abgegeben wurde. Und es sagt, wo ein eigener Commit
 nach einem Rebase liegt: Seine alte Kennung hat dann kein Branch mehr."""
-_HERE, _THERE = "refs/heads/", "refs/remotes/origin/"
+_HERE, _REMOTES, _THERE = "refs/heads/", "refs/remotes/", "refs/remotes/origin/"
+_MAINS = (f"{_THERE}HEAD", f"{_THERE}main", f"{_THERE}master", f"{_HERE}main", f"{_HERE}master")
+MOST_COMMITS = 200
+"""Mehr zählt es nicht: Ihre Kennungen müssen in einen Aufruf passen."""
+MOST_MADE = 10
+"""So viele Commits stehen mit Titel an der Karte."""
 
 
 class SessionGit(Workplace):
-    def __init__(self, folder: Path, began: Path | None = None) -> None:
+    def __init__(
+        self, folder: Path, began: Path | None = None, around: Around | None = None
+    ) -> None:
         """`folder` ist, wo sie gerade baut, `began`, wo ihre Sitzung begann. Dort liegt vielleicht
         noch etwas von ihr. Das zählt nur in einem eigenen Worktree: Im Hauptordner arbeiten oft
-        mehrere, und das Reflog sagt nicht, von wem ein Schritt ist."""
+        mehrere, und das Reflog sagt nicht, von wem ein Schritt ist. `around`: was das Büro eben
+        über sie wusste, `None`, wenn es gerade nichts weiß."""
         self._folder = folder
         self._began = began
+        self._around = around
 
-    def handed_in(self, since: datetime, *, again: bool) -> HandedIn | None:
+    def seen(self, since: datetime | None, first: datetime | None, before: HandedIn | None) -> Seen:
         end = monotonic() + TOGETHER
-        here = _Place(self._folder, end).handed_in(since, again=again)
-        if here or self._began is None:
-            return here
-        return _Place(self._began, end, shared=False).handed_in(since, again=again)
+        place, handed = _Place(self._folder, end), None
+        if since is not None:
+            again = before is not None
+            handed = place.handed_in(since, again=again)
+            if handed is None and self._began is not None:
+                began = _Place(self._began, end, shared=False)
+                handed = began.handed_in(since, again=again)
+                place = began if handed else place
+        silent = since is None or handed == UNANSWERED
+        commands = self._around.commands if self._around else None
+        seen = Seen(handed, silent=silent, commands=commands)
+        for look in (
+            partial(place.sized, since=first or since),
+            partial(place.pushed, before=before),
+            partial(place.tidied, shared=self._around is not None and self._around.shared),
+        ):
+            try:
+                seen = look(seen)
+            except NoRepositoryError:
+                return replace(seen, silent=False)
+            except GitError:
+                seen = replace(seen, silent=True)
+        return seen
 
 
 class _Place:
@@ -77,6 +108,59 @@ class _Place:
         except GitError:
             return UNANSWERED
         return HandedIn(tip) if tip else None
+
+    def sized(self, seen: Seen, since: datetime | None) -> Seen:
+        """Welche Commits zur Karte gehören und wie viele Dateien sie ändern. Auf einem Branch sind
+        es die, die der Hauptbranch nicht hat; baute sie direkt auf ihm, ihre eigenen."""
+        tip = seen.handed and seen.handed.tip
+        if tip is None or since is None:
+            return seen
+        begun = int(since.timestamp())
+        main = next((found for name in _MAINS if (found := self._commit_of(name))), None)
+        found = self._made(begun, tip.commit, *((f"^{main}",) if main else ()))
+        if not found:
+            wrote = [commit for commit, what in self._steps(begun) if _WROTE.match(what)]
+            reachable = set(self._reachable(tip.commit))
+            own = [commit for commit in dict.fromkeys(wrote) if commit in reachable]
+            found = self._made(begun, "--no-walk", *own) if own else []
+        if not found:
+            return seen
+        commits = [commit for commit, _ in found]
+        listed = self._git("log", "--no-walk", "--format=", "--name-only", "-z", *commits)
+        files = {name.strip("\n") for name in listed.split("\0")} - {""}
+        made = tuple(Made(commit, title) for commit, title in found[:MOST_MADE])
+        return replace(seen, made=made, commits=len(found), files=len(files))
+
+    def pushed(self, seen: Seen, before: HandedIn | None) -> Seen:
+        """Gefragt ist nur, was hier von der Gegenstelle bekannt ist: Ins Netz geht es nie."""
+        handed = seen.handed or before
+        if handed is None or handed.tip is None or handed.reached.is_final:
+            return seen
+        if not self._git("remote"):
+            return seen
+        there = ("for-each-ref", "--count=1", f"--contains={handed.tip.commit}", _REMOTES)
+        return replace(seen, unpushed=not self._git(*there))
+
+    def tidied(self, seen: Seen, *, shared: bool) -> Seen:
+        listed = self._git("status", "--porcelain", "-z", "--no-renames", stripped=False)
+        names = tuple(row[3:] for row in listed.split("\0") if row)
+        if not names:
+            return seen
+        return replace(seen, uncommitted=names, shared=shared or not self._is_worktree())
+
+    def _made(self, since: int, *which: str) -> list[tuple[str, str]]:
+        """Das Datum zählt, weil auf einem Branch oft mehrere Karten liegen."""
+        listed = self._git(
+            *("log", "--no-merges", f"--max-count={MOST_COMMITS}", "--format=%H %ct %s", *which)
+        )
+        rows = (line.split(" ", 2) for line in listed.splitlines())
+        return [(commit, title) for commit, at, title in rows if int(at) >= since]
+
+    def _commit_of(self, name: str) -> str:
+        return self._git("rev-parse", "--verify", "--quiet", f"{name}^{{commit}}", nothing=1)
+
+    def _reachable(self, head: str) -> list[str]:
+        return self._git("rev-list", f"--max-count={REMEMBERED_STEPS}", head).split()
 
     def _is_worktree(self) -> bool:
         where = ("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir")
@@ -103,7 +187,7 @@ class _Place:
         """Wo einer dieser Commits jetzt liegt; das Neueste zuerst."""
         if not commits:
             return None
-        here = set(self._git("rev-list", f"--max-count={REMEMBERED_STEPS}", head).split())
+        here = set(self._reachable(head))
         if not here.isdisjoint(commits):
             branch = self._git("symbolic-ref", "--quiet", "--short", "HEAD", nothing=1)
             return Tip(head, branch)
@@ -143,7 +227,7 @@ class _Place:
             steps.append((commit, what))
         return steps
 
-    def _git(self, *arguments: str, nothing: int = 0) -> str:
+    def _git(self, *arguments: str, nothing: int = 0, stripped: bool = True) -> str:
         # Dateien statt Pipes, aus demselben Grund wie in `shared/git.py`.
         with TemporaryFile() as answer, TemporaryFile() as complaint:
             try:
@@ -165,4 +249,5 @@ class _Place:
             complaint.seek(0)
             if done.returncode not in (0, nothing):
                 raise complained(complaint.read().decode("utf-8", errors="replace").strip())
-            return answer.read().decode("utf-8", errors="replace").strip()
+            said = answer.read().decode("utf-8", errors="replace")
+            return said.strip() if stripped else said

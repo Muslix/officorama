@@ -19,6 +19,7 @@ from officorama.board.domain.card import (
     Verdict,
 )
 from officorama.board.domain.delivery import Delivery
+from officorama.board.domain.evidence import Evidence
 from officorama.board.domain.gates import (
     Gate,
     check_conditions,
@@ -200,6 +201,11 @@ def shown_stand(card: Card) -> HandedIn | None:
         return None
     settled = card.column is Column.DONE and card.handed_in.reached.is_final
     return None if settled else card.handed_in
+
+
+def shown_evidence(card: Card) -> Evidence | None:
+    """Der Nachweis, solange jemand danach urteilt oder noch nachsieht."""
+    return card.evidence if card.column in (Column.CHECKING, Column.DONE) else None
 
 
 def freed_by(number: int, before: Contents, after: Contents) -> tuple[Card, ...]:

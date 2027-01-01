@@ -281,7 +281,9 @@
             "uebergabe": "Fertig: Das Band läuft vom Kai bis zur Halle. Es fehlt: An der Kurve vor der Halle staut es sich noch."},
           {"nr": 16, "antworten": 74, "titel": "Speichern und Laden mit fahrenden Kränen", "fertig_wenn": "nach dem Laden alles am alten Platz ist", "spalte": "in_arbeit", "fuer": "Tester", "gebaut_von": "tester",
             "uebergabe": "Fertig: Spielstände mit drei Kränen. Es fehlt: einer mit fahrendem Schiff."},
-          {"nr": 20, "antworten": 118, "branch": "leuchtturm", "abgegeben_vor_stunden": 3.5, "titel": "Laternen am Kai", "fertig_wenn": "sie abends von selbst angehen", "spalte": "pruefen", "fuer": "Grafik", "gebaut_von": "grafik"},
+          {"nr": 20, "antworten": 118, "branch": "leuchtturm", "abgegeben_vor_stunden": 3.5,
+            "nachweis": {"geprueft": "Einen ganzen Tag im Spiel laufen lassen: Die Laternen gehen um 20 Uhr an und um 6 Uhr aus, 60 Bilder je Sekunde. So sieht es aus: entwuerfe/hafen_bei_nacht.png", "commits": ["Karte 20: Laternen gehen abends von selbst an", "Karte 20: Laterne als Modell, mit warmem Licht"], "geaendert": 6},
+            "titel": "Laternen am Kai", "fertig_wenn": "sie abends von selbst angehen", "spalte": "pruefen", "fuer": "Grafik", "gebaut_von": "grafik"},
           {"nr": 8, "antworten": 486, "branch": "karte-8-anlegen", "gemessen": {"genommen": 125.5, "wieder_offen": 121.5, "abgegeben": 119, "fertig": 118, "angehalten": 1200, "nachrichten": 7, "gelesen": 48000}, "titel": "Schiffe legen am richtigen Kai an", "fertig_wenn": "zehn Schiffe nacheinander richtig anlegen", "spalte": "fertig", "fuer": "Spiel", "gebaut_von": "spiel"},
           {"nr": 9, "antworten": 301, "branch": "karte-9-container", "gemessen": {"genommen": 127, "abgegeben": 122, "fertig": 121, "nachrichten": 3, "gelesen": 41000}, "titel": "Container in vier Farben", "fertig_wenn": "jede Ware ihre Farbe hat", "spalte": "fertig", "fuer": "Grafik", "gebaut_von": "grafik"},
           {"nr": 10, "antworten": 264, "branch": "karte-10-laden", "gemessen": {"genommen": 149, "abgegeben": 142.5, "fertig": 141, "nachrichten": 5}, "titel": "Hafen lädt in unter fünf Sekunden", "fertig_wenn": "dreimal gemessen", "spalte": "fertig", "fuer": "Performance", "gebaut_von": "performance"}
@@ -315,7 +317,8 @@
         "wege": [
           {"ab": 126, "wer": "leitung", "nr": 18, "spalte": "ideen", "grund": "Die Anzeige braucht Licht, erst sollen die Laternen stehen."},
           {"ab": 136, "wer": "leitung", "nr": 18, "spalte": "als_naechstes", "braucht": [8, 20]},
-          {"ab": 140, "wer": "tester", "nr": 16, "spalte": "pruefen"},
+          {"ab": 140, "wer": "tester", "nr": 16, "spalte": "pruefen",
+           "nachweis": {"geprueft": "Zehnmal gespeichert und geladen, mit drei fahrenden Kränen. Alles steht am alten Platz.", "ohne": ["commit"], "grund": "Nur getestet, am Code hat sich nichts geändert."}},
           {"ab": 150, "wer": "spiel", "nr": 20, "spalte": "fertig"}
         ],
         "auftraege": [

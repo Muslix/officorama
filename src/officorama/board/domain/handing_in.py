@@ -79,3 +79,8 @@ def built_since(entries: Iterable[Entry]) -> datetime | None:
         elif entry.what is What.TAKEN and (since is None or since.who.id != entry.who.id):
             since = entry
     return since.at if since else None
+
+
+def first_taken(entries: Iterable[Entry]) -> datetime | None:
+    """Wann zum ersten Mal jemand die Karte nahm; `entries` wie bei `built_since`."""
+    return next((entry.at for entry in entries if entry.what is What.TAKEN), None)

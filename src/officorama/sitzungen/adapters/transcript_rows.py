@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import cast
 
 from officorama.sitzungen.domain.beginning import Asked, Called, Got, Step
+from officorama.sitzungen.domain.commands import over_in
 from officorama.sitzungen.domain.events import (
     Answered,
     Compacted,
@@ -275,14 +276,25 @@ def _is_no_input(row: Row, text: str) -> bool:
 
 def _finished(row: Row, block: Row, at: datetime) -> ToolFinished:
     said = _joined(_blocks(block)) if "content" in block else ""
+    result = _part(row, "toolUseResult")
     cancelled = (
         row.get("toolDenialKind") == "user-rejected"
-        or _part(row, "toolUseResult").get("interrupted") is True
+        or result.get("interrupted") is True
         or said.startswith(_REFUSED)
     )
     failed = block.get("is_error") is True and not cancelled
     error = shorten(said, _LONGEST_ERROR) if failed else ""
-    return ToolFinished(at, _required(block, "tool_use_id"), failed, cancelled, error)
+    # `TaskStop` und `KillShell` nennen nur, wen sie beendet haben.
+    stopped = () if failed else (_text(result, "task_id"), _text(result, "shell_id"))
+    return ToolFinished(
+        at,
+        _required(block, "tool_use_id"),
+        failed,
+        cancelled,
+        error,
+        task=_text(result, "backgroundTaskId"),
+        over=(*filter(None, stopped), *over_in(said)),
+    )
 
 
 def _input(origin: Row, text: str, at: datetime) -> Entry | None:

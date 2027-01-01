@@ -10,12 +10,16 @@ import pytest
 from officorama.board.adapters import session_git
 from officorama.board.adapters.folder_file import FolderFiles
 from officorama.board.adapters.session_git import SessionGit
+from officorama.board.domain.evidence import Around, Lack, Seen, lacks_in
 from officorama.board.domain.handing_in import UNANSWERED, HandedIn
-from officorama.git.domain.reach import Tip
+from officorama.git.domain.reach import Reach, Tip, Whereabouts
 from officorama.shared import git_command
 from officorama.shared.git import run_git
 from tests.unit.repo import BEGIN, Repo, lose_repository
 from tests.unit.test_git_branches import Harbour
+
+BEFORE = HandedIn(Tip("c0"), Whereabouts(Reach.THERE))
+ALONE = Around()
 
 
 @pytest.fixture
@@ -41,8 +45,13 @@ def commit_of(place: Repo, name: str) -> str:
     return run_git(place.folder, "rev-parse", name, patience=10).decode().strip()
 
 
+def handed_in(place: SessionGit, since: float, *, again: bool = False) -> HandedIn | None:
+    """`again`: Von der Karte gab es schon etwas."""
+    return place.seen(at(since), at(since), BEFORE if again else None).handed
+
+
 def tip(place: Repo, since: float, *, again: bool = False) -> Tip | None:
-    handed = SessionGit(place.folder).handed_in(at(since), again=again)
+    handed = handed_in(SessionGit(place.folder), since, again=again)
     assert handed != UNANSWERED
     return handed.tip if handed else None
 
@@ -152,13 +161,13 @@ def test_without_a_commit_there_is_nothing(tmp_path: Path) -> None:
     empty = Repo(tmp_path / "leer")
     assert tip(empty, 0) is None
     (tmp_path / "ohne").mkdir()
-    assert SessionGit(tmp_path / "ohne").handed_in(at(0), again=False) is None
+    assert handed_in(SessionGit(tmp_path / "ohne"), 0) is None
 
 
 def test_the_first_folder_with_work_counts(harbour: Harbour, crane: Repo) -> None:
     crane.commit("kran.gd", "1", 5)
     place = SessionGit(harbour.folder, crane.folder)
-    assert place.handed_in(at(1), again=False) == HandedIn(Tip(crane.head(), "kran"))
+    assert handed_in(place, 1) == HandedIn(Tip(crane.head(), "kran"))
 
 
 def test_the_shared_main_folder_says_nothing_about_her(harbour: Harbour, crane: Repo) -> None:
@@ -168,18 +177,18 @@ def test_the_shared_main_folder_says_nothing_about_her(harbour: Harbour, crane: 
     crane.commit("kran.gd", "1", 5)
     place = SessionGit(crane.folder, harbour.folder)
     harbour.git("merge", "--quiet", "--no-ff", "--no-edit", "licht", minute=7)
-    assert place.handed_in(at(6), again=True) is None
+    assert handed_in(place, 6, again=True) is None
     harbour.git("switch", "--quiet", "-c", "test", minute=8)
     harbour.commit("probe.gd", "1", 9)
-    assert place.handed_in(at(6), again=False) is None
+    assert handed_in(place, 6) is None
     # Hat das Büro nichts anderes vermerkt, baut sie dort.
     built = Tip(harbour.head(), "test")
-    assert SessionGit(harbour.folder).handed_in(at(6), again=False) == HandedIn(built)
+    assert handed_in(SessionGit(harbour.folder), 6) == HandedIn(built)
 
 
 def test_silent_git_says_so(crane: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
     def said() -> HandedIn | None:
-        return SessionGit(crane.folder).handed_in(at(0), again=False)
+        return handed_in(SessionGit(crane.folder), 0)
 
     with monkeypatch.context() as patch:
         patch.setattr(git_command, "_COMMAND", ("git-gibt-es-nicht",))
@@ -204,3 +213,152 @@ def test_where_somebody_builds_is_noted(tmp_path: Path) -> None:
     assert notes.of("p-spiel") is None
     notes.note("p-spiel", "kran")
     assert notes.of("p-spiel") is None
+
+
+def looked(
+    folder: Path, since: float = 1, *, first: float | None = None, around: Around | None = ALONE
+) -> Seen:
+    began = at(since if first is None else first)
+    return SessionGit(folder, around=around).seen(at(since), began, None)
+
+
+def test_what_belongs_to_the_card(harbour: Harbour, crane: Repo) -> None:
+    """Ihre Commits und die Dateien darin, nicht die der vorigen Karte auf demselben Branch."""
+    crane.commit("mole.gd", "1", 2)
+    crane.commit("kran.gd", "1", 5)
+    harbour.commit("kai.gd", "Neu\n", 6)
+    crane.git("merge", "--quiet", "--no-edit", "main", minute=7)
+    crane.commit("kran.gd", "2", 8)
+    crane.commit("Süd kran.gd", "1", 9)
+    seen = looked(crane.folder, 4)
+    assert [each.title for each in seen.made] == ["Süd kran.gd 9", "kran.gd 8", "kran.gd 5"]
+    assert (seen.made[0].commit, seen.commits, seen.files) == (crane.head(), 3, 2)
+    assert (seen.silent, seen.unpushed, seen.uncommitted) == (False, False, ())
+    # Kam die Karte zurück, zählt weiter alles, seit sie sie zum ersten Mal nahm.
+    assert looked(crane.folder, 9, first=1).commits == 4
+
+
+def test_only_the_newest_are_named(crane: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(session_git, "MOST_MADE", 1)
+    crane.commit("kran.gd", "1", 5)
+    crane.commit("kran.gd", "2", 6)
+    seen = looked(crane.folder)
+    assert ([each.title for each in seen.made], seen.commits, seen.files) == (["kran.gd 6"], 2, 1)
+
+
+def test_directly_on_main_only_her_own_count(harbour: Harbour) -> None:
+    harbour.branch("licht", ("licht.gd", "1"))
+    harbour.commit("steg.gd", "1", 5)
+    harbour.git("merge", "--quiet", "--no-ff", "--no-edit", "licht", minute=6)
+    seen = looked(harbour.folder, 0.5)
+    assert ([each.title for each in seen.made], seen.files) == (["steg.gd 5"], 1)
+
+
+def test_handed_in_with_only_a_merge_has_no_commits_of_her_own(
+    harbour: Harbour, crane: Repo
+) -> None:
+    crane.commit("kran.gd", "1", 1)
+    harbour.commit("kai.gd", "Neu\n", 3)
+    crane.git("merge", "--quiet", "--no-edit", "main", minute=5)
+    seen = SessionGit(crane.folder).seen(at(4), at(4), BEFORE)
+    assert (seen.handed, seen.commits) == (HandedIn(Tip(crane.head(), "kran")), 0)
+
+
+def test_whether_it_is_pushed(harbour: Harbour, crane: Repo) -> None:
+    crane.commit("kran.gd", "1", 5)
+    assert not looked(crane.folder).unpushed, "ohne Gegenstelle gibt es nichts zu pushen"
+    harbour.with_remote()
+    assert looked(crane.folder).unpushed
+    crane.git("push", "--quiet", "origin", "kran")
+    assert not looked(crane.folder).unpushed
+    crane.commit("kran.gd", "2", 6)
+    assert looked(crane.folder).unpushed
+
+
+def test_without_something_new_the_earlier_state_has_to_be_pushed(
+    harbour: Harbour, crane: Repo
+) -> None:
+    harbour.with_remote()
+    crane.commit("kran.gd", "1", 5)
+    crane.git("switch", "--quiet", "--detach", "main", minute=6)
+    built = Tip(commit_of(harbour, "kran"), "kran")
+    place = SessionGit(crane.folder)
+    assert place.seen(at(7), at(1), HandedIn(built)).unpushed
+    # Ist er schon im Hauptbranch, fragt niemand mehr nach dem Branch.
+    arrived = HandedIn(built, Whereabouts(Reach.THERE))
+    assert not place.seen(at(7), at(1), arrived).unpushed
+
+
+def test_what_is_not_committed(harbour: Harbour, crane: Repo) -> None:
+    crane.commit("kran.gd", "1", 5)
+    (crane.folder / "kran.gd").write_text("2", encoding="utf-8")
+    (crane.folder / "Süd licht.gd").write_text("1", encoding="utf-8")
+    seen = looked(crane.folder)
+    assert (seen.uncommitted, seen.shared) == (("kran.gd", "Süd licht.gd"), False)
+    assert looked(crane.folder, around=Around(shared=True)).shared
+    # Im Hauptordner arbeiten oft mehrere, auch wenn das Büro es gerade nicht weiß.
+    (harbour.folder / "kai.gd").write_text("Halb", encoding="utf-8")
+    seen = looked(harbour.folder)
+    assert (seen.uncommitted, seen.shared) == (("kai.gd",), True)
+
+
+def test_what_the_office_knows_goes_along(crane: Repo) -> None:
+    assert looked(crane.folder, around=None).commands is None
+    assert looked(crane.folder, around=Around(("godot",))).commands == ("godot",)
+
+
+def test_without_a_repository_nothing_is_silent(tmp_path: Path) -> None:
+    seen = looked(tmp_path)
+    assert (seen.handed, seen.silent, lacks_in(seen, "Gelesen", None)) == (
+        None,
+        False,
+        (Lack.COMMIT,),
+    )
+
+
+def test_nobody_knows_when_she_took_it(harbour: Harbour, crane: Repo) -> None:
+    harbour.with_remote()
+    crane.commit("kran.gd", "1", 5)
+    seen = SessionGit(crane.folder, around=ALONE).seen(None, None, None)
+    assert (seen.handed, seen.commits, seen.silent) == (None, 0, True)
+
+
+def test_git_falls_silent_halfway(crane: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Was es schon sagte, gilt; nach dem Rest fragt niemand die Sitzung."""
+    crane.commit("kran.gd", "1", 5)
+    (crane.folder / "kran.gd").write_text("2", encoding="utf-8")
+
+    def command(folder: Path, arguments: tuple[str, ...]) -> list[str]:
+        return sleepy() if arguments[0] == "status" else git_command.git_command(folder, arguments)
+
+    monkeypatch.setattr(session_git, "PATIENCE", 1)
+    monkeypatch.setattr(session_git, "git_command", command)
+    seen = looked(crane.folder)
+    assert (seen.commits, seen.uncommitted, seen.silent) == (1, (), True)
+    assert lacks_in(seen, "Probiert", None) == ()
+
+
+def test_what_the_office_sees_around_her_is_noted(tmp_path: Path) -> None:
+    notes = FolderFiles(tmp_path / "eigenes")
+    assert notes.around("p-spiel", BEGIN) is None
+    around = Around(("Läuft über Nacht",), shared=True)
+    notes.note_around("p-spiel", around, BEGIN)
+    assert notes.around("p-spiel", at(2)) == around
+    # Danach ist das Büro zu: Der Befehl kann längst fertig sein.
+    assert notes.around("p-spiel", at(2.1)) is None
+    assert notes.around("p-licht", BEGIN) is None
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        "{",
+        "[]",
+        '{"zeit": "gestern", "befehle": [], "geteilt": false}',
+        '{"zeit": "2026-12-28T10:00:00", "befehle": [], "geteilt": false}',
+        '{"zeit": "2026-12-28T10:00:00+01:00", "befehle": 3, "geteilt": false}',
+    ],
+)
+def test_a_broken_note_says_nothing(tmp_path: Path, broken: str) -> None:
+    (tmp_path / "p-spiel.umfeld.json").write_text(broken, encoding="utf-8")
+    assert FolderFiles(tmp_path).around("p-spiel", BEGIN) is None

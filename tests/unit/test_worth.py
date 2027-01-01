@@ -473,9 +473,10 @@ def test_meetings_from_before_are_kept_and_nobody_claims_they_were_free(tmp_path
         shop.meet()
     with closing(connect(tmp_path / NAME)) as file:
         file.executescript(
+            "ALTER TABLE card DROP COLUMN evidence;"
             "ALTER TABLE meeting DROP COLUMN rhythm; ALTER TABLE meeting DROP COLUMN measured;"
             "ALTER TABLE meeting DROP COLUMN spent; ALTER TABLE meeting DROP COLUMN declined;"
-            f"PRAGMA user_version = {len(STEPS) - 1};"
+            f"PRAGMA user_version = {len(STEPS) - 2};"
         )
     for _ in range(2):  # Auch beim zweiten Öffnen.
         meetings = Board(BoardFile(tmp_path), lambda: shop.now).meetings

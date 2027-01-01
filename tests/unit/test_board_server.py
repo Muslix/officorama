@@ -60,7 +60,9 @@ def test_a_card_goes_from_an_idea_to_done_and_every_tool_plays_its_part(
         assert game.use("nehmen", nummer=1).startswith("Karte 1 ist deine: Kran. Nenne „Karte 1“")
         assert "In Arbeit:\n1 Kran (hoch)" in game.use("aufgaben")
         assert game.use("melden", nummer=1, text="Der Arm steht.") == "Steht jetzt an Karte 1."
-        assert "Beurteilen muss sie jemand anderes." in game.use("abgeben", nummer=1)
+        assert "Beurteilen muss sie jemand anderes." in game.use(
+            "abgeben", nummer=1, geprueft="Probiert", ohne="Kein Code"
+        )
         assert "Zu prüfen, nicht von dir gebaut:\n1 Kran" in art.use("aufgaben")
         assert "liegt unter „Als Nächstes“" in art.use(
             "pruefen", nummer=1, gut=False, grund="Er quietscht."
@@ -69,7 +71,7 @@ def test_a_card_goes_from_an_idea_to_done_and_every_tool_plays_its_part(
         for words in ("Fertig, wenn: Er dreht sich.", "Der Arm steht.", "Er quietscht."):
             assert words in whole
         game.use("nehmen", nummer=1)
-        game.use("abgeben", nummer=1, bemerkung="Geölt.")
+        game.use("abgeben", nummer=1, bemerkung="Geölt.", geprueft="Probiert", ohne="Kein Code")
         assert art.use("pruefen", nummer=1, gut=True) == "Karte 1 ist fertig."
         assert lead.use("anlegen", titel="Tor", spalte="als_naechstes", fuer="Grafik") == (
             "Karte 2 liegt unter „Als Nächstes“."
@@ -239,7 +241,7 @@ def test_an_update_that_changes_the_file_takes_nothing_from_a_running_session(
         assert "1 Kran" in game.use("aufgaben")
         assert "Der Arm steht." in game.use("karte", nummer=1)
         game.use("melden", nummer=1, text="Das Seil auch.")
-        game.use("abgeben", nummer=1)
+        game.use("abgeben", nummer=1, geprueft="Probiert", ohne="Kein Code")
         art.use("pruefen", nummer=1, gut=True)
         art.use("vorschlagen", titel="Möwe")
         lead.use("anlegen", titel="Tor", spalte="als_naechstes")
@@ -267,7 +269,7 @@ def update(board_file: Path) -> None:
     code = board_file.read_text(encoding="utf-8")
     step = "ALTER TABLE card ADD COLUMN colour TEXT NOT NULL DEFAULT 'rot';"
     end = '\n)\n"""Der Aufbau, Schritt für Schritt.'
-    values = ", ".join("?" * 24)
+    values = ", ".join("?" * 25)
     for old, new in [
         (end, f'\n    "{step}",{end}'),
         (f'" VALUES ({values})"', f"\" VALUES ({values}, 'rot')\""),

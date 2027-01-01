@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from officorama.board.domain.backups import Occasion
 from officorama.board.domain.card import Column, Effort, Priority
+from officorama.board.domain.evidence import Lack
 from officorama.board.domain.insight import Kind
 from officorama.board.domain.measuring import Measure
 from officorama.board.domain.observations import Way
@@ -288,6 +289,17 @@ class ScriptComment(_Entry):
     text: str
 
 
+class ScriptEvidence(_Entry):
+    """Was beim Abgeben am Nachweis stand."""
+
+    proof: str = Field(alias="geprueft", default="")
+    commits: tuple[str, ...] = ()
+    """Ihre Titel, das Neueste zuerst."""
+    files: int = Field(alias="geaendert", default=0)
+    lacks: tuple[Lack, ...] = Field(alias="ohne", default=())
+    reason: str = Field(alias="grund", default="")
+
+
 class ScriptMeasured(_Entry):
     """Wann eine schon fertige Karte wo lag, in Stunden vor dem Beginn des Tages, und was das Büro
     an ihr gemessen hat."""
@@ -330,6 +342,7 @@ class ScriptCard(_Entry):
     """So viele brauchte sie bis zum Beginn des Tages."""
     branch: str = ""
     """Darauf liegt, was zuletzt abgegeben wurde."""
+    evidence: ScriptEvidence | None = Field(alias="nachweis", default=None)
     ended_hours_ago: float | None = Field(alias="abgegeben_vor_stunden", default=None)
     measured: ScriptMeasured | None = Field(alias="gemessen", default=None)
 
@@ -462,6 +475,7 @@ class ScriptMove(_Entry):
     column: Column = Field(alias="spalte")
     needs: tuple[int, ...] | None = Field(alias="braucht", default=None)
     reason: str = Field(alias="grund", default="")
+    evidence: ScriptEvidence | None = Field(alias="nachweis", default=None)
 
 
 class ScriptGuideline(_Entry):

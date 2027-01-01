@@ -66,6 +66,7 @@ NAMES = frozenset(
     | {"plugins", "server", "skills", "uebernommen", "konflikte"}
     | {"what", "program", "ende", "taetigkeit", "jeden", "um"}
     # Was ein erfundenes Forgejo sagt: Adresse, Branch, feste Wörter und Namen von Prüfungen
+    | {"ohne"}
     | {"origin", "branch", "pruefungen", "freigabe", "rot"}
 )
 """Felder, in denen auch etwas steht, das in beiden Sprachen gleich heißt."""

@@ -85,7 +85,7 @@
         },
         "uebergabe": {
           "type": "boolean",
-          "description": "An die nächste Sitzung: was fertig ist, fehlt, zu beachten ist. `nummer` 0: für die Rolle"
+          "description": "An die nächste Sitzung: was fertig ist, fehlt, wichtig ist. `nummer` 0: für die Rolle"
         },
         "aufgeteilt": {
           "type": "integer",
@@ -102,12 +102,19 @@
   },
   {
     "name": "abgeben",
-    "description": "Fertige Karte prüfen lassen.",
+    "description": "Fertige, gepushte Karte prüfen lassen.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "nummer": {
           "type": "integer"
+        },
+        "geprueft": {
+          "type": "string",
+          "description": "Wie, mit Ergebnis"
+        },
+        "ohne": {
+          "type": "string"
         },
         "bemerkung": {
           "type": "string"
@@ -150,7 +157,7 @@
   {
     "name": "vorschlagen",
     "for": "team",
-    "description": "Dem Nutzer eine Idee vorschlagen. Lies vorher `aufgaben` mit `spalte: ideen`.",
+    "description": "Idee vorschlagen, vorher `aufgaben` mit `spalte: ideen` lesen.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -159,7 +166,7 @@
         },
         "nutzen": {
           "type": "string",
-          "description": "Was der Nutzer davon hat"
+          "description": "Für den Nutzer"
         },
         "aufwand": {
           "enum": [
@@ -259,7 +266,7 @@
         },
         "ueberholt": {
           "type": "integer",
-          "description": "Nummer, die nicht mehr gilt"
+          "description": "Nummer"
         }
       }
     }
@@ -306,7 +313,7 @@
   {
     "name": "anlegen",
     "for": "lead",
-    "description": "Eine Karte anlegen.",
+    "description": "Karte anlegen.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -347,7 +354,7 @@
   {
     "name": "ordnen",
     "for": "lead",
-    "description": "Eine Karte verteilen, umsortieren, zurückstellen, zurückholen.",
+    "description": "Karte verteilen, umsortieren, zurückstellen, zurückholen.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -408,7 +415,7 @@
   {
     "name": "regel_vorschlagen",
     "for": "lead",
-    "description": "Dem Nutzer eine Arbeitsregel vorschlagen. Sie gilt erst mit seinem Ja.",
+    "description": "Dem Nutzer eine Arbeitsregel vorschlagen. Sie gilt mit seinem Ja.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -459,7 +466,7 @@
       "properties": {
         "aenderung": {
           "type": "integer",
-          "description": "Nur diese, mit allen Fällen"
+          "description": "Nur diese, alle Fälle"
         }
       }
     },

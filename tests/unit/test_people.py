@@ -366,6 +366,41 @@ def test_the_light_waits_for_helpers_and_commands_after_the_turn(
     assert reasons() == []
 
 
+def test_what_still_runs_in_the_background_is_known(world: World, spiel: FakeSession) -> None:
+    def running() -> list[str]:
+        [person] = world.look().values()
+        return [said(each) for each in person.commands]
+
+    def begins(call: str, task: str, what: str) -> None:
+        spiel.starts(call, "Bash", command="x", description=what, run_in_background=True)
+        spiel.ends(call, "läuft", toolUseResult={"backgroundTaskId": task})
+
+    def over(task: str, how: str) -> str:
+        return f"<task-id>{task}</task-id>\n<status>{how}</status>"
+
+    for number, what in enumerate(("Tests", "Server", "Bauen", "Film", "Messen"), 1):
+        begins(f"t-{number}", f"b{number}", what)
+    assert running() == ["Tests", "Server", "Bauen", "Film", "Messen"]
+    spiel.told(over("b1", "completed"))
+    spiel.woken(over("b2", "failed"))
+    spiel.starts("t-6", "TaskStop", task_id="b3")
+    spiel.ends("t-6", "weg", toolUseResult={"task_id": "b3"})
+    spiel.starts("t-7", "TaskOutput", task_id="b4")
+    spiel.ends("t-7", over("b4", "killed"))
+    spiel.told(over("b5", "running"))
+    spiel.told(over("fremd", "completed"))
+    assert running() == ["Messen"]
+    # Ein Helfer räumt seine Befehle selbst weg; mit dem Prozess endet jeder.
+    spiel.helper("a1").starts("h-1", "Bash", command="x", run_in_background=True)
+    spiel.helper("a1").ends("h-1", "läuft", toolUseResult={"backgroundTaskId": "b9"})
+    assert running() == ["Messen"]
+    world.claude.now += timedelta(minutes=1)
+    spiel.quits()
+    world.look()
+    spiel.resumes()
+    assert running() == []
+
+
 def unchecked(world: World, asked: datetime) -> list[str]:
     """Was die Ampel nach der nächsten Runde sagt, wenn Git zuletzt um `asked` sauber war."""
     checkouts = {GAME.id: Checkout(Repository(asked))}

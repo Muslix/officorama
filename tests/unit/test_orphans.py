@@ -166,7 +166,7 @@ def test_with_an_own_task_the_cards_come_along_and_can_be_handed_in(
     assert harbour.desk.history(number).count(What.PASSED_ON) == 1
     with refused(Reason.NOT_YOURS):
         harbour.board.submit("hafen", number, GAME)
-    mcp_call.desk_of(str(harbour.folder), "hafen", fresh.id).submit(number)
+    mcp_call.desk_of(str(harbour.folder), "hafen", fresh.id).submit(number, reason="Kein Code")
     assert harbour.desk.card(number).column is Column.CHECKING
 
 

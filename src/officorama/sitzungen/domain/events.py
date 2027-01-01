@@ -47,6 +47,10 @@ class ToolFinished:
     """Vom Nutzer abgebrochen oder abgelehnt. Das ist kein Fehlschlag."""
     error: str = ""
     """Der Anfang der Fehlermeldung; leer, wenn der Aufruf nicht gescheitert ist."""
+    task: str = ""
+    """Kennung, unter der sein Befehl im Hintergrund weiterläuft."""
+    over: tuple[str, ...] = ()
+    """Kennungen von Befehlen, die laut dem Ergebnis nicht mehr laufen."""
 
 
 @dataclass(frozen=True, slots=True)

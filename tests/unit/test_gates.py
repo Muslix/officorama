@@ -230,9 +230,10 @@ def test_an_older_file_keeps_its_cards_as_they_were(tmp_path: Path) -> None:
     with closing(sqlite3.connect(tmp_path / NAME)) as file:
         file.executescript(
             "DROP TABLE entrusted; ALTER TABLE card DROP COLUMN only_if;"
+            "ALTER TABLE card DROP COLUMN evidence;"
             "ALTER TABLE meeting DROP COLUMN rhythm; ALTER TABLE meeting DROP COLUMN measured;"
             "ALTER TABLE meeting DROP COLUMN spent; ALTER TABLE meeting DROP COLUMN declined;"
-            f"PRAGMA user_version = {len(STEPS) - 3};"
+            f"PRAGMA user_version = {len(STEPS) - 4};"
         )
     desk = Desk(tmp_path)
     assert desk.detail(number).waits_for == (1,)

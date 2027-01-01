@@ -38,6 +38,7 @@ from officorama.board.domain.commission import (
     robbed,
 )
 from officorama.board.domain.dispatch import MATTERS, dispatch_of
+from officorama.board.domain.evidence import Evidence
 from officorama.board.domain.gates import answers_in
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.handing_over import number_for
@@ -378,13 +379,15 @@ class Board:
         remark: str = "",
         files: tuple[str, ...] = (),
         handed_in: HandedIn | None = None,
+        evidence: Evidence | None = None,
     ) -> None:
         """Gibt sie zum Prüfen. Ohne neuen Stand gilt der vom letzten Mal weiter: Was damals
-        abgegeben wurde, braucht immer noch, wer auf sie wartet."""
+        abgegeben wurde, braucht immer noch, wer auf sie wartet. Der Nachweis gilt nur für dieses
+        eine Mal."""
 
         def step(card: Card, actor: Actor, contents: Contents) -> Card:
             new = submitted(card, actor, contents)
-            return replace(new, handed_in=handed_in or card.handed_in)
+            return replace(new, handed_in=handed_in or card.handed_in, evidence=evidence)
 
         self._step(office, number, actor, step, What.SUBMITTED, remark, files)
 
