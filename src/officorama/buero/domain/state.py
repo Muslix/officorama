@@ -8,6 +8,7 @@ from enum import StrEnum
 from officorama.board.application.answers import letter
 from officorama.board.domain.dispatch import Out, Ready
 from officorama.board.domain.handing_over import Handed
+from officorama.board.domain.same_files import Obstacles
 from officorama.board.domain.tally import EMPTY, CardInBrief, Tally
 from officorama.buero.domain.branches import GitInBrief, in_brief
 from officorama.buero.domain.catching_up import Turn
@@ -68,7 +69,7 @@ from officorama.buero.domain.relieving import Progress, progress_of
 from officorama.buero.domain.replying import undeliverable
 from officorama.buero.domain.returning import done_since
 from officorama.buero.domain.roles import only_names_role
-from officorama.buero.domain.same_files import FileWait, Obstacles, waits_in, work_in
+from officorama.buero.domain.same_files import FileWait, waits_in, work_in
 from officorama.buero.domain.spending import (
     Consumption,
     Former,

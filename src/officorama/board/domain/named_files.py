@@ -6,8 +6,11 @@ Name. Git nennt immer die ganze Datei vom Projekt aus.
 
 import re
 from collections.abc import Collection, Iterable
+from fnmatch import fnmatchcase
 from functools import lru_cache
 
+SHARED_FILES = ("docs/team/", "docs/STATUS.md")
+"""Diese ändern alle ständig. Der Nutzer kann je Büro andere nennen."""
 _WILD = re.compile(r"[*?]")
 _ENDING = re.compile(r"[^\\/]\.[^.\\/]+$")
 
@@ -124,3 +127,14 @@ def _closer(one: str, other: str) -> str:
     if bool(_WILD.search(one)) != bool(_WILD.search(other)):
         return other if _WILD.search(one) else one
     return one if len(_plain(one)) > len(_plain(other)) else other
+
+
+def is_shared(file: str, rules: Iterable[str]) -> bool:
+    return any(_meets(file.casefold(), rule.replace("\\", "/").casefold()) for rule in rules)
+
+
+def _meets(file: str, rule: str) -> bool:
+    """`*` steht für alles. Endet die Angabe mit `/`, ist der ganze Ordner gemeint; ohne `/` gilt
+    sie in jedem Ordner."""
+    pattern = rule.replace("[", "[[]") + ("*" if rule.endswith("/") else "")
+    return fnmatchcase(file if "/" in rule else file.rsplit("/", 1)[-1], pattern)

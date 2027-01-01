@@ -8,13 +8,14 @@ from officorama.board.application.delivering import Delivering
 from officorama.board.domain.actors import Actor
 from officorama.board.domain.dispatch import Ready
 from officorama.board.domain.refusals import BoardError
+from officorama.board.domain.same_files import Obstacles, in_the_way, who_changes
 from officorama.buero.application.starting import Starting
 from officorama.buero.domain.commits import card_of_branch
 from officorama.buero.domain.dispatching import crew_in
 from officorama.buero.domain.enlisting import NotStartableError, branch_for
 from officorama.buero.domain.offers import crew_of
 from officorama.buero.domain.readings import Office
-from officorama.buero.domain.same_files import Obstacles, in_the_way, in_words, work_in
+from officorama.buero.domain.same_files import work_in
 from officorama.buero.domain.state import Readings
 from officorama.buero.ports.grounds import Grounds
 from officorama.git.domain.ground import Ground
@@ -108,6 +109,6 @@ class Enlisting:
 def _task(office: Office, card: Ready, ground: Ground, obstacles: Obstacles) -> str:
     words = [sentence("dispatch.to_build", number=str(card.number), title=card.title)]
     if obstacles:
-        words.append(sentence("dispatch.beware", who=in_words(obstacles)))
+        words.append(sentence("dispatch.beware", who=who_changes(obstacles)))
     words.append(sentence("enlist.own_folder", branch=ground.branch))
     return "\n\n".join(map(speaking(office.language), words))

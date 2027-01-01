@@ -12,7 +12,7 @@ from datetime import datetime
 
 from officorama.board.application.answers import letter
 from officorama.board.application.board import Arrangement, Board, CardDetail, Overview
-from officorama.board.application.briefing import Briefing, shared_with
+from officorama.board.application.briefing import Briefing
 from officorama.board.application.examining import NumberDesk
 from officorama.board.application.kinds import KINDS
 from officorama.board.application.moderating import MeetingDesk
@@ -56,6 +56,7 @@ from officorama.board.domain.rules import (
     named_needs,
     shown_stand,
 )
+from officorama.board.domain.same_files import NO_WORK, Work, who_changes
 from officorama.board.domain.wording import MOST_SHOWN
 from officorama.board.ports.media import Media
 from officorama.board.ports.workplace import Workplace
@@ -100,9 +101,12 @@ class ToolDesk:
         media: Media = _no_media,
         step: CatchUp | None = None,
         workplace: Workplace | None = None,
+        work: Callable[[], Work] = lambda: NO_WORK,
     ) -> None:
         """`does`: was die Rolle dieser Person macht. `step`: Sie soll erst den Hauptbranch
-        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß."""
+        einholen. `workplace`: wo sie baut; `None`, wo es niemand weiß. `work`: was Git zuletzt an
+        den Branches des Büros sah."""
+        self._work = work
         self._workplace = workplace
         self._step = step
         if actor.is_user:
@@ -317,8 +321,11 @@ class ToolDesk:
         self._board.take(self._office, number, self._actor)
         card = self._board.card(self._office, number).card
         taken = self._words("desk.taken", number=str(number), title=card.texts.title)
-        contents = self._board.look(self._office).contents
-        return "\n".join([taken, *shared_with(card, contents, self._words)])
+        # Wie in der Nachricht, wenn das Büro sie zustellt (ADR 0091).
+        found = self._board.in_the_way(self._office, number, self._actor, self._work())
+        if not found:
+            return taken
+        return f"{taken}\n{self._words('dispatch.beware', who=who_changes(found))}"
 
     def report(self, number: int, text: str, files: Sequence[str] = ()) -> str:
         shown = self._shown(files)

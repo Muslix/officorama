@@ -1153,6 +1153,7 @@
   "kanban.waits_on": "Wartet auf {needs}",
   "kanban.was_before": "{field} vorher: {text}",
   "kanban.why": "Warum ist Karte {number} wieder offen?",
+  "kanban.worktree_changes": "im Worktree {worktree} ändert jemand {files}",
   "knowledge.add": "Neuer Eintrag",
   "knowledge.added": "Eintrag {number} hängt am Brett.",
   "knowledge.all_checked": "Alles ist geprüft.",

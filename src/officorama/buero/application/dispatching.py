@@ -13,6 +13,14 @@ from officorama.board.domain.actors import Actor
 from officorama.board.domain.dispatch import Dispatch, Out, Overtaken, Ready, fits
 from officorama.board.domain.handing_in import whereabouts_of
 from officorama.board.domain.refusals import BoardError
+from officorama.board.domain.same_files import (
+    NO_WORK,
+    Obstacles,
+    Work,
+    files_of,
+    in_the_way,
+    who_changes,
+)
 from officorama.board.domain.tally import Tally
 from officorama.buero.application.commands import Commands
 from officorama.buero.domain.dispatch import OfficeDispatch
@@ -39,17 +47,7 @@ from officorama.buero.domain.offices import UnknownOfficeError, spoken_in
 from officorama.buero.domain.orphans import holding_up
 from officorama.buero.domain.readings import Condition, Office, Person
 from officorama.buero.domain.receiving import only_examiner
-from officorama.buero.domain.same_files import (
-    LONGEST_WAIT,
-    NO_WORK,
-    Obstacles,
-    Work,
-    files_of,
-    held_by_files,
-    in_the_way,
-    in_words,
-    work_in,
-)
+from officorama.buero.domain.same_files import LONGEST_WAIT, held_by_files, work_in
 from officorama.buero.domain.state import Readings, assemble
 from officorama.buero.ports.attachments import Attachments
 from officorama.buero.ports.roles import UnknownPersonError
@@ -477,7 +475,7 @@ class Dispatching:
             if card.handed_in:
                 text += f"\n\n{speaking(language)(whereabouts_of(card.handed_in))}"
         if found[0]:
-            beware = sentence("dispatch.beware", who=in_words(found[0]))
+            beware = sentence("dispatch.beware", who=who_changes(found[0]))
             text += f"\n\n{speaking(language)(beware)}"
         try:
             letter = self._commands.write(person.id, text)

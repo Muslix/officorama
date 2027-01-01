@@ -206,13 +206,14 @@ test("was die Leitung zurückstellte, sagt es, mit dem Grund, und auch, worauf e
   assert.equal(cardLine({ ...card, entschieden: "spaeter" }, here([])), "");
 });
 
-const taken = (more = {}) => ({ karte: 12, branch: null, dateien: ["game/hafen/kran.gd"], weitere: 0, ...more });
+const taken = (more = {}) => ({ karte: 12, branch: null, worktree: null, dateien: ["game/hafen/kran.gd"], weitere: 0, ...more });
 
 test("wartet eine Karte nur, weil jemand dieselben Dateien ändert, steht da, wer und welche", () => {
   const card = { nummer: 18, spalte: "als_naechstes", braucht: [], wartet_auf: [], entschieden: null };
   const line = (...belegt) => cardLine(card, here([], [], [], [{ nummer: 18, belegt }]));
   assert.equal(line(taken()), "Wartet: Karte 12 ändert game/hafen/kran.gd");
   assert.equal(line(taken({ karte: null, branch: "prototyp" })), "Wartet: Branch prototyp ändert game/hafen/kran.gd");
+  assert.equal(line(taken({ karte: null, worktree: "lose" })), "Wartet: im Worktree lose ändert jemand game/hafen/kran.gd");
   assert.equal(line(taken({ karte: null })), "Wartet: im Hauptordner ändert jemand game/hafen/kran.gd");
   assert.equal(line(taken(), taken({ karte: 14, dateien: ["a.gd", "b.gd"] })), "Wartet: Karte 12 ändert game/hafen/kran.gd; Karte 14 ändert a.gd und b.gd");
   assert.match(line(taken({ dateien: ["a", "b", "c", "d", "e", "f"] })), / …$/);

@@ -7,6 +7,7 @@ from officorama.board.domain.actors import TESTERS
 from officorama.board.domain.card import Column
 from officorama.board.domain.dispatch import Out, Ready
 from officorama.board.domain.guidelines import in_force
+from officorama.board.domain.same_files import Obstacles
 from officorama.board.domain.tally import Tally
 from officorama.buero.adapters.wire_queue import queue_as_json
 from officorama.buero.application.taking_over import still_in_files
@@ -43,7 +44,6 @@ from officorama.buero.domain.relieving import Progress
 from officorama.buero.domain.responsible import responsible
 from officorama.buero.domain.resuming import evening_model
 from officorama.buero.domain.rhythm import advice
-from officorama.buero.domain.same_files import Obstacles
 from officorama.buero.domain.spending import Consumption, SpanState, SpendingState, Started
 from officorama.buero.domain.squads import Squad
 from officorama.buero.domain.state import Assignment, Member, OfficeState, RoleState, State
@@ -384,6 +384,7 @@ def _taken(obstacles: Obstacles) -> list[Json]:
         {
             "karte": each.card,
             "branch": each.branch,
+            "worktree": each.worktree,
             "dateien": list(each.files[:SHOWN]),
             "weitere": len(each.files[SHOWN:]),
         }

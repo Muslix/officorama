@@ -141,12 +141,13 @@ export function unsureLine(numbers, office, gates = []) {
   return needsLine(plain.filter((number) => needLine(number, office) !== String(number)), office);
 }
 
-/** Wer gerade dieselben Dateien ändert. Ohne Karte ist es ein Branch, ohne beides liegt es im Hauptordner. */
+/** Wer gerade dieselben Dateien ändert. Ohne Karte ist es ein Branch, ohne den ein Worktree, und sonst liegt es im Hauptordner. */
 function takenLine(taken) {
-  return taken.map(({ karte, branch, dateien, weitere }) => {
+  return taken.map(({ karte, branch, worktree, dateien, weitere }) => {
     const files = list(dateien.slice(0, FILES)) + (weitere || dateien.length > FILES ? " …" : "");
     if (karte !== null) return text("kanban.card_changes", { number: String(karte), files });
-    return branch === null ? text("kanban.folder_changes", { files }) : text("kanban.branch_changes", { branch, files });
+    if (branch !== null) return text("kanban.branch_changes", { branch, files });
+    return worktree === null ? text("kanban.folder_changes", { files }) : text("kanban.worktree_changes", { worktree, files });
   }).join("; ");
 }
 

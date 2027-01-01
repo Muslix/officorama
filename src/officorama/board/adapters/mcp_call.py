@@ -22,6 +22,7 @@ from officorama.board.adapters.people_file import actor_from
 from officorama.board.adapters.role_file import spoken_with, what_it_does
 from officorama.board.adapters.session_git import SessionGit
 from officorama.board.adapters.step_file import StepFiles
+from officorama.board.adapters.work_file import WorkFiles
 from officorama.board.application.board import Board
 from officorama.board.application.tools import ToolDesk
 from officorama.board.domain.actors import Actor
@@ -52,7 +53,10 @@ def desk_of(own: str, office: str, person: str) -> ToolDesk:
     # nicht mehr gibt.
     noted = FolderFiles(folder).of(person)
     place = SessionGit(noted, Path()) if noted else SessionGit(Path())
-    return ToolDesk(board, office, actor, say, now, does, media, step, place)
+    work = WorkFiles(folder, now)
+    return ToolDesk(
+        board, office, actor, say, now, does, media, step, place, lambda: work.of(office)
+    )
 
 
 def _as_today(board: Board, office: str, actor: Actor) -> Actor:

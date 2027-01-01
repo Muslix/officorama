@@ -7,12 +7,12 @@ from enum import StrEnum
 
 from officorama.board.domain.actors import Actor
 from officorama.board.domain.dispatch import Dispatch, Out, Ready, fits
+from officorama.board.domain.same_files import NO_WORK, Obstacles, Work, in_the_way
 from officorama.board.domain.tally import Tally
 from officorama.buero.domain.dispatch import OfficeDispatch
 from officorama.buero.domain.freshening import is_clearing, was_not_woken
 from officorama.buero.domain.helpers import Helpers
 from officorama.buero.domain.readings import Condition, Limits, People, Person
-from officorama.buero.domain.same_files import NO_WORK, Obstacles, Work, in_the_way
 from officorama.steuerung.domain.background import Terminal, Trouble
 from officorama.steuerung.domain.post import Letter
 

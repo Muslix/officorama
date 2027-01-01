@@ -4,7 +4,7 @@ Neustart."""
 
 from collections import defaultdict
 from collections.abc import Collection, Iterable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from officorama.board.domain.actors import Actor, Meant
@@ -189,6 +189,11 @@ def _behind(card: Card, contents: Contents) -> frozenset[int]:
                 found.add(number)
                 left += [contents.cards[number]] if number in contents.cards else []
     return frozenset(found)
+
+
+def to_build(card: Card) -> Ready:
+    """Wie eine, die gerade zu bekommen ist, auch wenn sie schon jemand nahm."""
+    return replace(_ready(card, _Trail()), checking=False)
 
 
 def fits(card: Ready, actor: Actor, crew: Collection[Actor], spared: Collection[str] = ()) -> bool:

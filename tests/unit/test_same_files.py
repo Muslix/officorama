@@ -15,8 +15,8 @@ from officorama.board.domain.card import Column, Priority, Texts
 from officorama.board.domain.handing_in import HandedIn
 from officorama.board.domain.history import What
 from officorama.board.domain.rules import Draft
+from officorama.board.domain.same_files import InTheWay
 from officorama.buero.domain.readings import Checkout, Condition
-from officorama.buero.domain.same_files import InTheWay
 from officorama.buero.domain.state import Readings
 from officorama.git.domain.reach import Reach, Tip, Whereabouts
 from officorama.git.domain.repository import Repository, Strand, Touched, Worktree
@@ -300,6 +300,15 @@ def test_on_her_own_branch_only_what_others_leave_open_counts(world: Files) -> N
     assert world.waits() == {quay: (InTheWay((QUAY,), branch="band"),)}
 
 
+def test_a_worktree_without_a_branch_is_not_the_main_folder(world: Files) -> None:
+    world.on_branch(None, CRANE, who="a")
+    world.works("a")
+    number = world.card(CRANE, role="Industrie")
+    assert world.waits() == {number: (InTheWay((CRANE,), worktree="lose"),)}
+    world.dispatching.give("b")
+    assert f"im Worktree lose ändert jemand {CRANE}" in world.letters("b")[0].text
+
+
 def test_a_folder_without_git_knows_only_the_cards(world: Files) -> None:
     first = world.running(CRANE)
     world.readings = lambda: replace(super(Files, world).readings(), checkouts={"hafen": None})
@@ -364,6 +373,40 @@ def test_whoever_waits_for_this_card_never_stops_it(world: Files) -> None:
     world.tend(times=3)
     assert world.out()[second] == "d"
     assert first not in world.out()
+
+
+def returned(world: Files, named: str, changed: str, role: str) -> int:
+    """Eine Karte mit eigenem Branch, die wieder unter „Als Nächstes“ liegt, für jemand anderes."""
+    number = world.running(named)
+    branch = f"ast-{number}"
+    world.touched.append(Touched(Strand(branch), frozenset({changed})))
+    world.hand_in(number, branch)
+    again = Arrangement(column=Column.NEXT, role=role, reason="Noch einmal.")
+    world.board.arrange("hafen", number, again, USER)
+    world.comes(role, role)
+    return number
+
+
+def test_a_returned_branch_stops_who_has_one_too_unless_they_wait_for_each_other(
+    world: Files,
+) -> None:
+    """Die erste nennt den Kran, ihr Branch ändert bisher nur den Kai. Auf den wartet niemand."""
+    first, second = returned(world, CRANE, QUAY, "Ton"), returned(world, CRANE, CRANE, "Grafik")
+    assert [each.number for each in world.delivering.look("hafen").ready] == [first, second]
+    assert world.waits() == {first: (InTheWay((CRANE,), card=second),)}
+    world.later(60)
+    world.tend(times=3)
+    assert world.out() == {second: "Grafik"}
+
+
+def test_three_that_wait_in_a_circle_go_one_after_the_other(world: Files) -> None:
+    first = returned(world, CRANE, QUAY, "Ton")
+    returned(world, LAMP, CRANE, "Grafik")
+    third = returned(world, QUAY, LAMP, "Musik")
+    assert world.waits() == {third: (InTheWay((QUAY,), card=first),)}
+    world.later(60)
+    world.tend()
+    assert world.out() == {first: "Ton"}
 
 
 def test_what_still_waits_for_something_else_stops_nobody_by_its_name(world: Files) -> None:

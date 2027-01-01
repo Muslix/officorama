@@ -7,12 +7,12 @@ zum Mitnehmen entstehen daraus.
 
 from dataclasses import replace
 
+from officorama.board.domain.named_files import SHARED_FILES
 from officorama.buero.domain.catching import AFTER, MOST_AFTER
 from officorama.buero.domain.dispatch import AT_ONCE, MOST_AT_ONCE, WEEK
 from officorama.buero.domain.freshness import LEAST, MOST, SMALL, Mode
 from officorama.buero.domain.merging import LONGEST_CHECK, MINUTES, MOST_MINUTES
 from officorama.buero.domain.offices import name_of
-from officorama.buero.domain.overlaps import SHARED_FILES
 from officorama.buero.domain.readings import Office, WallColour
 from officorama.buero.domain.rhythm import MEETING_AFTER, MOST_BETWEEN, Rhythm
 from officorama.buero.domain.settings import (

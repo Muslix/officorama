@@ -1554,5 +1554,6 @@
   "files.and": "{one}; {other}",
   "files.branch_changes": "branch {branch} is changing {files}",
   "files.card_changes": "card {number} is changing {files}",
-  "files.folder_changes": "somebody is changing {files} in the main folder"
+  "files.folder_changes": "somebody is changing {files} in the main folder",
+  "files.worktree_changes": "somebody is changing {files} in the worktree {worktree}"
 }

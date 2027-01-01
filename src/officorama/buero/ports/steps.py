@@ -3,6 +3,7 @@
 from typing import Protocol
 
 from officorama.board.domain.catching_up import CatchUp
+from officorama.board.domain.same_files import Work
 
 
 class StepNotes(Protocol):
@@ -14,4 +15,11 @@ class StepNotes(Protocol):
 class FolderNotes(Protocol):
     def note(self, person: str, folder: str) -> None:
         """In welchem Ordner sie gerade baut. Wirft `OSError`."""
+        ...
+
+
+class WorkNotes(Protocol):
+    def note(self, office: str, work: Work) -> None:
+        """Woran dort gearbeitet wird, für alle, die sich selbst eine Karte nehmen. Wirft
+        `OSError`."""
         ...
