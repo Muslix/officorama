@@ -2,8 +2,7 @@
 
 from dataclasses import replace
 
-from officorama.buero.domain.alarms import CROWDED, MANY
-from officorama.buero.domain.readings import Activity, Alert, Alerts, Condition, People, Person
+from officorama.buero.domain.readings import Activity, Alerts, Condition, People, Person
 from officorama.shared.language import Sentence, sentence, together
 from officorama.sitzungen.domain.fit import Fit, Part
 
@@ -53,14 +52,7 @@ def trusted(alerts: Alerts, before: People, shown: People) -> Alerts:
         for one, other in zip(before, shown, strict=True)
         if one != other and one.condition is not Condition.AWAY
     }
-    working = sum(person.condition is Condition.WORKING for person in shown)
-
-    def holds(alert: Alert) -> bool:
-        if alert.id.startswith(f"{CROWDED}:") and doubtful:
-            return working > MANY  # Wessen Zustand unbekannt ist, zählt nicht mit.
-        return alert.person not in doubtful
-
-    return tuple(filter(holds, alerts))
+    return tuple(alert for alert in alerts if alert.person not in doubtful)
 
 
 def _masked(person: Person, fit: Fit) -> Person:

@@ -2775,5 +2775,17 @@
     "one": "{files} has {count} passage you have not seen yet. It only applies once you bring it to the board.",
     "other": "{files} has {count} passages you have not seen yet. They only apply once you bring them to the board."
   },
-  "bringing.look": "Have a look …"
+  "bringing.look": "Have a look …",
+  "slots.script": "A script",
+  "slots.taken": {
+    "one": "{program}: {taken} of {count} slot taken",
+    "other": "{program}: {taken} of {count} slots taken"
+  },
+  "slots.waiting": {
+    "one": "{count} waiting for {programs}",
+    "other": "{count} waiting for {programs}"
+  },
+  "slots.waits": "waiting for {program}, place {rank}",
+  "slots.waits_for_several": "waiting for {count} slots for {program} at once, place {rank}",
+  "slots.who_waits": "{name}: {what}"
 }

@@ -2775,5 +2775,17 @@
     "one": "In {files} steht {count} Absatz, den du noch nicht gesehen hast. Er gilt erst, wenn du ihn aufs Board holst.",
     "other": "In {files} stehen {count} Absätze, die du noch nicht gesehen hast. Sie gelten erst, wenn du sie aufs Board holst."
   },
-  "bringing.look": "Ansehen …"
+  "bringing.look": "Ansehen …",
+  "slots.script": "Ein Skript",
+  "slots.taken": {
+    "one": "{program}: {taken} von {count} Platz belegt",
+    "other": "{program}: {taken} von {count} Plätzen belegt"
+  },
+  "slots.waiting": {
+    "one": "{count} wartet auf {programs}",
+    "other": "{count} warten auf {programs}"
+  },
+  "slots.waits": "wartet auf {program}, Platz {rank}",
+  "slots.waits_for_several": "wartet auf {count} Plätze für {program} zugleich, Platz {rank}",
+  "slots.who_waits": "{name} {what}"
 }

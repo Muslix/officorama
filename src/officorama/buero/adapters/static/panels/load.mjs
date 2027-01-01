@@ -2,7 +2,7 @@
 // `hour.mjs`, hier steht nur, wie es auf die Seite kommt.
 
 import { button, create, keyed, say, sayingButton, write } from "../dom.mjs";
-import { outageOf, staleness } from "../facts.mjs";
+import { outageOf, slots, staleness } from "../facts.mjs";
 import { entities, history, layerAt, METRICS, nearest, position, readHour, resorted, stack, summary, table, ticks, when } from "../hour.mjs";
 import { text as words } from "../texts.mjs";
 
@@ -45,9 +45,10 @@ export function loadView(panel, { pick, close, fetchHour }) {
   const now = sayingButton("load.back", "quiet-button", () => hold(null));
   const hint = say(create("p", "", "hint"), { text: "load.hint" });
   const legend = create("p", "", "hint legend");
+  const places = create("p", "", "hint slots");
   const stale = create("p", "", "hint");
   const about = create("div", "", "about");
-  about.append(title, time, slider, now, hint, legend, stale);
+  about.append(title, time, slider, now, hint, legend, places, stale);
   const charts = METRICS.map((metric) => chart(metric));
   const top = create("div", "", "charts");
   top.append(about, ...charts.map(({ node }) => node));
@@ -251,6 +252,7 @@ export function loadView(panel, { pick, close, fetchHour }) {
     nothing.hidden = !empty;
     legend.hidden = !office || !all.some(({ striped }) => striped);
     if (office) write(legend, outside ? words("load.striped_in", { office: office.name }) : words("load.striped"));
+    write(places, slots(state).long);
     write(nothing, outageOf(state, "Last") || words("load.nothing"));
     if (empty) return;
     draw();

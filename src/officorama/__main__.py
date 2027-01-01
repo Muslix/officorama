@@ -1,5 +1,6 @@
 """Kommandozeile: `start` zeigt das Büro, `weiter` löst jedes „Hold“, `fenster` zeigt jedes
-versteckte Terminal, `messen` die Last, `pruefen` Zahlen über Zeiträume."""
+versteckte Terminal, `platz` wartet auf einen Platz für ein schweres Programm, `messen` misst die
+Last, `pruefen` zählt über Zeiträume."""
 
 import argparse
 import contextlib
@@ -10,7 +11,7 @@ import secrets
 import socket
 import sys
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import date, datetime
 from functools import cache, partial
@@ -77,6 +78,7 @@ from officorama.buero.adapters.watched_helpers import WatchedHelpers
 from officorama.buero.adapters.windows_autostart import WindowsAutostart
 from officorama.buero.adapters.windows_folder_dialog import WindowsFolderDialog
 from officorama.buero.adapters.windows_language import windows_language
+from officorama.buero.application.allotting import load_bounds, slot_limits
 from officorama.buero.application.building import Building
 from officorama.buero.application.lookout import Lookout
 from officorama.buero.application.rolebook import RoleBook
@@ -114,10 +116,11 @@ from officorama.git.application.following import RepositoryFollower
 from officorama.git.application.merging import Merging
 from officorama.git.application.passing_keyring import PassingKeyring
 from officorama.git.domain.remote import Service
-from officorama.last.adapters.godot_lock import GodotLockFolder
 from officorama.last.adapters.windows import WindowsLoadSource
 from officorama.last.application.meter import Meter
 from officorama.last.application.table import table
+from officorama.last.domain.godot import PLACES
+from officorama.last.domain.programs import GODOT
 from officorama.main import create_app
 from officorama.mediathek.adapters.appraisal_files import AppraisalFiles
 from officorama.mediathek.adapters.demo_appraisals import DemoAppraisals
@@ -130,6 +133,11 @@ from officorama.mediathek.adapters.project_media import ProjectMedia
 from officorama.mediathek.adapters.windows_explorer import WindowsExplorer
 from officorama.mediathek.application.appraising import Appraisals
 from officorama.mediathek.application.browsing import Browsing
+from officorama.plaetze.adapters.line_file import LineFile
+from officorama.plaetze.adapters.platz import carry_out as wait_for_slot
+from officorama.plaetze.adapters.platz import describe as describe_slots
+from officorama.plaetze.application.granting import Granting
+from officorama.plaetze.domain.limits import most_of
 from officorama.programm.adapters.local_port import claim, is_open
 from officorama.programm.adapters.log_file import NAME as LOG
 from officorama.programm.adapters.log_file import keep_log
@@ -222,12 +230,12 @@ def codex_folder() -> Path:
     return Path(moved) if moved else Path.home() / ".codex"
 
 
-def open_meter() -> Meter:
+def open_meter(limited: Callable[[], Collection[str]] = frozenset) -> Meter:
     """Misst diesen PC. Geht nur unter Windows."""
     return Meter(
         WindowsLoadSource(),
         RegistryFiles(claude_folder() / "sessions"),
-        GodotLockFolder(Path(os.environ["LOCALAPPDATA"]) / "Temp" / "wc_godot_sperre"),
+        limited=limited,
     )
 
 
@@ -580,7 +588,9 @@ def connected(
     tallies = OfficeBoards(Counting(boards), now)
     safety = BoardSafety(guard, offices.current)
     spending = open_spending(offices, staff, teams, tallies, Board(boards, now))
-    limits, lookout = open_limits(), Lookout(AlertsFile(own_folder()), now)
+    limits = open_limits()
+    lookout = Lookout(AlertsFile(own_folder()), now, partial(load_bounds, settings))
+    slots = Granting(LineFile(own_folder()))
 
     def alerts(usage: Callable[[], Usage | None]) -> WatchedAlerts:
         return WatchedAlerts(
@@ -595,6 +605,7 @@ def connected(
             diagnostics.crash if diagnostics else None,
             desks.latest,
             lambda: from_before(teams.teams(), tallies.handed(), staff.people()),
+            waiting=lambda: {each.person for line in slots.lines() for each in line.waiting},
         )
 
     sources = replace(
@@ -630,6 +641,7 @@ def connected(
         ),
         language=language,
         settings=settings,
+        slots=slots,
         first_start=first_start(settings),
         demonstration=open_demonstration(port),
         safety=safety,
@@ -651,7 +663,12 @@ def connected(
             usage=NotConnected("Last", sentence("source.load_only_windows")),
         )
     running, backstage = running_sessions(), open_backstage(language.say)
-    usage = MeasuredUsage(open_meter, offices.current)
+    limited = partial(slot_limits, settings)
+    usage = MeasuredUsage(
+        partial(open_meter, limited),
+        offices.current,
+        lambda: most_of(limited(), GODOT) or PLACES,
+    )
     people = open_people(running, offices, staff, steering, teams, backstage)
     return replace(
         sources,
@@ -880,6 +897,7 @@ def command_line(say: Say) -> argparse.ArgumentParser:
     commands.add_parser("messen", help=words("command.measure"))
     commands.add_parser("weiter", help=words("command.resume"))
     commands.add_parser("fenster", help=words("terminal.command"))
+    describe_slots(commands.add_parser("platz", help=words("slots.command_help")), say)
     start = commands.add_parser("start", help=words("command.start"))
     start.add_argument("--port", type=int, default=PORT)
     start.add_argument("--vorfuehrung", "--demo", action="store_true", help=words("command.demo"))
@@ -957,6 +975,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if arguments.command == "weiter":
         return go_on(say)
+    if arguments.command == "platz":
+        return wait_for_slot(own_folder(), arguments, say)
     if arguments.command == "fenster":
         if sys.platform != "win32":
             parser.error(say(sentence("terminal.only_windows")))

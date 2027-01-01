@@ -2,15 +2,16 @@
 
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, replace
 
 from officorama.last.domain.codex import CodexRun, codex_runs
-from officorama.last.domain.godot import Godot, GodotRun, queue
+from officorama.last.domain.godot import Godot, GodotRun
+from officorama.last.domain.heavy import HeavyRun, heavy_runs
 from officorama.last.domain.processes import ENDED, Owner, Snapshot, owner_of
 from officorama.last.domain.programs import takes_godot_place
 from officorama.last.domain.usage import Usage, measure
-from officorama.last.ports.source import GodotLock, LoadSource, SessionList
+from officorama.last.ports.source import LoadSource, SessionList
 
 SMOOTHED = 3
 """Über so viele Messungen gemittelt, springt die Anzeige nicht."""
@@ -26,6 +27,7 @@ class Measurement:
     usage: Usage
     godot: Godot
     codex: tuple[CodexRun, ...] = ()
+    heavy: tuple[HeavyRun, ...] = ()
 
 
 class Meter:
@@ -33,13 +35,14 @@ class Meter:
         self,
         source: LoadSource,
         registry: SessionList,
-        lock: GodotLock,
         wait: Callable[[float], None] = time.sleep,
+        limited: Callable[[], Collection[str]] = frozenset,
     ) -> None:
+        """`limited`: von welchen Programmen nicht beliebig viele zugleich laufen sollen."""
         self._source = source
         self._registry = registry
-        self._lock = lock
         self._wait = wait
+        self._limited = limited
         self._snapshots: deque[Snapshot] = deque(maxlen=SMOOTHED + 1)
         self._sessions: dict[_Key, Owner] = {}
         self._processes: dict[str, _Key] = {}
@@ -59,6 +62,7 @@ class Meter:
             usage=measure(tuple(self._snapshots), roots, known),
             godot=self._godot(after, roots, known),
             codex=codex_runs(after.processes, roots, known),
+            heavy=heavy_runs(after.processes, self._limited(), roots, known),
         )
 
     def _remember_sessions(self, after: Snapshot) -> None:
@@ -93,8 +97,7 @@ class Meter:
         return Godot(
             running=tuple(
                 (run, owner_of(process, after.processes, roots, known)) for run, process in running
-            ),
-            queue=queue(self._lock.gate(), self._lock.both(), len(running)),
+            )
         )
 
 

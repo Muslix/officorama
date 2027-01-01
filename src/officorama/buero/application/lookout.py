@@ -1,18 +1,16 @@
 """Hält Ausschau nach dem, was dem Nutzer Zeit kostet, und merkt sich, was er verstanden hat."""
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from contextlib import suppress
 from dataclasses import replace
 from datetime import datetime, timedelta
 from threading import Lock
 
 from officorama.buero.domain.alarms import (
-    MANY,
     Silence,
     all_colliding,
     broken_main,
     crashed,
-    crowded,
     grown_id,
     hanging,
     left_behind,
@@ -25,6 +23,7 @@ from officorama.buero.domain.alarms import (
     running_out,
     silence,
     spinning,
+    straining,
     too_large,
     torn,
     unsaved,
@@ -35,18 +34,18 @@ from officorama.buero.domain.overlaps import Clash
 from officorama.buero.domain.readings import (
     Alert,
     Alerts,
-    Condition,
     Limits,
     People,
     Safety,
     Usage,
 )
 from officorama.buero.domain.state import loads_by_person, owners_of
+from officorama.buero.domain.strain import Bounds, Strains, strained, text_of
 from officorama.buero.domain.taking_along import FromBefore, LeftInFile
 from officorama.buero.ports.alerts import (
     Acknowledgements,
     AlertMemory,
-    Crowd,
+    Overload,
     Pair,
     Remembered,
     UnknownAlertError,
@@ -54,12 +53,12 @@ from officorama.buero.ports.alerts import (
 from officorama.diagnose.domain.trouble import Crash
 
 CALMED_DOWN = timedelta(minutes=10)
-"""So lange dürfen höchstens vier arbeiten, bis ein neues Gedränge ein neuer Anlass ist. So lange
+"""So lange muss der PC Luft haben, bis er mit einer neuen Warnung voll wird. So lange
 darf auch ein Paar keine gemeinsame Datei haben, bis dieselbe wieder einer ist."""
 REMEMBERED = timedelta(days=30)
 """So lange gilt „Verstanden“ mindestens. Bei einem Paar gilt es, solange wir es uns merken."""
 KEPT = timedelta(minutes=1)
-"""So oft schreiben wir höchstens auf, dass ein Gedränge andauert."""
+"""So oft schreiben wir höchstens auf, dass der PC noch voll ist."""
 
 
 _NOTHING_LEFT = FromBefore()
@@ -68,14 +67,21 @@ _NOTHING_LEFT = FromBefore()
 class Lookout(Acknowledgements):
     """`look` ruft immer derselbe Thread."""
 
-    def __init__(self, memory: AlertMemory, now: Callable[[], datetime]) -> None:
+    def __init__(
+        self,
+        memory: AlertMemory,
+        now: Callable[[], datetime],
+        bounds: Callable[[], Bounds] = Bounds,
+    ) -> None:
         self._memory = memory
         self._now = now
+        self._bounds = bounds
         self._lock = Lock()
         self._remembered: Remembered | None = None
         """`None`, solange nicht gelesen."""
         self._kept: datetime | None = None
-        """Bis wann das Gedränge aufgeschrieben ist."""
+        """Bis wann aufgeschrieben ist, dass der PC voll ist."""
+        self._strains: Strains = {}
         self._since: dict[str, datetime] = {}
         """Je Warnung, die es gab, seit das Programm läuft, wann sie begann."""
         self._parts: dict[str, frozenset[str]] = {}
@@ -95,31 +101,36 @@ class Lookout(Acknowledgements):
         crash: Crash | None = None,
         contacts: Contacts | None = None,
         before: FromBefore = _NOTHING_LEFT,
+        waiting: Collection[str] = (),
     ) -> Alerts:
         """Last und Limit sind `None`, wenn sie sich gerade nicht lesen lassen. In `overlaps` fehlt
         ein Büro, dessen Git wir nicht kennen. `safety` ist `None`, solange niemand nachsah.
         `grown` sind je Büro die Dateien, die zu groß geworden sind. `crash`:
         Das vorige Mal endete das Büro nicht von selbst. `contacts`: was GitHub und Forgejo zu den
         Büros sagen, die davon erzählen dürfen. `before`: was von früher noch in Dateien liegt.
+        `waiting`: wer auf einen Platz für ein schweres Programm wartet.
 
         Wirft `OSError`, wenn wir nicht wissen, was der Nutzer schon verstanden hat.
         """
         now = self._now()
         found = [
-            *self._of_people(people, usage, limits.at(now) if limits else None, now),
+            *self._of_people(people, usage, limits.at(now) if limits else None, waiting, now),
             *running_out(limits.at(now) if limits else None, now),
             *unsaved(safety, now),
             *crashed(crash, now),
             *broken_main(contacts or {}, now),
         ]
-        working = sum(person.condition is Condition.WORKING for person in people)
+        machine = usage.machine if usage else None
+        self._strains = strained(self._strains, machine, self._bounds(), now)
         with self._lock:
             found.extend(self._colliding(self._load(), overlaps, now))
             remembered = self._load()
             found.extend(self._too_large(remembered, grown or {}, now))
             found.extend(self._from_before(remembered, before, now))
-            if working > MANY:
-                found.append(crowded(self._crowd(remembered, now).since))
+            full = {part: strain for part, strain in self._strains.items() if strain.warns}
+            if usage and full:
+                since = self._overload(min(each.since for each in full.values()), now).since
+                found.append(straining(since, text_of(tuple(full), usage, _names_of(people))))
             alerts = [
                 replace(alert, since=self._since.setdefault(alert.id, alert.since))
                 for alert in found
@@ -150,18 +161,19 @@ class Lookout(Acknowledgements):
             self._remembered = self._memory.load()
         return self._remembered
 
-    def _crowd(self, remembered: Remembered, now: datetime) -> Crowd:
-        """Das Gedränge von eben, wenn es noch dasselbe ist, sonst ein neues."""
-        before = remembered.crowd
+    def _overload(self, began: datetime, now: datetime) -> Overload:
+        """Die von eben, wenn es noch dieselbe ist, sonst eine neue."""
+        remembered = self._load()
+        before = remembered.overload
         same = before if before and now - before.until < CALMED_DOWN else None
-        crowd = Crowd(same.since if same else now, now)
-        self._remembered = replace(remembered, crowd=crowd)
+        overload = Overload(same.since if same else began, now)
+        self._remembered = replace(remembered, overload=overload)
         if self._kept is None or now - self._kept >= KEPT:
             # Geht es nicht, gilt es nach einem Neustart als neu, mehr nicht.
             with suppress(OSError):
                 self._memory.save(self._remembered)
                 self._kept = now
-        return crowd
+        return overload
 
     def _colliding(
         self, remembered: Remembered, overlaps: Mapping[str, tuple[Clash, ...]], now: datetime
@@ -188,7 +200,7 @@ class Lookout(Acknowledgements):
                 pairs[key] = Pair(office, known.union(clash.files), now)
         if pairs != remembered.pairs:
             self._remembered = replace(remembered, pairs=pairs)
-            # Geht es nicht, gilt es wie beim Gedränge nach einem Neustart als neu.
+            # Geht es nicht, gilt es nach einem Neustart als neu.
             with suppress(OSError):
                 self._memory.save(self._remembered)
         # Verstandenes zählt nicht mit: Kommt danach ein Paar dazu, steht nur dieses da.
@@ -235,17 +247,21 @@ class Lookout(Acknowledgements):
         yield from outlived_rule_files(before.rules, now)
 
     def _of_people(
-        self, people: People, usage: Usage | None, limits: Limits | None, now: datetime
+        self,
+        people: People,
+        usage: Usage | None,
+        limits: Limits | None,
+        waiting: Collection[str],
+        now: datetime,
     ) -> Iterator[Alert]:
         loads = loads_by_person(usage.rows, owners_of(people)) if usage else {}
-        queues = {office for office, places in usage.godot.items() if places.queue} if usage else ()
         silent: dict[str, Silence] = {}
         for person in people:
             still = silence(
                 self._silent.get(person.id),
                 person,
                 loads.get(person.id),
-                queue=person.office in queues,
+                queue=person.id in waiting,
             )
             if still:
                 silent[person.id] = still
@@ -253,3 +269,7 @@ class Lookout(Acknowledgements):
                 None, (spinning(person), hanging(person, still), torn(person, limits, now))
             )
         self._silent = silent
+
+
+def _names_of(people: People) -> dict[str | None, str]:
+    return {session: person.name for person in people for session in person.all_sessions}

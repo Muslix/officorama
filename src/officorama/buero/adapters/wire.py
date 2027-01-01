@@ -49,6 +49,10 @@ from officorama.buero.domain.state import Assignment, Member, OfficeState, RoleS
 from officorama.buero.domain.strays import Drift
 from officorama.buero.domain.templates import Template
 from officorama.git.domain.repository import Commit
+from officorama.last.domain.programs import GODOT
+from officorama.plaetze.domain.limits import same
+from officorama.plaetze.domain.line import Line
+from officorama.plaetze.domain.line import Waiting as Slot
 from officorama.shared.language import Language, Say, Sentence, in_words, sentence, speaking
 from officorama.shared.roles import is_examiner
 from officorama.shared.texts import mended
@@ -78,6 +82,7 @@ def state_as_json(state: State, say: Say) -> Json:
         "bueros": [_office(office, say, state.at) for office in state.offices],
         "rechner": _machine(state.machine),
         "andere_last": [_named_load(row) for row in state.other_loads],
+        "plaetze": [_line(each) for each in state.slots],
         "limits": _limits(state.limits),
         "codex_limits": _limits(state.codex_limits),
         "fuer_dich": [
@@ -206,7 +211,7 @@ def _office(state: OfficeState, say: Say, at: datetime) -> Json:
             {"platz": number, "person": person}
             for number, person in enumerate(state.godot.seats, 1)
         ],
-        "godot_schlange": state.godot.queue.value if state.godot.queue else None,
+        "godot_schlange": _godot_queue(state),
         "renderplatz": state.renders,
         "team": _team(state, state.team, say, at) if state.team and state.founded else None,
         "regeldateien": _rule_files(state.team.rules) if state.team else None,
@@ -339,6 +344,7 @@ def _member(member: Member, say: Say) -> Json:
         "naechste_karte": _next_card(member.next_card, member.comes_alone, member.held_up_by)
         if member.next_card
         else None,
+        "wartet_auf_platz": _slot(member.waits) if member.waits else None,
         "zugestellt": _delivered(member.delivered) if member.delivered else None,
     }
 
@@ -623,6 +629,29 @@ def _load_with_programs(load: Load) -> Json:
 
 def _named_load(row: NamedLoad) -> Json:
     return {"name": row.name, "sitzung": row.session} | _load_with_programs(row.load)
+
+
+def _line(line: Line) -> Json:
+    return {
+        "programm": line.program,
+        "plaetze": line.most,
+        "belegt": line.taken,
+        "warten": [{"person": each.person or None, **_slot(each)} for each in line.waiting],
+    }
+
+
+def _slot(waits: Slot) -> Json:
+    return {"programm": waits.program, "rang": waits.rank, "anzahl": waits.count}
+
+
+def _godot_queue(state: OfficeState) -> str | None:
+    """Was das Schild am Testplatz sagt."""
+    wanted = [
+        each.waits.count for each in state.members if each.waits and same(each.waits.program, GODOT)
+    ]
+    if not wanted:
+        return None
+    return "beide_plaetze" if max(wanted) > 1 else "ein_platz"
 
 
 def _machine(machine: Machine | None) -> Json | None:

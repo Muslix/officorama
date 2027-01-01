@@ -23,6 +23,7 @@ from officorama.board.domain.catching_up import CatchUp
 from officorama.board.domain.handing_over import orphaned
 from officorama.board.domain.refusals import BoardError
 from officorama.board.domain.tally import Tally
+from officorama.buero.application.allotting import Allotting
 from officorama.buero.application.announcing import Announcing
 from officorama.buero.application.arriving import Arriving
 from officorama.buero.application.attaching import Attaching
@@ -230,6 +231,7 @@ class Building:
         self._talks = sources.talks
         self._floor = sources.floor
         self._acknowledgements = sources.acknowledgements
+        self._slots, self._settings = sources.slots, sources.settings
         self._offices = _Feed(sources.offices, ())
         self._people = _Feed(sources.people, ())
         self._load_hour = _load_hour(sources.earlier)
@@ -583,6 +585,12 @@ class Building:
         return Weighing(self.boards, lambda: self._offices.value) if self.boards else None
 
     @cached_property
+    def allotting(self) -> Allotting | None:
+        if self._slots is None or self._settings is None:
+            return None
+        return Allotting(self._slots, self._settings, self.commands, self._readings, self._now)
+
+    @cached_property
     def deciding(self) -> Deciding | None:
         if self.boards is None:
             return None
@@ -684,6 +692,7 @@ class Building:
             dispatch=self.dispatching.change if self.dispatching else None,
             merging=self.queueing.change if self.queueing else None,
             entrusting=self.entrusting,
+            proposal=self.allotting.proposal if self.allotting else lambda: None,
             version=sources.version,
             offices=lambda: self._offices.value,
             changed=self._offices_changed,
@@ -719,6 +728,7 @@ class Building:
     def _duties(self) -> Iterator[Coroutine[Any, Any, None]]:
         """Was nebenher läuft, solange das Büro offen ist."""
         yield self._publish()
+        yield self._allot()
         if self.freshening:
             yield self._freshen(self.freshening)
         if self.evenings:
@@ -787,6 +797,7 @@ class Building:
             catching_up=self.catching_up.shown() if self.catching_up else {},
             day_ends=self.day_ending.latest() if self.day_ending else {},
             coming=self._coming(),
+            slots=self.allotting.lines() if self.allotting else (),
         )
 
     def _coming(self) -> Mapping[str, Collection[str]]:
@@ -1108,6 +1119,23 @@ class Building:
             except Exception as error:  # sonst verteilt es still nichts mehr
                 if failure != type(error).__name__:
                     logger.exception("Das Verteilen setzt aus")
+                failure = type(error).__name__
+            else:
+                failure = None
+
+    async def _allot(self) -> None:
+        """Nur, solange es zählen kann, was läuft. Sonst antwortet es nicht, und Skripte laufen ohne
+        Platz weiter."""
+        failure: str | None = None
+        while self.allotting:
+            await asyncio.sleep(self._pace.dispatch)
+            if not all(feed.current for feed in (self._offices, self._people, self._usage)):
+                continue
+            try:
+                await asyncio.to_thread(self.allotting.tend)
+            except Exception as error:  # sonst vergibt es still nichts mehr
+                if failure != type(error).__name__:
+                    logger.exception("Das Vergeben der Plätze setzt aus")
                 failure = type(error).__name__
             else:
                 failure = None

@@ -21,8 +21,8 @@ class Acknowledgements(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class Crowd:
-    """Mehr als vier arbeiten zugleich. Wann das begann, steht in keinem Protokoll."""
+class Overload:
+    """Der PC ist fast voll. Wann das begann, steht in keinem Protokoll."""
 
     since: datetime
     until: datetime
@@ -43,8 +43,8 @@ class Pair:
 class Remembered:
     understood: Mapping[str, datetime]
     """Welche Warnungen der Nutzer verstanden hat und seit wann."""
-    crowd: Crowd | None = None
-    """Das letzte Gedränge."""
+    overload: Overload | None = None
+    """Die letzte, vor der das Büro warnte."""
     pairs: Mapping[str, Pair] = field(default_factory=dict[str, Pair])
     """Je Kennung eines Paars."""
 

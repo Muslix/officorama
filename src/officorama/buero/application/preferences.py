@@ -25,6 +25,7 @@ from officorama.buero.domain.known_settings import (
     OF_DISPATCH,
     OF_MERGING,
     OF_OFFICE,
+    SLOTS,
     SOUND,
     VOLUME,
 )
@@ -89,6 +90,7 @@ class Preferences:
         dispatch: Callable[[str, Callable[[Office], Office]], None] | None = None,
         merging: Callable[[str, Callable[[Office], Office]], None] | None = None,
         entrusting: Entrusting | None = None,
+        proposal: Callable[[], Sentence | None] = lambda: None,
         version: Callable[[], str],
         offices: Callable[[], Offices],
         changed: Callable[[], None],
@@ -102,6 +104,8 @@ class Preferences:
         self._dispatch = dispatch or attachments.change
         self._merging = merging or attachments.change
         self._entrusting = entrusting
+        self._proposal = proposal
+        """Was sich nach dem, was läuft, zu begrenzen lohnt."""
         self._version = version
         self._offices = offices
         self._changed = changed
@@ -298,7 +302,9 @@ class Preferences:
 
     def _value(self, setting: Setting) -> Plain:
         chosen = self._memory.chosen(setting)
-        return chosen if chosen is not None else setting.default or False
+        if chosen is not None:
+            return chosen
+        return False if setting.default is None else setting.default
 
     def _settable(self) -> dict[str, Setting]:
         return {
@@ -345,7 +351,8 @@ class Preferences:
             return Held(setting, self._autostart.on(), setting.default)
         if isinstance(setting.kind, Elsewhere):
             return Held(setting, None, None)
-        return Held(setting, self._value(setting), setting.default)
+        note = self._proposal() if setting is SLOTS else None
+        return Held(setting, self._value(setting), setting.default, note)
 
 
 def _writes(chosen: OfficeSetting, value: Plain | None) -> Callable[[Office], Office]:

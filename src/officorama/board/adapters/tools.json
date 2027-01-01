@@ -649,5 +649,28 @@
         }
       }
     }
+  },
+  {
+    "name": "platz",
+    "description": "Platz holen, bevor du Blender, Godot oder anderes Schweres startest.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "programm": {
+          "type": "string"
+        },
+        "anzahl": {
+          "type": "integer",
+          "description": "Alle zugleich"
+        },
+        "zurueck": {
+          "type": "boolean",
+          "description": "Zurückgeben"
+        }
+      },
+      "required": [
+        "programm"
+      ]
+    }
   }
 ]

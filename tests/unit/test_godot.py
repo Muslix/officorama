@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-
 from officorama.last.adapters.godot_lock import GodotLockFolder
+
 from officorama.last.domain.godot import GodotRun, Queue, queue, seated
 
 A, B, C = GodotRun(1, 11), GodotRun(2, 12), GodotRun(3, 13)

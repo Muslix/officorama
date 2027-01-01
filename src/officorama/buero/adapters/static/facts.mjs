@@ -131,14 +131,30 @@ export function loads(state, current) {
   const column = (kind, id, name, load, more = {}) => ({ id: `${kind}:${id}`, kind, target: id, name, amounts: amounts(load, state.rechner), ...more });
   const here = state.bueros.find(({ id }) => id === current);
   return [
-    column("machine", "", text("load.machine"), state.rechner, { key: "L" }),
+    column("machine", "", text("load.machine"), state.rechner, { key: "L", slots: slots(state) }),
     ...(here?.personen ?? []).map((person, index) =>
-      column("person", person.id, person.name, person.last, { key: keyFor(index), away: person.zustand === "weg" && !person.last, person }),
+      column("person", person.id, person.name, person.last, { key: keyFor(index), away: person.zustand === "weg" && !person.last, person, queued: queued(person.wartet_auf_platz) }),
     ),
     ...state.bueros.filter((office) => office !== here).map((office) => column("office", office.id, office.name, office.last)),
     // Zwei beendete Sitzungen können gleich heißen.
     ...state.andere_last.map((row, index) => column("other", `${index}`, loadName(row), row, { about: meaning(row) })),
   ];
+}
+
+/** Worauf jemand wartet: „wartet auf Blender, Platz 2“; leer, wenn auf nichts. */
+export const queued = (slot) =>
+  slot ? text(slot.anzahl > 1 ? "slots.waits_for_several" : "slots.waits", { program: slot.programm, rank: slot.rang, count: slot.anzahl }) : "";
+
+/** Wer auf einen Platz für ein schweres Programm wartet, je Zeile einer, und was davon in die Leiste passt. */
+export function slots({ plaetze: lines, bueros: offices }) {
+  const people = new Map(offices.flatMap(({ personen }) => personen.map(({ id, name }) => [id, name])));
+  const rows = lines.flatMap(({ warten }) => warten.map((slot) => text("slots.who_waits", { name: people.get(slot.person) ?? text("slots.script"), what: queued(slot) })));
+  const waiting = lines.filter(({ warten }) => warten.length);
+  const programs = waiting.map(({ programm }) => programm).join(", ");
+  return {
+    short: rows.length ? text("slots.waiting", { count: rows.length, programs }) : "",
+    long: [...lines.map(({ programm, belegt, plaetze }) => text("slots.taken", { program: programm, taken: belegt, count: plaetze })), ...rows].join("\n"),
+  };
 }
 
 /** Alles für die Karte einer Person; `null`, wenn es sie nicht mehr gibt. */
@@ -162,6 +178,7 @@ export function card(state, id) {
       since: since(person.seit, state.zeit),
       // Die Frage steht schon bei ihren Antworten.
       sentence: person.rueckfrage ? "" : person.satz,
+      slot: queued(person.wartet_auf_platz),
       still: still ? text(STANDSTILL[still]) : "",
       unmark: still === "markiert" ? text("terminal.unmark") : "",
       terminal: lookThere(person),

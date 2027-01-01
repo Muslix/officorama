@@ -1,7 +1,7 @@
 """Eine Messung als Text, zum Nachprüfen neben dem Task-Manager."""
 
 from officorama.last.application.meter import Measurement
-from officorama.last.domain.godot import PLACES, Godot, Queue, seated
+from officorama.last.domain.godot import PLACES, Godot, seated
 from officorama.last.domain.processes import ENDED, Memory, Owner, unknown
 from officorama.last.domain.programs import HELPERS, NAMELESS
 from officorama.last.domain.usage import MORE, OTHERS, Load, Row
@@ -10,10 +10,6 @@ from officorama.shared.language import Say, Sentence, Value, in_words, sentence
 MIB = 1024 * 1024
 PROGRAMS_SHOWN = 4
 
-_QUEUES = {
-    Queue.ONE: sentence("load.waits_for_one"),
-    Queue.BOTH: sentence("load.waits_for_both"),
-}
 _OWN_NAMES = {
     HELPERS: sentence("load.helpers"),
     NAMELESS: sentence("load.nameless"),
@@ -76,8 +72,6 @@ class _Table:
             else:
                 taken = _name_of(owner) if owner else sentence("load.no_session")
             parts.append(f"{number} {in_words(taken, self._say)}")
-        if godot.queue:
-            parts.append(self._say(_QUEUES[godot.queue]))
         return self._words("load.godot_places", places=", ".join(parts))
 
 

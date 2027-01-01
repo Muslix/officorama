@@ -1973,6 +1973,12 @@ button.go:hover {
   margin-top: 10px;
 }
 
+#card .now .slot {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 #card .now .still {
   color: var(--amber);
   font-size: 16px;
@@ -2122,6 +2128,20 @@ footer {
 
 #loads p {
   margin: 0;
+}
+
+/* Wie viele auf einen Platz warten, soll ganz zu lesen sein. */
+#loads .machine {
+  max-width: 250px;
+}
+
+#loads .machine small {
+  max-width: none;
+  font-size: 11px;
+}
+
+#loads .machine small::after {
+  content: none;
 }
 
 .head {

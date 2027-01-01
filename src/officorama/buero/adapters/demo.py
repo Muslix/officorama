@@ -74,11 +74,13 @@ from officorama.buero.adapters.demo_script import (
 from officorama.buero.adapters.demo_settings import DemoAutostart, DemoLanguage, DemoSettings
 from officorama.buero.adapters.demo_sheet import DemoSheets
 from officorama.buero.adapters.demo_slim import demo_slimmer
+from officorama.buero.adapters.demo_slots import DemoSlots, Played, SlotPlay
 from officorama.buero.adapters.demo_starts import FRESH_CONTEXT, DemoStarts
 from officorama.buero.adapters.demo_talk import DemoTalks, Talk, minutes, talk_of
 from officorama.buero.adapters.demo_terminals import DemoTerminals, DemoWindows
 from officorama.buero.adapters.demo_versions import demo_updating
 from officorama.buero.adapters.office_boards import OfficeBoards
+from officorama.buero.application.allotting import slot_limits
 from officorama.buero.application.rolebook import RoleBook
 from officorama.buero.domain.alarms import (
     all_colliding,
@@ -161,6 +163,7 @@ from officorama.buero.ports.starts import Starts
 from officorama.diagnose.domain.trouble import Crash
 from officorama.git.domain.repository import Commit, Overlap, Repository, Strand, Worktree
 from officorama.last.domain.programs import CODEX, HELPERS
+from officorama.plaetze.domain.line import Line, Run
 from officorama.shared.language import Language, Sentence, catalogues, sentence, speaking
 from officorama.shared.roles import as_here
 from officorama.sitzungen.domain.journal import Context, UsedModel
@@ -357,6 +360,15 @@ class Day:
         self.merged: dict[str, dict[str, Commit]] = {}
         """Je Büro und Branch, was der Nutzer zusammenführen ließ."""
         self._catching = DemoCatchingUp()
+        self._slots = SlotPlay(
+            {
+                _id(office, slot.who): [each for each in office.slots if each.who == slot.who]
+                for office in script.offices
+                for slot in office.slots
+            },
+            self._runs,
+            script.begin,
+        )
 
     @property
     def duration(self) -> int:
@@ -948,17 +960,16 @@ class Day:
         machine = self._script.machine
         rows: list[NamedLoad] = []
         godot: dict[str, GodotPlaces] = {}
-        second = elapsed % self.duration
+        running = self._played(elapsed).running
         for office, scene in self._scenes(elapsed):
             if office.godot_places:
-                waiting = [row for row in office.godot_queue if row.since <= second < row.until]
                 godot[office.id] = GodotPlaces(
-                    tuple(_id(office, person) if person else None for person in scene.godot),
-                    waiting[0].waits_for if waiting else None,
+                    tuple(_id(office, person) if person else None for person in scene.godot)
                 )
             for key, actor in scene.actors.items():
                 if actor.condition is not Condition.AWAY:
-                    load = self._load(actor, key in scene.godot, elapsed + len(rows))
+                    slot = running.get(_id(office, key))
+                    load = self._load(actor, key in scene.godot, slot, elapsed + len(rows))
                     rows.append(NamedLoad(actor.script.name, load, _id(office, key)))
         for other in machine.others:
             programs = [_wobbling(row.name, row, elapsed + len(rows)) for row in other.programs]
@@ -988,7 +999,28 @@ class Day:
         start = elapsed - elapsed % self.duration
         return tuple((self.time(each), self.usage(each)) for each in seconds if each >= start)
 
-    def _load(self, actor: _Actor, uses_godot: bool, phase: float) -> Load:
+    def slot_lines(self, elapsed: float) -> tuple[Line, ...]:
+        return self._played(elapsed).lines
+
+    def _played(self, elapsed: float) -> Played:
+        return self._slots.at(elapsed % self.duration, slot_limits(self.settings))
+
+    def _runs(self, second: int) -> tuple[Run, ...]:
+        """Was im Ablauf steht und niemand angemeldet hat."""
+        found: list[Run] = []
+        for office in self._script.offices:
+            scene = self._scene(office, second)
+            found += [Run("Godot", self._script.begin) for person in scene.godot if person]
+            found += [
+                Run("Blender", self._script.begin)
+                for actor in scene.actors.values()
+                if actor.blender
+            ]
+        return tuple(found)
+
+    def _load(
+        self, actor: _Actor, uses_godot: bool, slot: tuple[str, ScriptLoad] | None, phase: float
+    ) -> Load:
         machine = self._script.machine
         busy = actor.condition is Condition.WORKING
         programs = [_wobbling("Claude", machine.claude, phase, 1.0 if busy else 0.1)]
@@ -998,6 +1030,8 @@ class Day:
             programs.append(_wobbling(HELPERS, machine.helpers, phase))
         if actor.blender:
             programs.append(_wobbling("Blender", machine.blender, phase))
+        if slot and busy:
+            programs.append(_wobbling(*slot, phase))
         if actor.codex:
             programs.append(_wobbling(CODEX, machine.codex, phase))
         return _total(programs)
@@ -1970,6 +2004,7 @@ def demo(
         slimmer=demo_slimmer(script, lambda: day.time(elapsed())),
         language=spoken,
         settings=day.settings,
+        slots=DemoSlots(lambda: day.slot_lines(elapsed())),
         autostart=DemoAutostart(),
         first_start=day.first_start,
         acknowledgements=_DemoAcknowledgements(day, elapsed),

@@ -41,6 +41,7 @@ from officorama.buero.ports.roles import Roles
 from officorama.buero.ports.safety import Guard
 from officorama.buero.ports.settings import Autostart, SettingsMemory
 from officorama.buero.ports.slimming import Slimmer
+from officorama.buero.ports.slots import Slots
 from officorama.buero.ports.starts import Starts
 from officorama.buero.ports.steps import FolderNotes, StepNotes
 from officorama.buero.ports.talks import Talks
@@ -176,5 +177,7 @@ class Sources:
     """Fehler, eigener Verbrauch und letzter Absturz; `None`, wo es keine Ansicht dafür gibt."""
     updating: Updating | None = None
     """Sieht nach neuen Fassungen und schaltet um; `None`, wo das nicht geht."""
+    slots: Slots | None = None
+    """Plätze für schwere Programme; `None`, wo niemand zählt, was läuft."""
     earlier: tuple[tuple[datetime, Usage], ...] = ()
     """Last von vor dem Öffnen, die älteste zuerst. Die gibt es nur in der Vorführung."""

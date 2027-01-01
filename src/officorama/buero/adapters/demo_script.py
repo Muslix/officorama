@@ -22,7 +22,6 @@ from officorama.buero.domain.outfits import Outfit
 from officorama.buero.domain.readings import Desk, WallColour
 from officorama.git.domain.repository import Taken
 from officorama.git.domain.requests import Approval, CheckState
-from officorama.last.domain.godot import Queue
 from officorama.shared.language import Language, Sentence, sentence
 from officorama.sitzungen.domain.helper import Does
 from officorama.sitzungen.domain.helper import Stage as HelperStage
@@ -585,10 +584,26 @@ class ScriptOverlap(_Entry):
     files: tuple[str, ...] = Field(alias="dateien")
 
 
-class ScriptQueue(_Entry):
+class ScriptLoad(_Entry):
+    name: str = ""
+    count: int = Field(alias="anzahl", default=1)
+    cpu: float
+    ram_mb: int
+    gpu: float = 0
+    vram_mb: int = 0
+
+
+class ScriptSlot(_Entry):
+    """Jemand will etwas Schweres starten und bekommt dafür einen Platz oder wartet."""
+
+    who: str = Field(alias="wer")
+    program: str = Field(alias="programm")
+    count: int = Field(alias="anzahl", default=1)
     since: int = Field(alias="ab")
-    until: int = Field(alias="bis")
-    waits_for: Queue = Field(alias="auf")
+    lasts: int = Field(alias="dauer", default=0)
+    """So viele Sekunden behält er den Platz, den er dann hat."""
+    load: ScriptLoad | None = Field(alias="last", default=None)
+    """Was es braucht; `None`, wenn es schon im Ablauf läuft."""
 
 
 class ScriptEarlier(_Entry):
@@ -706,7 +721,7 @@ class ScriptOffice(_Entry):
     check: str = Field(alias="pruefbefehl", default="")
     wall: WallColour = Field(alias="wandfarbe")
     godot_places: int = Field(alias="godot_plaetze", default=0)
-    godot_queue: tuple[ScriptQueue, ...] = Field(alias="godot_schlange", default=())
+    slots: tuple[ScriptSlot, ...] = Field(alias="plaetze", default=())
     models: dict[str, ScriptChoice] = Field(alias="modelle", default_factory=dict)
     """Was der Nutzer je Rolle gewählt hat."""
     squads: tuple[ScriptSquad, ...] = Field(alias="teams", default=())
@@ -746,15 +761,6 @@ class ScriptOffice(_Entry):
     """Was dort läge, wenn der Nutzer das Büro damit verbindet."""
     insights: tuple[ScriptInsight, ...] = Field(alias="einblicke", default=())
     steps: tuple[Step, ...] = Field(alias="ablauf")
-
-
-class ScriptLoad(_Entry):
-    name: str = ""
-    count: int = Field(alias="anzahl", default=1)
-    cpu: float
-    ram_mb: int
-    gpu: float = 0
-    vram_mb: int = 0
 
 
 class ScriptOther(_Entry):

@@ -26,6 +26,7 @@ from officorama.board.domain.order import Spot
 from officorama.board.domain.reforms import FEW, Better, ReformDraft
 from officorama.board.domain.refusals import BoardError, RefusedError
 from officorama.board.domain.rules import Draft, QuestionDraft
+from officorama.plaetze.domain.limits import MOST
 from officorama.shared.language import Language, Say, sentence
 
 type Json = dict[str, object]
@@ -332,6 +333,17 @@ def _roles(given: Given) -> tuple[str, ...]:
     return tuple(role.strip() for role in given.text("fuer", "").split(",") if role.strip())
 
 
+def _slot(desk: ToolDesk, given: Given) -> str:
+    program, count = given.text("programm"), given.number_or_none("anzahl")
+    if desk.slots is None:
+        raise UnfitError(sentence("desk.unknown_tool", name="platz"))
+    if given.flag("zurueck", otherwise=False):
+        return desk.slots.give_back(program)
+    if count is not None and not 1 <= count <= MOST:
+        raise UnfitError(sentence("desk.field_wrong", name="anzahl"))
+    return desk.slots.ask(program, count or 1)
+
+
 _CLOSING = ("nummer", "grund")
 _POINT = ("art", "text", "beleg", "fuer")
 _DO: Mapping[str, Callable[[ToolDesk, Given], str]] = {
@@ -359,6 +371,7 @@ _DO: Mapping[str, Callable[[ToolDesk, Given], str]] = {
     "aenderung": _reform,
     "fall": _case,
     "meeting": _meeting,
+    "platz": _slot,
 }
 
 

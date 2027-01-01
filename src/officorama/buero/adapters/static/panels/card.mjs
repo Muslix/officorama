@@ -285,7 +285,7 @@ const quiet = (text) => create("p", text, "quiet");
  * @param {() => void} look holt ihr Terminal
  * @param {(pressed: HTMLButtonElement) => void} unmark hebt auf, was dort markiert ist
  */
-function doing({ condition, since, sentence, still, stale, terminal, unmark: clears }, look, unmark) {
+function doing({ condition, since, sentence, slot, still, stale, terminal, unmark: clears }, look, unmark) {
   const state = create("p", "", "condition");
   state.append(create("strong", condition), ` ${since}`);
   const ways = create("div", "", "ways");
@@ -298,6 +298,7 @@ function doing({ condition, since, sentence, still, stale, terminal, unmark: cle
     ...(stale ? [quiet(stale)] : []),
     state,
     ...(sentence ? [create("p", sentence, "sentence")] : []),
+    ...(slot ? [create("p", slot, "slot")] : []),
     ...(still ? [create("p", still, "still")] : []),
     ...(ways.children.length ? [ways] : []),
   ];

@@ -1,6 +1,6 @@
 """Die Quelle „Warnungen“ am echten PC: entsteht aus dem, was die anderen Quellen zuletzt lasen."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 
 from officorama.buero.application.lookout import Lookout
 from officorama.buero.domain.beginnings import Grown
@@ -38,6 +38,7 @@ class WatchedAlerts:
         crash: Crash | None = None,
         contacts: Callable[[], Contacts] = dict,
         before: Callable[[], FromBefore] = FromBefore,
+        waiting: Callable[[], Collection[str]] = tuple,
     ) -> None:
         self._lookout = lookout
         self._people = people
@@ -50,6 +51,7 @@ class WatchedAlerts:
         self._crash = crash
         self._contacts = contacts
         self._before = before
+        self._waiting = waiting
 
     def read(self) -> Reading[Alerts]:
         people, offices = self._people(), self._offices()
@@ -66,6 +68,7 @@ class WatchedAlerts:
                 self._crash,
                 heard(connections, self._contacts()),
                 self._before(),
+                self._waiting(),
             )
             return Reading(alerts)
         except OSError as error:

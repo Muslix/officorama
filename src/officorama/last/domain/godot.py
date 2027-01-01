@@ -1,12 +1,12 @@
-"""Die zwei Godot-Plätze: wer sitzt, und ob jemand ansteht (docs/spec.md, Abschnitt 3.6)."""
+"""Wer an welchem Testrechner sitzt (docs/spec.md, Abschnitt 3.6)."""
 
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from enum import StrEnum
 
 from officorama.last.domain.processes import Owner
 
 PLACES = 2
+"""So viele Testrechner stehen im Raum, solange der Nutzer nichts anderes wählt."""
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -17,30 +17,10 @@ class GodotRun:
     pid: int
 
 
-class Queue(StrEnum):
-    """Worauf jemand wartet. Wer es ist, verraten die Ordner der Sperre nicht."""
-
-    ONE = "ein_platz"
-    BOTH = "beide_plaetze"
-
-
 @dataclass(frozen=True, slots=True)
 class Godot:
     running: tuple[tuple[GodotRun, Owner | None], ...] = ()
     """Das älteste zuerst."""
-    queue: Queue | None = None
-
-
-def queue(gate: bool, both: bool, running: int) -> Queue | None:
-    """Ein Ordner allein genügt nicht: Nach einem Absturz bleibt er liegen.
-
-    Ist genug frei, wartet niemand.
-    """
-    if both and running > 0:
-        return Queue.BOTH
-    if gate and running >= PLACES:
-        return Queue.ONE
-    return None
 
 
 def seated(
