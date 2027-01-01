@@ -68,4 +68,4 @@ Coverage is 100 % of lines and branches for Python except `adapters/windows*.py`
 ## Pull requests and releases
 
 - **The title goes into the release notes word for word.** In English, starting with `feat:` or `fix:`, one sentence about what the user gets out of it.
-- **Every five merges** a small release appears by itself ([ADR 0001](adr/0001-schlankes-geruest.md)), made by `scripts/changelog.py` and `scripts/publish.py`.
+- **Every ten merges** a small release appears by itself ([ADR 0001](adr/0001-schlankes-geruest.md)), made by `scripts/changelog.py` and `scripts/publish.py`.

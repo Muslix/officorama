@@ -89,7 +89,7 @@ Die Demo läuft unter http://127.0.0.1:8787, auch auf Linux und ganz ohne Claude
 | Codex im Team | neben Claude | 📋 geplant |
 | macOS | | ❓ offen |
 
-Alle fünf Merges erscheint automatisch ein kleines [Release](https://github.com/Muslix/officorama/releases). Die Release Notes sind auf Englisch.
+Alle zehn Merges erscheint automatisch ein kleines [Release](https://github.com/Muslix/officorama/releases). Die Release Notes sind auf Englisch.
 
 ## Mitmachen
 
