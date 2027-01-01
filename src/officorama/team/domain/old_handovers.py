@@ -35,12 +35,6 @@ TEMPLATES = (
     """\
 # Übergabe
 
-Die Übergabe steht am Board im Teambüro, nicht hier. `einstieg` zeigt die letzte, `melden` mit
-`uebergabe` schreibt eine neue.
-""",  # kein Text: So legte das Büro sie einmal an, wie alle hier.
-    """\
-# Übergabe
-
 ## Stand
 
 Noch nichts.
@@ -52,13 +46,7 @@ Noch nichts.
 ## Rückblick
 
 <!-- Höchstens drei Sätze: Was lief gut, was hat aufgehalten, was soll sich ändern? -->
-""",  # kein Text: ebenso.
-    """\
-# Handover
-
-The handover is on the board in Teambüro, not here. `einstieg` shows the last one, `melden` with
-`uebergabe` writes a new one.
-""",  # kein Text: ebenso.
+""",  # kein Text: So legte das Büro sie einmal an, wie alle hier.
     """\
 # Handover
 

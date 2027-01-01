@@ -33,7 +33,7 @@ keinen Build-Schritt, und alles kommt aus dem Repo (ADR 0001, 0002). Hunderte fe
   (`"einheit": "Anzahl"`) werden nicht übersetzt, daran hängen Skripte.
 - **Zahlen je Runde liegen immer deutsch in `verlauf.db`,** gleich, was beim Meeting eingestellt war. Beim Lesen übersetzt `rounds.py` einen Titel oder Satz nur, wenn er dem heutigen deutschen gleicht. Wurde früher anders gezählt, bleibt der
   alte Text stehen, denn er sagt, was die Zahl bedeutet. Abgelegte Warnungen bleiben in `--runden --json` deutsch.
-- **`Officorama starten.bat` hat ihre Sätze selbst,** denn sie spricht nur, wenn das Programm noch nicht laufen kann. Sie fragt PowerShell nach `sprache` in `einstellungen.json`, sonst nach der Anzeigesprache von Windows, und das nur, wenn sie etwas zu sagen hat.
+- **`start_officorama.bat` hat ihre Sätze selbst,** denn sie spricht nur, wenn das Programm noch nicht laufen kann. Sie fragt PowerShell nach `sprache` in `einstellungen.json`, sonst nach der Anzeigesprache von Windows, und das nur, wenn sie etwas zu sagen hat.
   Ein neuer Satz kommt dort in beide Sprachen.
 - Was die Messung selbst benennt („Hilfsprogramme“, „Übriges“, „… (beendet)“), bleibt in Schnittstelle und Verlauf deutsch. Die Seite übersetzt es in `loadName`, `officorama messen` in `last/application/table.py`; ein Test wird rot, wenn die Seite einen Namen nicht kennt.
 - Ist ein zweites Fenster offen, sagt es die Sätze des Servers gleich in der neuen Sprache, seine eigenen erst nach dem Neuladen.

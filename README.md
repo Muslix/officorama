@@ -69,7 +69,7 @@ winget install astral-sh.uv    # once, then open a new PowerShell
 git clone https://github.com/Muslix/officorama.git
 cd officorama
 uv run officorama start --demo --language en
-& ".\Officorama starten.bat"   # the real thing, in a window of its own
+.\start_officorama.bat          # the real thing, in a window of its own
 ```
 
 The demo is at http://127.0.0.1:8787, needs no Claude Code and also runs on Linux. Everything else is in the **[guide](docs/guide.md)**: your first office, setting up a team, the board, updates and what to do when something does not work.

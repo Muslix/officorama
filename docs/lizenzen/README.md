@@ -8,7 +8,7 @@ Officorama steht unter der [MIT-Lizenz](../../LICENSE). Nachgesehen am 31.12.202
 | --- | --- | --- |
 | Schrift Bricolage Grotesque, auf lateinische Zeichen gekürzt | SIL OFL 1.1, kein reservierter Name | [ateliertriay/bricolage](https://github.com/ateliertriay/bricolage), Text in `static/fonts/OFL-BricolageGrotesque.txt` |
 | Schrift Onest, ebenso gekürzt | SIL OFL 1.1, kein reservierter Name | [googlefonts/onest](https://github.com/googlefonts/onest), Text in `static/fonts/OFL-Onest.txt` |
-| Raum, Personen, Symbole, `teambuero.ico` | MIT | selbst gemacht |
+| Raum, Personen, Symbole, `officorama.ico` | MIT | selbst gemacht |
 | Bilder, Klänge und Filme unter `vorfuehrung/` | MIT | selbst gemacht; die `CREDITS.md` dort ist erfunden |
 
 Fremder Code ist nicht dabei. Von anderen Projekten sind nur Methoden übernommen ([Vorbilder](../vorbilder.md)), auch von werkbuch (MIT).

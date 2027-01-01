@@ -192,7 +192,7 @@ Meeting, „Feierabend“ (8) und die Feierabend-Ampel, Schalter für Bewegung, 
 - **Sprache:** `DE` und `EN` in der Leiste oben wirken sofort, ohne Neuladen: Offene Karte, Ansicht und Entwürfe bleiben. Die Wahl gilt für diesen PC, auch nach einem Neustart. Beim ersten Start gilt die
   Sprache von Windows, und wenn das nicht Deutsch ist, Englisch. Zahlen, Uhrzeiten und Datum folgen der Sprache, Englisch in britischer Schreibweise. Was Menschen und Sitzungen geschrieben haben, wird nie
   übersetzt. Die ganze Oberfläche gibt es in beiden Sprachen, samt Schildern im Raum, Tooltips und dem, was Bildschirmleser hören. Ihr folgen auch der Titel des
-  Ordnerdialogs, die Befehle in der Konsole samt Hilfe, der Bericht von `officorama pruefen` (7) und die Meldungen von `Officorama starten.bat`. Namen der Befehle und Schalter, Felder und feste Werte in JSON bleiben. **Was in ein Projekt oder an eine Sitzung geht, folgt nicht der Oberfläche,** sondern der Sprache des Büros (4). Welches Wort wie heißt, steht in DESIGN.md, warum so, in [ADR 0024](adr/0024-zwei-sprachen.md).
+  Ordnerdialogs, die Befehle in der Konsole samt Hilfe, der Bericht von `officorama pruefen` (7) und die Meldungen von `start_officorama.bat`. Namen der Befehle und Schalter, Felder und feste Werte in JSON bleiben. **Was in ein Projekt oder an eine Sitzung geht, folgt nicht der Oberfläche,** sondern der Sprache des Büros (4). Welches Wort wie heißt, steht in DESIGN.md, warum so, in [ADR 0024](adr/0024-zwei-sprachen.md).
 - **Leiste unten:** CPU, GPU und RAM als Balken mit Zahl, gemessen am ganzen Rechner. Die Spalten sind der Rechner, jede Person des Büros mit ihrer Taste, jedes andere Büro und was sonst läuft.
   Zusammen ergeben sie den Rechner. Rechts daneben stehen der Verbrauch des Teams heute (vor dem Gebäude der aller Büros) und der Stand beider Limits; ein Klick öffnet die Ansicht „Verbrauch“.
 - **Ansicht „Verbrauch“** (`V`), liegt über dem Raum, auch über einer großen Ansicht, und geht mit `V` oder `Esc` wieder zu: oben Woche und 5 Stunden mit Stand, Vorhersage und Neubeginn. Darunter je Büro und über alle Büros der Verbrauch
@@ -867,7 +867,7 @@ Neben der Frage nach neuen Versionen (12.1) und dem Zusammenführen (3.4) die ei
 
 - **Welcher Dienst,** sagt die Adresse von `origin`: `github.com` ist GitHub, jeder andere Server gilt als Forgejo. Bevor der Nutzer verbindet, steht da, wohin gefragt und was dabei geschickt wird. **Nur mit diesem Server** wird verbunden. Nennt `origin` ihn über SSH, steht dort nur der Rechner; Schema und Anschluss der
   Webseite kann der Nutzer dann ändern, etwa `http://forgejo:3000`, den Rechner nicht. Bei einer Adresse ohne Verschlüsselung warnt es. Zeigt `origin` später auf einen anderen Server oder auf keinen, fragt das Büro niemanden, bis er neu bestätigt, und „Für dich“ sagt nichts mehr vom alten. Trennen lässt sich die alte Verbindung auch dann.
-- **Anmeldung:** Bei GitHub gilt, was `gh` auf dem PC schon hat; das Büro fragt `gh` jedes Mal und merkt es sich nicht. Für Forgejo legt der Nutzer ein Token an, das nur lesen darf (`repository` und `user`). Es liegt in der Windows-Anmeldeinformationsverwaltung unter `Officorama:<Server>`, nie in einer Datei, einem Protokoll oder der Seite. Eines von vor der Umbenennung unter `Teambuero:<Server>` gilt weiter, bis es ein neues gibt, und Trennen löscht beide ([ADR 0085](adr/0085-name-officorama.md)).
+- **Anmeldung:** Bei GitHub gilt, was `gh` auf dem PC schon hat; das Büro fragt `gh` jedes Mal und merkt es sich nicht. Für Forgejo legt der Nutzer ein Token an, das nur lesen darf (`repository` und `user`). Es liegt in der Windows-Anmeldeinformationsverwaltung unter `Officorama:<Server>`, nie in einer Datei, einem Protokoll oder der Seite.
   „Verbindung trennen“ löscht es, wenn kein anderes Büro diesen Server benutzt; wird ein Büro geschlossen, bleibt es.
 - **Offene Pull Requests,** bei GitHub die neuesten 50, bei Forgejo 20, der Rest als Zahl mit Link: Titel, Branch, Person (wer hier im Worktree dieses Branches sitzt, sonst der Name beim Dienst), Alter, Prüfungen (laufen, grün, rot mit Namen, abgebrochen, keine), Konflikt, Freigabe, Entwurf. Dazu die letzten zehn Commits auf dem Hauptbranch mit ihren Prüfungen. Ein Klick öffnet die Seite dort.
   Gab es noch nie einen, steht da „Hier wird direkt zusammengeführt“.
@@ -2002,7 +2002,7 @@ Vorführung gilt es, bis das Programm endet.
 
 409: Es geht gerade nicht, `detail` nennt den Grund als ganzen Satz. Ab dem Umschalten sagt auch jeder Start einer Sitzung mit 409 ab.
 
-`POST /api/beenden` beendet das Programm (12), Antwort 204. `GET /health` antwortet `{"status": "ok", "programm": "teambuero"}`, sobald das Büro offen ist; der alte Name bleibt, weil ältere Versionen ihn vergleichen ([ADR 0088](adr/0088-bruecke-vom-alten-namen.md)).
+`POST /api/beenden` beendet das Programm (12), Antwort 204. `GET /health` antwortet `{"status": "ok", "programm": "officorama"}`, sobald das Büro offen ist.
 
 **Steuern** (Abschnitt 8), alles `POST`, im Stand nach höchstens zwei Sekunden:
 
@@ -2480,22 +2480,22 @@ Warum die Warnungen so sind: [ADR 0023](adr/0023-warnungen.md) und [ADR 0030](ad
 
 ## 12. Starten und beenden
 
-- **`Officorama starten.bat`** ist der eine Weg für den Alltag: Doppelklick, und das Büro ist da. Die Datei richtet beim ersten Mal ein und startet das Programm ohne Konsole, nach einem Update immer die Version, die gilt. `Teambüro starten.bat` heißt sie von früher her auch noch und tut dasselbe ([ADR 0085](adr/0085-name-officorama.md)).
+- **`start_officorama.bat`** ist der eine Weg für den Alltag: Doppelklick, und das Büro ist da. Die Datei richtet beim ersten Mal ein und startet das Programm ohne Konsole, nach einem Update immer die Version, die gilt.
 - **Eigenes Fenster** ohne Adresszeile, in Edge, oder in Brave oder Chrome, wenn das der Standard-Browser ist. Fehlen alle drei, öffnet sich ein Reiter im Standard-Browser.
 - **Nie zwei Büros:** Läuft es schon, kommt nur das offene Fenster nach vorn, oder ein neues, wenn es zu war. Das gilt auch für zwei schnelle Klicks.
 - **„Büro schließen“** in der Leiste oben beendet das Programm und schließt das Fenster. Die Sitzungen laufen weiter; sind Terminals versteckt, fragt es vorher (8). Geht das Fenster nicht von selbst zu, steht darin, dass Schluss ist. Wer nur das
   Fenster schließt, lässt das Programm laufen: Der Verlauf (3.8) schreibt weiter mit.
-- **Verknüpfung** auf dem Desktop und Start bei der Anmeldung gibt es nur, wenn der Nutzer es will: beides mit `scripts/verknuepfung.ps1`, den Start bei der Anmeldung auch in den Einstellungen (3.15). Beide Wege legen dieselbe Verknüpfung an; löscht er sie, ist der Schalter aus. Eine von früher, „Teambüro“, zählt ebenso, und eine neue ersetzt sie samt ihren Angaben, etwa `--port 8790`: Es gibt nie zwei. Startet sie etwas anderes, bleibt sie, wie sie ist.
+- **Verknüpfung** auf dem Desktop und Start bei der Anmeldung gibt es nur, wenn der Nutzer es will: beides mit `scripts/verknuepfung.ps1`, den Start bei der Anmeldung auch in den Einstellungen (3.15). Beide Wege legen dieselbe Verknüpfung an; löscht er sie, ist der Schalter aus. Legt er sie noch einmal an, behält sie ihre Angaben, etwa `--port 8790`.
 - **Geht etwas schief,** sagt es eine Meldung von Windows, denn eine Konsole gibt es nicht. Einzelheiten stehen in `%LOCALAPPDATA%\Officorama\programm.log`, höchstens 5 MB.
   Stürzt es ab, steht es beim nächsten Start in „Für dich“ (3.14).
 
-- **Ein Datenordner:** Alles Eigene liegt in `%LOCALAPPDATA%\Officorama`. Wer das Programm schon vor der Umbenennung hatte, behält `%LOCALAPPDATA%\Teambuero`; er gilt überall, wo hier `Officorama` steht, und nichts zieht um ([ADR 0085](adr/0085-name-officorama.md)).
+- **Ein Datenordner:** Alles Eigene liegt in `%LOCALAPPDATA%\Officorama`.
 
 Warum so: [ADR 0014](adr/0014-starten-und-beenden.md).
 
 ### 12.1 Neue Versionen
 
-- **Von selbst nur nachsehen:** Solange die Seite offen ist, fragt das Büro alle sechs Stunden, ob es im eigenen Repo ein neueres Release gibt, zuerst unter `Muslix/officorama`, und wenn es das nicht gibt, unter dem alten Namen `Muslix/teambuero`, über das Programm `gh` und die Anmeldung, die der Nutzer dort schon hat. Mehr geht nicht hinaus. Der Schalter dafür steht unter „Über“ (3.15), dort steht auch „Jetzt nachsehen“.
+- **Von selbst nur nachsehen:** Solange die Seite offen ist, fragt das Büro alle sechs Stunden, ob es im eigenen Repo `Muslix/officorama` ein neueres Release gibt, über das Programm `gh` und die Anmeldung, die der Nutzer dort schon hat. Mehr geht nicht hinaus. Der Schalter dafür steht unter „Über“ (3.15), dort steht auch „Jetzt nachsehen“.
 - **Gibt es eines,** steht über dem Raum eine ruhige Zeile: die Version, die erste Neuerung und wie viele noch, „Was ist neu?“, „Später“ und „Jetzt aktualisieren“. „Was ist neu?“ zeigt alles seit der laufenden Version. Nach „Später“ kommt sie für diese Version nicht wieder; unter „Über“ steht sie weiter.
 - **Aktualisieren geschieht nur auf Knopfdruck** und nie, während jemand startet: Kommt noch jemand oder ein festes Team, fängt es nicht an, und kurz vor dem Umschalten wartet es bis zu einer Minute. Ab da startet niemand mehr, bis das Büro wieder da ist.
 - **In dieser Reihenfolge:** laden und mit der veröffentlichten Prüfsumme vergleichen, in einem eigenen Ordner einrichten, mit der Vorführung ausprobieren, Daten sichern, umschalten, neu starten. Bis zum Umschalten läuft das Büro, als wäre nichts. Danach lädt sich jede offene Seite neu, sobald sie wieder verbunden ist, und sagt, wie es ausging.

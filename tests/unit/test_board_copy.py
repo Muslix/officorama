@@ -157,21 +157,6 @@ def test_the_copy_follows_the_board(harbour: Harbour) -> None:
     assert [path.name for path in harbour.file.parent.iterdir()] == ["BOARD.md"]
 
 
-def test_a_copy_from_before_the_renaming_is_still_ours(harbour: Harbour) -> None:
-    """Und sie behält ihre erste Zeile, sonst hielte die vorige Fassung sie für fremd (ADR 0085)."""
-    harbour.desk.add("Kran")
-    assert harbour.refresh() == ""
-    assert harbour.text().startswith("<!-- officorama ")
-    old = harbour.text().replace("<!-- officorama ", "<!-- teambuero ", 1)
-    harbour.file.write_text(old, encoding="utf-8", newline="\n")
-    assert harbour.refresh() == ""
-    assert harbour.text() == old
-    harbour.desk.add("Kai")
-    assert harbour.refresh() == ""
-    assert "Kai" in harbour.text()
-    assert harbour.text().startswith("<!-- teambuero ")
-
-
 def test_the_copy_speaks_the_language_of_the_office(harbour: Harbour) -> None:
     harbour.desk.add("Kran")
     harbour.copying.write(harbour.project)

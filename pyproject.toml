@@ -17,8 +17,6 @@ dependencies = [
 
 [project.scripts]
 officorama = "officorama.__main__:main"
-# Der alte Befehl geht weiter (ADR 0088).
-teambuero = "teambuero.__main__:main"
 
 [dependency-groups]
 dev = [
@@ -42,7 +40,7 @@ requires = ["uv_build>=0.13.10,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["officorama", "teambuero"]
+module-name = "officorama"
 
 [tool.ruff]
 line-length = 100
@@ -85,14 +83,8 @@ show_missing = true
 exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.importlinter]
-root_packages = ["officorama", "teambuero"]
+root_package = "officorama"
 include_external_packages = true
-
-[[tool.importlinter.contracts]]
-name = "Die Brücke führt nur hinein (ADR 0088)"
-type = "forbidden"
-source_modules = ["officorama"]
-forbidden_modules = ["teambuero"]
 
 [[tool.importlinter.contracts]]
 name = "Domäne kennt weder Web noch System"

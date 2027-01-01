@@ -48,7 +48,7 @@ options:
   --erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]
                         die Vorführung vom ersten Start an, noch ohne Büro, und was dabei fehlt
   --nach-meetings       die Vorführung nach drei Meetings am Board
-  --fenster             mit eigenem Fenster und ohne Konsole, für „Officorama starten.bat“ (nur
+  --fenster             mit eigenem Fenster und ohne Konsole, für „start_officorama.bat“ (nur
                         Windows)
   --nach-update         mit --fenster: ein offenes Fenster behalten
 ## pruefen --help

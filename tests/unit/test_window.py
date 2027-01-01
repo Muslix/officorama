@@ -18,7 +18,7 @@ from officorama.programm.adapters.log_file import keep_log
 from officorama.programm.application.window import PATIENCE, Window
 from officorama.programm.domain.window import TITLE, is_ours
 from officorama.shared.language import Language
-from officorama.shared.pointer import CHECKOUT, FOLDER, NAME, PACKAGES
+from officorama.shared.pointer import CHECKOUT, FOLDER, NAME, PACKAGE
 from tests.unit.desktop import BRAVE, CHROME, EDGE, FakeDesktop
 
 REPO = Path(__file__).parents[2]
@@ -86,9 +86,6 @@ def test_somebody_else_on_the_port_is_given_up_on() -> None:
         ("● 2 warten auf dich · Officorama", True),
         ("Officorama - Brave", False),
         ("Officorama und 3 weitere Seiten - Persönlich – Microsoft Edge", False),
-        ("Teambüro", True),  # Von vor der Umbenennung (ADR 0085), noch nicht neu geladen.
-        ("● 2 warten auf dich · Teambüro", True),
-        ("Teambüro - Brave", False),
         ("Büro geschlossen", False),
         ("MeinOfficorama", False),
     ],
@@ -140,8 +137,6 @@ def stranger() -> Iterator[tuple[int, list[bytes]]]:
 @pytest.mark.parametrize(
     ("answer", "ours"),
     [
-        (b'HTTP/1.0 200 OK\r\n\r\n{"status":"ok","programm":"teambuero"}', True),
-        # So antwortet eine spätere Fassung, und zu dieser geht es zurück (ADR 0088).
         (b'HTTP/1.0 200 OK\r\n\r\n{"status":"ok","programm":"officorama"}', True),
         (b'HTTP/1.0 200 OK\r\n\r\n{"status":"ok"}', False),
         (b"HTTP/1.0 200 OK\r\n\r\n<html>", False),
@@ -184,55 +179,34 @@ def test_the_log_never_takes_more_than_five_megabytes(tmp_path: Path) -> None:
 
 def test_windows_can_read_the_files_it_starts_with() -> None:
     """`cmd` liest in der Zeichentabelle des PCs, Windows PowerShell 5.1 braucht ein BOM."""
-    start = (REPO / "Officorama starten.bat").read_bytes()
+    start = (REPO / "start_officorama.bat").read_bytes()
     assert start.isascii()
     assert start.count(b"\n") == start.count(b"\r\n")
     shortcut = (REPO / "scripts" / "verknuepfung.ps1").read_bytes()
     assert shortcut.startswith(b"\xef\xbb\xbf")
-    assert "'Officorama starten.bat'" in shortcut.decode("utf-8-sig")
-
-
-def test_the_starter_of_before_only_passes_on() -> None:
-    """Verknüpfung und Autostart von früher zeigen auf sie (ADR 0085)."""
-    old = (REPO / "Teambüro starten.bat").read_bytes()
-    assert old.isascii()
-    assert old.count(b"\n") == old.count(b"\r\n")
-    lines = [each for each in old.decode().splitlines() if not each.startswith("rem ")]
-    assert lines == ["@echo off", '"%~dp0Officorama starten.bat" %*']
+    assert "'start_officorama.bat'" in shortcut.decode("utf-8-sig")
 
 
 def test_the_starter_reads_the_file_the_switch_writes() -> None:
-    start = (REPO / "Officorama starten.bat").read_text(encoding="ascii")
+    start = (REPO / "start_officorama.bat").read_text(encoding="ascii")
     pointer = f"%DATEN%\\{NAME}"
     assert f'if exist "{pointer}" set /p FASSUNG=<"{pointer}"' in start
     assert f"%DATEN%\\{FOLDER}\\%FASSUNG%" in start
     assert (POINTER, CHECKOUT) == (NAME, "-")
 
 
-def test_the_starter_stays_in_the_folder_of_before() -> None:
-    """Dieselbe Regel wie in `own_folder` (ADR 0085). Ob `cmd` sie so liest, prüft
+def test_the_starter_has_the_same_folder_and_package_as_the_program() -> None:
+    """Die Regel steht zweimal, denn sie läuft vor dem Programm. Ob `cmd` sie so liest, prüft
     `tests/windows`."""
-    start = (REPO / "Officorama starten.bat").read_text(encoding="ascii")
-    assert (
-        'set "DATEN=%LOCALAPPDATA%\\Officorama"\n'
-        'if exist "%LOCALAPPDATA%\\Teambuero\\" set "DATEN=%LOCALAPPDATA%\\Teambuero"\n'
-    ) in start
-    # Sonst steht der Ordner nirgends.
-    assert (start.count("\\Officorama"), start.count("\\Teambuero")) == (1, 2)
-
-
-def test_the_starter_starts_the_package_the_version_has() -> None:
-    """Nach dem Zurückgehen gilt eine Fassung, die `officorama` nicht kennt (ADR 0088)."""
-    lines = (REPO / "Officorama starten.bat").read_text(encoding="ascii").splitlines()
-    new, old = PACKAGES
-    begin = lines.index(f'set "PAKET={new}"')
-    assert lines[begin + 1] == (f'if not exist "%ORDNER%\\src\\{new}\\main.py" set "PAKET={old}"')
-    assert "-m %PAKET% start --fenster %*" in lines[begin + 2]
+    start = (REPO / "start_officorama.bat").read_text(encoding="ascii")
+    assert 'set "DATEN=%LOCALAPPDATA%\\Officorama"\n' in start
+    assert start.count("LOCALAPPDATA%\\Officorama") == 1  # Sonst steht der Ordner nirgends.
+    assert start.count(f"-m {PACKAGE} start --fenster %*") == start.count(" -m ") == 2
 
 
 def test_the_starter_speaks_both_languages() -> None:
     """Auf Deutsch Wort für Wort, was sie immer sagte. Ob sie läuft, prüft `tests/windows`."""
-    start = (REPO / "Officorama starten.bat").read_text(encoding="ascii")
+    start = (REPO / "start_officorama.bat").read_text(encoding="ascii")
     lines = start.splitlines()
     spoken = {
         language: re.findall(rf'^if "%SPRACHE%"=="{language}" echo (.+)$', start, re.MULTILINE)
@@ -254,7 +228,7 @@ def test_the_starter_speaks_both_languages() -> None:
 
 
 def test_the_symbol_has_every_size_windows_shows() -> None:
-    symbol = (REPO / "scripts" / "teambuero.ico").read_bytes()
+    symbol = (REPO / "scripts" / "officorama.ico").read_bytes()
     kind, count = struct.unpack_from("<HH", symbol, 2)
     sizes = {symbol[6 + 16 * index] or 256 for index in range(count)}
     assert kind == 1

@@ -702,7 +702,7 @@
   "enclosure.too_large": "„{name}“ hat {size}. Mehr als {most} gehen nicht.",
   "enclosure.too_many": "Mehr als {most} Anhänge gehen nicht an eine Nachricht.",
   "enclosure.unreachable": "Anhängen geht nur, wenn das Büro die Sitzung gestartet hat. Füg das Bild in ihrem Fenster ein.",
-  "end.again": "Wieder öffnen: die Verknüpfung oder „Officorama starten“ doppelklicken.",
+  "end.again": "Wieder öffnen: die Verknüpfung oder „start_officorama.bat“ doppelklicken.",
   "end.closed": "Das Büro ist geschlossen",
   "end.go_on": "Deine Sitzungen laufen weiter. Dieses Fenster kannst du zumachen.",
   "end.title": "Büro geschlossen",

@@ -1464,7 +1464,7 @@
   "command.demo_release": "die Vorführung mit einer neuen Version von Officorama",
   "command.demo_first_start": "die Vorführung vom ersten Start an, noch ohne Büro, und was dabei fehlt",
   "command.demo_meetings": "die Vorführung nach drei Meetings am Board",
-  "command.window": "mit eigenem Fenster und ohne Konsole, für „Officorama starten.bat“ (nur Windows)",
+  "command.window": "mit eigenem Fenster und ohne Konsole, für „start_officorama.bat“ (nur Windows)",
   "command.after_update": "mit --fenster: ein offenes Fenster behalten",
   "command.examine": "Zahlen über einen Zeitraum, für die Prüfer-Sitzung",
   "command.examine_does": "Zählt aus Protokollen und Git, was in einem Zeitraum geschah. Urteilt nicht.",

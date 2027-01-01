@@ -108,7 +108,7 @@ from officorama.git.adapters.forgejo import Forgejo
 from officorama.git.adapters.git_bench import GitBench
 from officorama.git.adapters.git_project import GitProject
 from officorama.git.adapters.github import GitHub
-from officorama.git.adapters.windows_keyring import windows_keyring
+from officorama.git.adapters.windows_keyring import WindowsKeyring
 from officorama.git.application.desks import Desks
 from officorama.git.application.following import RepositoryFollower
 from officorama.git.application.merging import Merging
@@ -245,21 +245,10 @@ def midnight(day: date) -> datetime:
 
 
 def own_folder() -> Path:
-    """Alles, was das Programm selbst schreibt. Außerhalb von Windows nur zum Entwickeln."""
+    """Alles, was das Programm selbst schreibt. Außerhalb von Windows nur zum Entwickeln. Denselben
+    Ordner nennt `start_officorama.bat`."""
     local = os.environ.get("LOCALAPPDATA")
-    return _own_folder_in(Path(local) if local else Path.home() / ".local" / "share")
-
-
-@cache
-def _own_folder_in(place: Path) -> Path:
-    """Den Ordner von früher gibt es nur, wo das Programm schon vor der Umbenennung lief. Dort
-    bleibt es, denn laufende Sitzungen und die vorige Fassung kennen ihn (ADR 0085). Dieselbe Regel
-    hat „Officorama starten.bat“.
-
-    Entschieden wird einmal je Lauf: Entstünde er mittendrin, schriebe ein Büro sonst in zwei.
-    """
-    before = place / "Teambuero"
-    return before if before.is_dir() else place / "Officorama"
+    return (Path(local) if local else Path.home() / ".local" / "share") / "Officorama"
 
 
 def examiner(project: Path) -> Examiner:
@@ -525,7 +514,7 @@ def open_fit(seen: Callable[[], Seen]) -> ClaudeFit:
 def open_desks(checkouts: ProjectGit) -> OfficeDesks:
     """Fragt GitHub und Forgejo, wenn der Nutzer ein Büro verbunden hat. Ein Token merkt sich nur
     Windows; anderswo gilt es, bis das Programm endet."""
-    keyring = windows_keyring() if sys.platform == "win32" else PassingKeyring()
+    keyring = WindowsKeyring("Officorama") if sys.platform == "win32" else PassingKeyring()
     forges = {Service.GITHUB: GitHub(now), Service.FORGEJO: Forgejo(now, keyring.read)}
     return OfficeDesks(Desks(forges, keyring, now), checkouts.origin)
 

@@ -47,7 +47,7 @@ options:
   --erster-start [{bereit,ohne-claude,ohne-anmeldung,ohne-ordner}]
                         the demo from the first start, with no office yet, and what is missing
   --nach-meetings       the demo after three meetings on the board
-  --fenster             with its own window and no console, for “Officorama starten.bat” (Windows
+  --fenster             with its own window and no console, for “start_officorama.bat” (Windows
                         only)
   --nach-update         with --fenster: keep a window that is already open
 ## pruefen --help
